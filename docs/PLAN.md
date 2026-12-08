@@ -243,9 +243,24 @@ Planned on 2026-11-14. The task text, the design behind each milestone and the r
 | | T55 Guides: editors, carts and files | T53 |
 | | T56 Open an example in FES | T54 |
 
-## M4 — Map and scene editor (outline)
+## M4 — Map editor
 
-Second background layer and window layer in the PPU; map editor for both layers; scene objects (named entities with type and position, readable from Lua); `map` API; map sizes decided with the owner.
+Planned on 2026-12-08. The task text, the design and the owner decisions are in `docs/M4.md`; each task's issue copies its section from there. M4 runs after Phase 2, in this order.
+
+| Task | Depends |
+|---|---|
+| T57 Tilemaps of any size, with flipped cells | none |
+| T58 Two scrolling layers and the window | T57 |
+| T59 Three map files in the cart | T58 |
+| T60 Layers in mset, mget, map and camera | T59 |
+| T61 Map view: show and move around a layer | T59 (after T60) |
+| T62 Paint, pick and erase cells | T61 |
+| T63 Undo and redo in the Map view | T62 |
+| T64 Layer sizes | T63 |
+| T65 See the layers together | T64 |
+| T66 The Map view in the manual | T65, T60 |
+
+Later: scene objects (named entities with a type and a position, readable from Lua), deferred by the owner on 2026-12-08 until a game or two has been made with the map editor.
 
 ## M5 — Audio (outline)
 
