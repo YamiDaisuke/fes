@@ -16,7 +16,7 @@ import Testing
     #expect(ipadLandscape.columns == 29 && ipadLandscape.rows == 38)
 }
 
-private func cartWithPalettesAndFlips(in layer: MapLayer) -> Cart {
+private func cartWithPalettesAndFlips(in layer: WritableKeyPath<Cart, Tilemap>) -> Cart {
     let palettesAndFlips = [
         [Tilemap.Cell(tile: 17, palette: 0),
          Tilemap.Cell(tile: 17, palette: 2, isFlippedHorizontally: true),
@@ -32,11 +32,7 @@ private func cartWithPalettesAndFlips(in layer: MapLayer) -> Cart {
             map[column: column, row: row] = cell
         }
     }
-    switch layer {
-    case .back: cart.backMap = map
-    case .front: cart.frontMap = map
-    case .window: cart.windowMap = map
-    }
+    cart[keyPath: layer] = map
     return cart
 }
 
@@ -46,7 +42,7 @@ private func expectMapArea(_ image: RGBAImage, matchesGolden name: String) throw
 
 @Test func backLayerDrawsEveryTileAndColorInItsPaletteAndFlips() throws {
     let layout = MapAreaLayout(zoom: 2, fittingWidth: 69, height: 35)
-    let image = mapAreaImage(of: cartWithPalettesAndFlips(in: .back), selection: MapSelection(), layout: layout)
+    let image = mapAreaImage(of: cartWithPalettesAndFlips(in: \.backMap), selection: MapSelection(), layout: layout)
     try expectMapArea(image, matchesGolden: "map-back-palettes-and-flips-zoom-2")
 }
 
@@ -54,7 +50,7 @@ private func expectMapArea(_ image: RGBAImage, matchesGolden name: String) throw
     var selection = MapSelection()
     selection.layer = .front
     let layout = MapAreaLayout(zoom: 2, fittingWidth: 69, height: 35)
-    let image = mapAreaImage(of: cartWithPalettesAndFlips(in: .front), selection: selection, layout: layout)
+    let image = mapAreaImage(of: cartWithPalettesAndFlips(in: \.frontMap), selection: selection, layout: layout)
     try expectMapArea(image, matchesGolden: "map-front-empty-and-color-zero-as-checker")
 }
 
