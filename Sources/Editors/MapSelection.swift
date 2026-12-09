@@ -5,6 +5,10 @@ public enum MapLayer: String, CaseIterable {
     case back, front, window
 }
 
+public enum MapTool: String, CaseIterable {
+    case move, pencil
+}
+
 public struct MapCell: Equatable {
     public var column: Int
     public var row: Int
@@ -17,7 +21,8 @@ public struct MapCell: Equatable {
 
 public struct MapSelection: Equatable {
     public var layer = MapLayer.back
-    public var tile = 0
+    public var tool = MapTool.move
+    public var brush = Tilemap.Cell(tile: 0, palette: 0)
     public var zoom = 2
     public var origin = MapCell(column: 0, row: 0)
     public var cursor = MapCell(column: 0, row: 0)
@@ -43,6 +48,14 @@ extension Cart {
         case .back: backMap
         case .front: frontMap
         case .window: windowMap
+        }
+    }
+
+    public mutating func setTilemap(_ map: Tilemap, of layer: MapLayer) {
+        switch layer {
+        case .back: backMap = map
+        case .front: frontMap = map
+        case .window: windowMap = map
         }
     }
 }
