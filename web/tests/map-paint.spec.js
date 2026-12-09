@@ -47,11 +47,13 @@ test("a cell painted with the Pencil shows in the game with the brush's palette 
 
   const asymmetricDemoTile = 1;
   await page.getByRole("button", { name: "Pencil" }).click();
+  await page.getByRole("slider", { name: "Tile" }).fill(String(asymmetricDemoTile));
+  const tileInPalette0 = await sheetTileColors(page, asymmetricDemoTile);
   await page.getByRole("button", { name: "Palette 3" }).click();
   await page.getByRole("button", { name: "Flip horizontally" }).click();
-  await page.getByRole("slider", { name: "Tile" }).fill(String(asymmetricDemoTile));
   await expect(page.getByRole("button", { name: "Palette 3" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "Flip horizontally" })).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => sheetTileColors(page, asymmetricDemoTile)).not.toEqual(tileInPalette0);
   const tile = await sheetTileColors(page, asymmetricDemoTile);
   const mirrored = tile.map((row) => [...row].reverse());
   expect(mirrored).not.toEqual(tile);
