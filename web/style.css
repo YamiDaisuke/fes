@@ -272,6 +272,7 @@ body[data-crt="on"] #game-view[data-scanlines] #screen-crt {
 .icon-key[data-icon="pencil"]::before { mask-image: url("ui/pencil.png"); }
 .icon-key[data-icon="picker"]::before { mask-image: url("ui/picker.png"); }
 .icon-key[data-icon="fill"]::before { mask-image: url("ui/fill.png"); }
+.icon-key[data-icon="move"]::before { mask-image: url("ui/move.png"); }
 .icon-key[data-icon="flip-horizontal"]::before { mask-image: url("ui/flip-horizontal.png"); }
 .icon-key[data-icon="flip-vertical"]::before { mask-image: url("ui/flip-vertical.png"); }
 .icon-key[data-icon="copy"]::before { mask-image: url("ui/copy.png"); }
@@ -324,7 +325,7 @@ body[data-crt="on"] #game-view[data-scanlines] #screen-crt {
 #map-sheet-area, #map-area { display: grid; justify-items: start; align-items: start; overflow: hidden; }
 #map-controls { grid-area: controls; display: flex; flex-direction: column; align-items: start; gap: calc(4 * var(--u)); min-width: 0; min-height: 0; overflow: auto; }
 #map-layer { flex-wrap: wrap; }
-#map-tile-control { display: flex; flex-direction: column; align-items: start; gap: var(--u); align-self: stretch; }
+#map-tile-control, #map-cell { display: flex; flex-direction: column; align-items: start; gap: var(--u); align-self: stretch; }
 #map-controls .fader { width: 100%; }
 
 :root {
