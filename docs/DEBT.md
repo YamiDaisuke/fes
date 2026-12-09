@@ -3,7 +3,7 @@
 Deliberate shortcuts, one line each: what, why, when to revisit.
 - App.wasm ships without wasm-opt (10.6 MB, 3.0 MB gzipped): binaryen isn't installed or approved; revisit if installing over cellular is too slow.
 - A cancelled pending deploy leaves its PR's check cancelled and can skip that PR's first preview comment: the `pages` concurrency group keeps only one pending job, so restacking three or more PRs cancels some; revisit if restacks often leave PRs without a preview link.
-- Background tilemap is a fixed 32×32 cells: map dimensions are a SPEC open decision the owner takes in M4; revisit then (change Tilemap.columns/rows, keep powers of two, re-record goldens).
+- The cart stores one 32×32 background map without flips (map.map's 3-character cells), though a Tilemap can be 32, 64 or 128 cells a side with flipped cells: the cart can't store other sizes yet (T59, decision 061); revisit there.
 - The boot cart's main.lua is `window.testCartMainLua` instead of the demo's when the page sets it, and FES then boots into the game instead of the shelf, so Playwright specs can boot their own code without a shelf step, pressing Run or typing through CodeMirror's closeBrackets: revisit if that hook ever ships to users.
 - The boot cart's graphics are Swift string art in Runtime/DemoCart.swift: there is no sprite editor to author them as cart files; revisit in M3.
 - CPU budget of 500,000 instructions (per frame, and for the main chunk + `_init` together), an 8 MiB memory cap and a 250 ms wall-clock deadline per budget period are placeholders in `Runtime/Budgets.swift`: the owner sets SPEC's numeric limits; revisit when the owner decides them.
