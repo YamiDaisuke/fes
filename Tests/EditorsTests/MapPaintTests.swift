@@ -55,3 +55,29 @@ private func paintedColumns(ofRow row: Int, in map: Tilemap) -> [Int] {
     selection.apply(.pencil, from: MapCell(column: 2, row: 2), to: MapCell(column: 2, row: 2), on: &map, shownIn: wideView)
     #expect(map[column: 2, row: 2] == selection.brush)
 }
+
+@Test func pickingACellCopiesItsTilePaletteAndFlipsIntoTheBrush() {
+    var map = Tilemap()
+    let cell = Tilemap.Cell(tile: 7, palette: 6, isFlippedHorizontally: false, isFlippedVertically: true)
+    map[column: 4, row: 3] = cell
+    var selection = MapSelection()
+    selection.apply(.picker, from: MapCell(column: 4, row: 3), to: MapCell(column: 4, row: 3), on: &map, shownIn: wideView)
+    #expect(selection.brush == cell)
+}
+
+@Test func pickingInTheVoidLeavesTheBrush() {
+    var map = Tilemap()
+    map[column: 8, row: 0] = Tilemap.Cell(tile: 7, palette: 6)
+    var selection = MapSelection()
+    selection.brush = brush
+    selection.apply(.picker, from: MapCell(column: 40, row: 0), to: MapCell(column: 40, row: 0), on: &map, shownIn: wideView)
+    #expect(selection.brush == brush)
+}
+
+@Test func theEraserLeavesAnEmptyCellWithoutPaletteOrFlips() {
+    var map = Tilemap()
+    map[column: 2, row: 2] = Tilemap.Cell(tile: 9, palette: 5, isFlippedHorizontally: true, isFlippedVertically: true)
+    var selection = MapSelection()
+    selection.apply(.eraser, from: MapCell(column: 2, row: 2), to: MapCell(column: 2, row: 2), on: &map, shownIn: wideView)
+    #expect(map[column: 2, row: 2] == Tilemap.Cell(tile: 0, palette: 0))
+}
