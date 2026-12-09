@@ -89,7 +89,7 @@ private func rgba(_ color: Color) -> [UInt8] {
     var ppu = PPU()
     ppu.spritePalettes.setMainPaletteIndex(40, palette: 0, index: 7)
     ppu.spritePalettes.setMainPaletteIndex(41, palette: 0, index: 0)
-    ppu.background[column: 2, row: 0] = Tilemap.Cell(tile: solid, palette: 0)
+    ppu.back[column: 2, row: 0] = Tilemap.Cell(tile: solid, palette: 0)
     ppu.sprites[0] = Sprite(x: 0, y: 0, tile: solid, palette: 0)
     let frame = frameWithSpriteTiles(ppu)
     #expect(rgba(frame, x: 0, y: 0) == rgba(ppu.mainPalette[40]))
@@ -100,7 +100,7 @@ private func rgba(_ color: Color) -> [UInt8] {
     var unscrolled = PPU()
     unscrolled.sprites[0] = Sprite(x: 40, y: 60, tile: cornerTriangle, palette: 7)
     var scrolled = unscrolled
-    scrolled.scrollX = 13
-    scrolled.scrollY = 5
+    scrolled.backScrollX = 13
+    scrolled.backScrollY = 5
     #expect(frameWithSpriteTiles(scrolled) == frameWithSpriteTiles(unscrolled))
 }

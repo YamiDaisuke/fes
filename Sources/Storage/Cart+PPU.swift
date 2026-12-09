@@ -8,7 +8,7 @@ extension Cart {
         ppu.spriteTiles = spriteTiles
         ppu.backgroundPalettes = backgroundPalettes
         ppu.spritePalettes = spritePalettes
-        ppu.background = background
+        ppu.back = background
         return ppu
     }
 }

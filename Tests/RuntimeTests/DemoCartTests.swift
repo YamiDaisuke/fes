@@ -29,8 +29,8 @@ import Testing
     hold([.up], for: 30, in: cart, input: &input)
     #expect(cart.error == nil)
     let player = cart.ppu.sprites[0]!
-    #expect(player.x + cart.ppu.scrollX == 84)
-    #expect(player.y + cart.ppu.scrollY == 48)
+    #expect(player.x + cart.ppu.backScrollX == 84)
+    #expect(player.y + cart.ppu.backScrollY == 48)
 }
 
 private func expectDemoMatchesGolden(afterHoldingDownRightFor frames: Int, named name: String) throws {

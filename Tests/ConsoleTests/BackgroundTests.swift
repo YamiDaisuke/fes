@@ -4,8 +4,8 @@ import Testing
 
 private func sceneFrame(scrollX: Int, scrollY: Int, columns: Int = 32) -> Framebuffer {
     var ppu = ppuWithPatternBackground(columns: columns)
-    ppu.scrollX = scrollX
-    ppu.scrollY = scrollY
+    ppu.backScrollX = scrollX
+    ppu.backScrollY = scrollY
     var frame = Framebuffer()
     ppu.render(into: &frame)
     return frame
@@ -36,11 +36,11 @@ private func sceneFrame(scrollX: Int, scrollY: Int, columns: Int = 32) -> Frameb
     }
     let flips = [(false, false), (true, false), (false, true), (true, true)]
     for (column, (horizontally, vertically)) in zip([6, 10, 14, 18], flips) {
-        ppu.background[column: column, row: 8] = Tilemap.Cell(
+        ppu.back[column: column, row: 8] = Tilemap.Cell(
             tile: 1, palette: 7, isFlippedHorizontally: horizontally, isFlippedVertically: vertically)
     }
-    ppu.scrollX = 3
-    ppu.scrollY = 5
+    ppu.backScrollX = 3
+    ppu.backScrollY = 5
     var frame = Framebuffer()
     ppu.render(into: &frame)
     try expectFrameMatchesGolden(frame, named: "background-flips")
