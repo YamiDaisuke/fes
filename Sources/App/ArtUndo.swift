@@ -5,7 +5,7 @@ nonisolated(unsafe) private let document = JSObject.global.document
 nonisolated(unsafe) private let undoButton = document.getElementById("art-undo")
 nonisolated(unsafe) private let redoButton = document.getElementById("art-redo")
 
-nonisolated(unsafe) private var artHistory = ArtHistory()
+nonisolated(unsafe) private var artHistory = EditHistory<CartArt>()
 
 func recordArtEdit(_ edit: String, before: CartArt, merging: Bool = false) {
     artHistory.record(edit, before: before, after: cart.art, merging: merging)
@@ -14,7 +14,7 @@ func recordArtEdit(_ edit: String, before: CartArt, merging: Bool = false) {
 }
 
 func clearArtHistory() {
-    artHistory = ArtHistory()
+    artHistory = EditHistory<CartArt>()
 }
 
 func stopArtHistoryMerging() {
@@ -27,7 +27,7 @@ private func undoArtEdit() {
         showStatus("Nothing to undo.")
         return
     }
-    cart.art = step.art
+    cart.art = step.snapshot
     showStatus("Undid \(step.edit).")
     keepRecoveryCopy()
     redrawArtView()
@@ -39,7 +39,7 @@ private func redoArtEdit() {
         showStatus("Nothing to redo.")
         return
     }
-    cart.art = step.art
+    cart.art = step.snapshot
     showStatus("Redid \(step.edit).")
     keepRecoveryCopy()
     redrawArtView()
