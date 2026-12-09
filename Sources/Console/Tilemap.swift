@@ -1,29 +1,46 @@
 public struct Tilemap: Equatable {
-    public static let columns = 32
-    public static let rows = 32
+    public static let sides = [32, 64, 128]
 
     public struct Cell: Equatable {
         public var tile: Int
         public var palette: Int
+        public var isFlippedHorizontally: Bool
+        public var isFlippedVertically: Bool
 
-        public init(tile: Int, palette: Int) {
+        public init(tile: Int, palette: Int, isFlippedHorizontally: Bool = false, isFlippedVertically: Bool = false) {
             self.tile = tile
             self.palette = palette
+            self.isFlippedHorizontally = isFlippedHorizontally
+            self.isFlippedVertically = isFlippedVertically
         }
     }
 
-    private var cells = [Cell](repeating: Cell(tile: 0, palette: 0), count: columns * rows)
+    public let columns: Int
+    public let rows: Int
+    private var cells: [Cell]
 
-    public init() {}
+    public init?(columns: Int, rows: Int) {
+        guard Self.sides.contains(columns), Self.sides.contains(rows) else { return nil }
+        self.columns = columns
+        self.rows = rows
+        cells = [Cell](repeating: Cell(tile: 0, palette: 0), count: columns * rows)
+    }
+
+    public init() {
+        self.init(columns: 32, rows: 32)!
+    }
 
     public subscript(column column: Int, row row: Int) -> Cell {
         get { cells[cellIndex(column, row)] }
         set {
-            cells[cellIndex(column, row)] = Cell(tile: newValue.tile & 0xFF, palette: newValue.palette & 0b111)
+            var cell = newValue
+            cell.tile &= 0xFF
+            cell.palette &= 0b111
+            cells[cellIndex(column, row)] = cell
         }
     }
 
     private func cellIndex(_ column: Int, _ row: Int) -> Int {
-        (row & (Self.rows - 1)) * Self.columns + (column & (Self.columns - 1))
+        (row & (rows - 1)) * columns + (column & (columns - 1))
     }
 }

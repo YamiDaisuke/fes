@@ -20,8 +20,9 @@ public struct PPU {
 
     private func drawBackground(scanline y: Int, into framebuffer: inout Framebuffer) -> [Int] {
         let size = TileBank.tileSize
-        let mapWidthMask = Tilemap.columns * size - 1
-        let mapHeightMask = Tilemap.rows * size - 1
+        let lastPixel = size - 1
+        let mapWidthMask = background.columns * size - 1
+        let mapHeightMask = background.rows * size - 1
         let wrappedScrollX = scrollX & mapWidthMask
         let wrappedScrollY = scrollY & mapHeightMask
         let mapY = (y + wrappedScrollY) & mapHeightMask
@@ -29,7 +30,9 @@ public struct PPU {
         for x in 0..<Screen.width {
             let mapX = (x + wrappedScrollX) & mapWidthMask
             let cell = background[column: mapX / size, row: mapY / size]
-            let index = backgroundTiles.colorIndex(tile: cell.tile, x: mapX % size, y: mapY % size)
+            let tileX = cell.isFlippedHorizontally ? lastPixel - mapX % size : mapX % size
+            let tileY = cell.isFlippedVertically ? lastPixel - mapY % size : mapY % size
+            let index = backgroundTiles.colorIndex(tile: cell.tile, x: tileX, y: tileY)
             framebuffer.setPixel(x: x, y: y, to: mainPalette[backgroundPalettes.mainPaletteIndex(palette: cell.palette, index: index)])
             colorIndices.append(index)
         }
