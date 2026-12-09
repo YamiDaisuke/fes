@@ -10,6 +10,7 @@ func registerConsoleAPI(_ state: OpaquePointer, cart: RunningCart) {
         ("btnp", btnp),
         ("mset", mset),
         ("mget", mget),
+        ("map", map),
         ("camera", camera),
     ]
     for (name, function) in bindings {
@@ -74,19 +75,58 @@ private func mset(_ state: OpaquePointer?) -> Int32 {
     let row = checkWrappedInteger(state, 2)
     let tile = checkWrappedInteger(state, 3)
     let palette = optionalWrappedInteger(state, 4, default: 0)
+    let isFlippedHorizontally = optionalBoolean(state, 5)
+    let isFlippedVertically = optionalBoolean(state, 6)
+    let layer = optionalLayer(state, 7)
     let cart = runningCart(state)
-    cart.ppu.back[column: column, row: row] = Tilemap.Cell(tile: tile, palette: palette)
+    let cell = Tilemap.Cell(
+        tile: tile,
+        palette: palette,
+        isFlippedHorizontally: isFlippedHorizontally,
+        isFlippedVertically: isFlippedVertically
+    )
+    switch layer {
+    case .back: cart.ppu.back[column: column, row: row] = cell
+    case .front: cart.ppu.front[column: column, row: row] = cell
+    case .window: cart.ppu.window[column: column, row: row] = cell
+    }
     return 0
 }
 
 private func mget(_ state: OpaquePointer?) -> Int32 {
     let column = checkWrappedInteger(state, 1)
     let row = checkWrappedInteger(state, 2)
+    let layer = optionalLayer(state, 3)
     let cart = runningCart(state)
-    let cell = cart.ppu.back[column: column, row: row]
+    let cell = switch layer {
+    case .back: cart.ppu.back[column: column, row: row]
+    case .front: cart.ppu.front[column: column, row: row]
+    case .window: cart.ppu.window[column: column, row: row]
+    }
     lua_pushinteger(state, lua_Integer(cell.tile))
     lua_pushinteger(state, lua_Integer(cell.palette))
-    return 2
+    lua_pushboolean(state, cell.isFlippedHorizontally ? 1 : 0)
+    lua_pushboolean(state, cell.isFlippedVertically ? 1 : 0)
+    return 4
+}
+
+private func map(_ state: OpaquePointer?) -> Int32 {
+    let layer = checkLayer(state, 1)
+    let x = optionalWrappedInteger(state, 2, default: 0)
+    let y = optionalWrappedInteger(state, 3, default: 0)
+    let cart = runningCart(state)
+    switch layer {
+    case .back:
+        cart.ppu.backScrollX = x
+        cart.ppu.backScrollY = y
+    case .front:
+        cart.ppu.frontScrollX = x
+        cart.ppu.frontScrollY = y
+    case .window:
+        cart.ppu.windowX = x
+        cart.ppu.windowY = y
+    }
+    return 0
 }
 
 private func camera(_ state: OpaquePointer?) -> Int32 {
@@ -102,14 +142,18 @@ private func camera(_ state: OpaquePointer?) -> Int32 {
     return 0
 }
 
-private func checkFlooredNumber(_ state: OpaquePointer?, _ index: Int32) -> Double {
+private func checkFiniteNumber(_ state: OpaquePointer?, _ index: Int32) -> Double {
     let number = luaL_checknumber(state, index)
     guard number.isFinite else {
         // luaL_argerror longjmps to the cart's lua_pcall, so the return below never runs.
         luaL_argerror(state, index, cString("finite number expected"))
         return 0
     }
-    return number.rounded(.down)
+    return number
+}
+
+private func checkFlooredNumber(_ state: OpaquePointer?, _ index: Int32) -> Double {
+    checkFiniteNumber(state, index).rounded(.down)
 }
 
 private func checkWrappedInteger(_ state: OpaquePointer?, _ index: Int32) -> Int {
@@ -129,6 +173,23 @@ private func optionalBoolean(_ state: OpaquePointer?, _ index: Int32) -> Bool {
 
 private func checkButton(_ state: OpaquePointer?, _ index: Int32) -> Button? {
     Int(exactly: luaL_checknumber(state, index).rounded(.down)).flatMap { Button(rawValue: $0) }
+}
+
+private enum Layer: Int {
+    case back, front, window
+}
+
+private func checkLayer(_ state: OpaquePointer?, _ index: Int32) -> Layer {
+    let number = checkFiniteNumber(state, index)
+    guard let raw = Int(exactly: number), let layer = Layer(rawValue: raw) else {
+        luaL_argerror(state, index, cString("layer 0, 1 or 2 expected"))
+        return .back
+    }
+    return layer
+}
+
+private func optionalLayer(_ state: OpaquePointer?, _ index: Int32) -> Layer {
+    isAbsent(state, index) ? .back : checkLayer(state, index)
 }
 
 // An implicit String-to-C conversion allocates at -Onone, and the longjmp skips its release.

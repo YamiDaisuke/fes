@@ -110,7 +110,7 @@ import Testing
 @Test func aCartWhoseBindingRaisedIsStillDeallocated() {
     weak var weakCart: RunningCart?
     do {
-        let cart = RunningCart(mainLua: "pcall(spr, 0, 0, 0, 0, false, false, 0) pcall(mset, 0, 0, 0, 0/0) pcall(mget, 0) pcall(btn) pcall(btnp) pcall(camera, 0, 0/0)")
+        let cart = RunningCart(mainLua: "pcall(spr, 0, 0, 0, 0, false, false, 0) pcall(mset, 0, 0, 0, 0/0) pcall(mget, 0) pcall(btn) pcall(btnp) pcall(camera, 0, 0/0) pcall(map, 3) pcall(mset, 0, 0, 0, 0, nil, nil, 1.5) pcall(mget, 0, 0, 0/0)")
         weakCart = cart
     }
     #expect(weakCart == nil)
@@ -175,4 +175,88 @@ import Testing
         error(tile1 .. "," .. palette1 .. " " .. tile2 .. "," .. palette2, 0)
         """)
     #expect(firstErrorLine(cart) == "7,3 10,0")
+}
+
+@Test func msetWritesOnlyTheLayerItNames() {
+    let cart = RunningCart(mainLua: """
+        mset(3, 4, 5)
+        mset(3, 4, 6, 0, true, false, 1)
+        mset(3, 4, 7, 0, false, true, 2)
+        """)
+    #expect(cart.ppu.back[column: 3, row: 4] == Tilemap.Cell(tile: 5, palette: 0))
+    #expect(cart.ppu.front[column: 3, row: 4] == Tilemap.Cell(tile: 6, palette: 0, isFlippedHorizontally: true))
+    #expect(cart.ppu.window[column: 3, row: 4] == Tilemap.Cell(tile: 7, palette: 0, isFlippedVertically: true))
+}
+
+@Test func msetWrapsCellsByTheAddressedLayersOwnSize() {
+    var ppu = PPU()
+    ppu.front = Tilemap(columns: 64, rows: 32)!
+    let cart = RunningCart(mainLua: """
+        mset(64, 0, 5, 0, nil, nil, 1)
+        mset(32, 0, 6)
+        """, ppu: ppu)
+    #expect(cart.ppu.front[column: 0, row: 0].tile == 5)
+    #expect(cart.ppu.front[column: 32, row: 0].tile == 0)
+    #expect(cart.ppu.back[column: 0, row: 0].tile == 6)
+}
+
+@Test func mgetReturnsTilePaletteAndFlipsAndOneValueGetsTheTile() {
+    let cart = RunningCart(mainLua: """
+        mset(1, 2, 9, 3, true, false, 1)
+        local tile, palette, flipX, flipY = mget(1, 2, 1)
+        local t = mget(1, 2, 1)
+        error(table.concat({tile, palette, tostring(flipX), tostring(flipY), t}, ","), 0)
+        """)
+    #expect(firstErrorLine(cart) == "9,3,true,false,9")
+}
+
+@Test func mapMovesOneScrollingLayerAndLeavesTheCamera() {
+    let cart = RunningCart(mainLua: """
+        camera(10, 20)
+        map(1, 5, 6)
+        spr(0, 10, 20)
+        """)
+    #expect(cart.ppu.backScrollX == 10)
+    #expect(cart.ppu.backScrollY == 20)
+    #expect(cart.ppu.frontScrollX == 5)
+    #expect(cart.ppu.frontScrollY == 6)
+    #expect(cart.ppu.sprites[0] == Sprite(x: 0, y: 0, tile: 0, palette: 0))
+    #expect(cart.ppu.windowX == 0)
+    #expect(cart.ppu.windowY == 0)
+}
+
+@Test func mapTwoPlacesTheWindowInScreenPixelsAndIgnoresTheCamera() {
+    let cart = RunningCart(mainLua: """
+        camera(10, 20)
+        map(2, -8, 100)
+        """)
+    #expect(cart.ppu.windowX == -8)
+    #expect(cart.ppu.windowY == 100)
+    #expect(cart.ppu.backScrollX == 10)
+    #expect(cart.ppu.frontScrollY == 20)
+    let backOnly = RunningCart(mainLua: "camera(10, 20) map(0)")
+    #expect(backOnly.ppu.backScrollX == 0)
+    #expect(backOnly.ppu.backScrollY == 0)
+    #expect(backOnly.ppu.frontScrollX == 10)
+}
+
+@Test func aLayerOutside0To2RaisesAtTheCartLine() {
+    let cart = RunningCart(mainLua: """
+        local function failure(call) local _, message = pcall(call) return message end
+        error(table.concat({
+          failure(function() map(3) end),
+          failure(function() mget(0, 0, -1) end),
+          failure(function() mset(0, 0, 9, 0, nil, nil, 1.5) end),
+          failure(function() map("a") end),
+          failure(function() map(0/0) end),
+        }, "|"), 0)
+        """)
+    #expect(firstErrorLine(cart) == [
+        "main.lua:3: bad argument #1 to 'map' (layer 0, 1 or 2 expected)",
+        "main.lua:4: bad argument #3 to 'mget' (layer 0, 1 or 2 expected)",
+        "main.lua:5: bad argument #7 to 'mset' (layer 0, 1 or 2 expected)",
+        "main.lua:6: bad argument #1 to 'map' (number expected, got string)",
+        "main.lua:7: bad argument #1 to 'map' (finite number expected)",
+    ].joined(separator: "|"))
+    #expect(cart.ppu.back[column: 0, row: 0].tile == 0)
 }
