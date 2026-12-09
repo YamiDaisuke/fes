@@ -182,6 +182,10 @@
         <button type="button" class="key icon-key" id="map-flip-horizontal" data-icon="flip-horizontal" aria-label="Flip horizontally"></button>
         <button type="button" class="key icon-key" id="map-flip-vertical" data-icon="flip-vertical" aria-label="Flip vertically"></button>
       </div>
+      <div id="map-history" role="group" aria-label="History">
+        <button type="button" class="key icon-key" id="map-undo" data-icon="undo" aria-label="Undo" aria-disabled="true"></button>
+        <button type="button" class="key icon-key" id="map-redo" data-icon="redo" aria-label="Redo" aria-disabled="true"></button>
+      </div>
       <div id="map-palette" class="switches" role="group" aria-label="Palette">
         <button type="button" class="key" data-palette="0" aria-label="Palette 0">0</button>
         <button type="button" class="key" data-palette="1" aria-label="Palette 1">1</button>
@@ -192,9 +196,21 @@
         <button type="button" class="key" data-palette="6" aria-label="Palette 6">6</button>
         <button type="button" class="key" data-palette="7" aria-label="Palette 7">7</button>
       </div>
-      <div id="map-history" role="group" aria-label="History">
-        <button type="button" class="key icon-key" id="map-undo" data-icon="undo" aria-label="Undo" aria-disabled="true"></button>
-        <button type="button" class="key icon-key" id="map-redo" data-icon="redo" aria-label="Redo" aria-disabled="true"></button>
+      <div id="map-width-control">
+        <span id="map-width-label">Width</span>
+        <div id="map-width" class="switches" role="group" aria-labelledby="map-width-label">
+          <button type="button" class="key" data-side="32">32</button>
+          <button type="button" class="key" data-side="64">64</button>
+          <button type="button" class="key" data-side="128">128</button>
+        </div>
+      </div>
+      <div id="map-height-control">
+        <span id="map-height-label">Height</span>
+        <div id="map-height" class="switches" role="group" aria-labelledby="map-height-label">
+          <button type="button" class="key" data-side="32">32</button>
+          <button type="button" class="key" data-side="64">64</button>
+          <button type="button" class="key" data-side="128">128</button>
+        </div>
       </div>
     </section>
     <section id="map-controls" class="plate" aria-label="Map controls">
