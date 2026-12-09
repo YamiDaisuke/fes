@@ -724,8 +724,8 @@ function _draw() cls() spr(0, x, y) end</code></pre>
             </thead>
             <tbody>
               <tr><td><code>layer</code></td><td>0 for the back layer, 1 for the front layer, 2 for the window</td><td>0, 1 or 2; anything else stops the cart</td><td>required</td></tr>
-              <tr><td><code>x</code></td><td>For layers 0 and 1, the layer's pixel at the screen's left edge. For the window, the screen pixel of its left edge.</td><td>Any number; it wraps around every 65536</td><td>0</td></tr>
-              <tr><td><code>y</code></td><td>For layers 0 and 1, the layer's pixel at the screen's top edge. For the window, the screen pixel of its top edge.</td><td>Any number; it wraps around every 65536</td><td>0</td></tr>
+              <tr><td><code>x</code></td><td>For layers 0 and 1, the layer's pixel at the screen's left edge. For the window, the screen pixel of its left edge.</td><td>Any number. For layers 0 and 1 it wraps around every 65536. For the window it never wraps, and a window wholly past the screen's edge doesn't show.</td><td>0</td></tr>
+              <tr><td><code>y</code></td><td>For layers 0 and 1, the layer's pixel at the screen's top edge. For the window, the screen pixel of its top edge.</td><td>Any number. For layers 0 and 1 it wraps around every 65536. For the window it never wraps, and a window wholly past the screen's edge doesn't show.</td><td>0</td></tr>
             </tbody>
           </table>
         </div>
