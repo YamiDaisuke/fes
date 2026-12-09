@@ -4,9 +4,9 @@ on:
   pull_request:
     types: [closed]
 
-# Same group as ci.yml, so closing a PR cancels its running build before the preview is removed.
+# The PR's own ci.yml group, spelled out: a merged PR's closed event has github.ref = the base branch, which would cancel main's build.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-refs/pull/${{ github.event.number }}/merge
   cancel-in-progress: true
 
 jobs:
