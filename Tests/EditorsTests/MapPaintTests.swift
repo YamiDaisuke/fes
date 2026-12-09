@@ -38,6 +38,16 @@ private func paintedColumns(ofRow row: Int, in map: Tilemap) -> [Int] {
     #expect(paintedColumns(ofRow: 1, in: map) == [3, 4])
 }
 
+@Test func aStrokeOnAScrolledViewPaintsOnlyTheShownColumns() {
+    var map = Tilemap(columns: 64, rows: 32)!
+    var selection = MapSelection()
+    selection.brush = brush
+    selection.origin = MapCell(column: 20, row: 0)
+    let fiveByFourCells = MapAreaLayout(zoom: 2, fittingWidth: 86, height: 69)
+    selection.apply(.pencil, from: MapCell(column: 18, row: 1), to: MapCell(column: 26, row: 1), on: &map, shownIn: fiveByFourCells)
+    #expect(paintedColumns(ofRow: 1, in: map) == [20, 21, 22, 23, 24])
+}
+
 @Test func thePencilPaintsPaletteAndFlips() {
     var map = Tilemap()
     var selection = MapSelection()
