@@ -2,22 +2,6 @@ import Console
 import GoldenImage
 import Testing
 
-private let cornerTriangle = 1
-private let solid = 2
-
-private func frameWithSpriteTiles(_ ppu: PPU) -> Framebuffer {
-    var ppu = ppu
-    for y in 0..<TileBank.tileSize {
-        for x in 0..<TileBank.tileSize {
-            ppu.spriteTiles.setPixel(tile: cornerTriangle, x: x, y: y, color: x + y < 7 ? x + 1 : 0)
-            ppu.spriteTiles.setPixel(tile: solid, x: x, y: y, color: 7)
-        }
-    }
-    var frame = Framebuffer()
-    ppu.render(into: &frame)
-    return frame
-}
-
 @Test func spriteFlipsMatchGolden() throws {
     var ppu = PPU()
     ppu.sprites[0] = Sprite(x: 40, y: 60, tile: cornerTriangle, palette: 7)
@@ -96,11 +80,13 @@ private func rgba(_ color: Color) -> [UInt8] {
     #expect(rgba(frame, x: 16, y: 0) == rgba(ppu.mainPalette[0]))
 }
 
-@Test func backgroundScrollDoesNotMoveSprites() {
+@Test func layerScrollDoesNotMoveSprites() {
     var unscrolled = PPU()
     unscrolled.sprites[0] = Sprite(x: 40, y: 60, tile: cornerTriangle, palette: 7)
     var scrolled = unscrolled
     scrolled.backScrollX = 13
     scrolled.backScrollY = 5
+    scrolled.frontScrollX = -7
+    scrolled.frontScrollY = 9
     #expect(frameWithSpriteTiles(scrolled) == frameWithSpriteTiles(unscrolled))
 }
