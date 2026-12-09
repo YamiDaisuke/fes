@@ -55,6 +55,7 @@ func offerRecoveryCopy(_ text: String?) async {
     }
     runningCartIsOpenedCart = false
     clearArtHistory()
+    clearMapHistory()
     showCodeView()
     showOpenedCartCode()
     showCartName()

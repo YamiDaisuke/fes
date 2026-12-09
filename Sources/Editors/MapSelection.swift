@@ -7,6 +7,13 @@ public enum MapLayer: String, CaseIterable {
 
 public enum MapTool: String, CaseIterable {
     case move, pencil, picker, eraser
+
+    public var changesMap: Bool {
+        switch self {
+        case .pencil, .eraser: true
+        case .move, .picker: false
+        }
+    }
 }
 
 public struct MapCell: Equatable {

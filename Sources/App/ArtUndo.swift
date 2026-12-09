@@ -10,7 +10,7 @@ nonisolated(unsafe) private var artHistory = EditHistory<CartArt>()
 func recordArtEdit(_ edit: String, before: CartArt, merging: Bool = false) {
     artHistory.record(edit, before: before, after: cart.art, merging: merging)
     keepRecoveryCopy()
-    redrawUndoButtons()
+    redrawArtUndoButtons()
 }
 
 func clearArtHistory() {
@@ -45,11 +45,8 @@ private func redoArtEdit() {
     redrawArtView()
 }
 
-func redrawUndoButtons() {
-    _ = undoButton.setAttribute("aria-disabled", artHistory.nextUndo == nil ? "true" : "false")
-    _ = undoButton.setAttribute("aria-label", artHistory.nextUndo.map { "Undo \($0)" } ?? "Undo")
-    _ = redoButton.setAttribute("aria-disabled", artHistory.nextRedo == nil ? "true" : "false")
-    _ = redoButton.setAttribute("aria-label", artHistory.nextRedo.map { "Redo \($0)" } ?? "Redo")
+func redrawArtUndoButtons() {
+    redrawHistoryKeys(of: artHistory, undoKey: undoButton, redoKey: redoButton)
 }
 
 nonisolated(unsafe) private let undoClicked = JSClosure { _ in

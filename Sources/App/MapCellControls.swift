@@ -27,13 +27,14 @@ nonisolated(unsafe) private let applyClicked = JSClosure { _ in
     guard mapSelection.tool != .move, let layout = shownMapLayout else { return .undefined }
     mapSelection.scrollToCursor(in: layout)
     let cursor = mapSelection.cursor
+    let mapsBefore = cart.maps
     var map = cart.tilemap(of: mapSelection.layer)
     mapSelection.apply(mapSelection.tool, from: cursor, to: cursor, on: &map, shownIn: layout)
     cart.setTilemap(map, of: mapSelection.layer)
-    if mapSelection.tool == .picker {
-        mapSelection.tool = .pencil
+    if mapSelection.tool.changesMap {
+        recordMapEdit("\(mapSelection.layer.rawValue) cell", before: mapsBefore)
     } else {
-        keepRecoveryCopy()
+        mapSelection.tool = .pencil
     }
     redrawMapView()
     return .undefined

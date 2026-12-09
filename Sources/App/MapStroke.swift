@@ -5,7 +5,7 @@ import JavaScriptKit
 private struct MapStroke {
     let tool: MapTool
     let layer: MapLayer
-    let mapBefore: Tilemap
+    let mapsBefore: CartMaps
     var lastCell: MapCell
 }
 
@@ -21,7 +21,7 @@ nonisolated(unsafe) let mapStroked = JSClosure { arguments in
             } else {
                 let layer = mapSelection.layer
                 stroke = MapStroke(
-                    tool: mapSelection.tool, layer: layer, mapBefore: cart.tilemap(of: layer),
+                    tool: mapSelection.tool, layer: layer, mapsBefore: cart.maps,
                     lastCell: mapSelection.cell(atX: position.x, y: position.y, in: layout))
                 continueStroke(to: [position])
             }
@@ -39,8 +39,8 @@ nonisolated(unsafe) let mapStroked = JSClosure { arguments in
         finishStroke()
     case "cancel":
         releaseMap()
-        if let stroke, stroke.tool != .picker {
-            cart.setTilemap(stroke.mapBefore, of: stroke.layer)
+        if let stroke, stroke.tool.changesMap {
+            cart.maps = stroke.mapsBefore
             scheduleEditorRedraw()
         }
         finishStroke()
@@ -51,14 +51,14 @@ nonisolated(unsafe) let mapStroked = JSClosure { arguments in
 }
 
 func dropMapStroke() {
-    if let stroke, stroke.tool != .picker {
-        keepRecoveryCopy()
+    if let stroke, stroke.tool.changesMap {
+        recordMapEdit("\(stroke.layer.rawValue) stroke", before: stroke.mapsBefore)
     }
     stroke = nil
 }
 
 private func finishStroke() {
-    if stroke?.tool == .picker {
+    if let stroke, !stroke.tool.changesMap {
         mapSelection.tool = .pencil
         scheduleEditorRedraw()
     }
