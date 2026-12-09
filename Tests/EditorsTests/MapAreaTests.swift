@@ -42,7 +42,7 @@ private func expectMapArea(_ image: RGBAImage, matchesGolden name: String) throw
 
 @Test func backLayerDrawsEveryTileAndColorInItsPaletteAndFlips() throws {
     let layout = MapAreaLayout(zoom: 2, fittingWidth: 69, height: 35)
-    let image = mapAreaImage(of: cartWithPalettesAndFlips(in: \.backMap), selection: MapSelection(), layout: layout)
+    let image = mapAreaImage(of: cartWithPalettesAndFlips(in: \.backMap), selection: MapSelection(), cursor: nil, layout: layout)
     try expectMapArea(image, matchesGolden: "map-back-palettes-and-flips-zoom-2")
 }
 
@@ -50,7 +50,7 @@ private func expectMapArea(_ image: RGBAImage, matchesGolden name: String) throw
     var selection = MapSelection()
     selection.layer = .front
     let layout = MapAreaLayout(zoom: 2, fittingWidth: 69, height: 35)
-    let image = mapAreaImage(of: cartWithPalettesAndFlips(in: \.frontMap), selection: selection, layout: layout)
+    let image = mapAreaImage(of: cartWithPalettesAndFlips(in: \.frontMap), selection: selection, cursor: nil, layout: layout)
     try expectMapArea(image, matchesGolden: "map-front-empty-and-color-zero-as-checker")
 }
 
@@ -65,6 +65,27 @@ private func expectMapArea(_ image: RGBAImage, matchesGolden name: String) throw
     selection.origin = MapCell(column: 29, row: 30)
     let layout = MapAreaLayout(zoom: 2, fittingWidth: 86, height: 69)
     #expect(layout.columns == 5 && layout.rows == 4)
-    try expectMapArea(mapAreaImage(of: cart, selection: selection, layout: layout),
+    try expectMapArea(mapAreaImage(of: cart, selection: selection, cursor: nil, layout: layout),
                       matchesGolden: "map-void-past-right-and-bottom-edges")
+}
+
+@Test func aLineBelongsToTheCellBeforeIt() {
+    let layout = MapAreaLayout(zoom: 2, fittingWidth: 0, height: 0)
+    #expect([0, 17, 18, -1, -17, -18].map(layout.cell(at:)) == [0, 0, 1, -1, -1, -2])
+}
+
+@Test func panKeepsTheGrabbedCellUnderThePointer() {
+    let layout = MapAreaLayout(zoom: 2, fittingWidth: 86, height: 69)
+    let grabbed = MapCell(column: 10, row: 7)
+    #expect(panOrigin(grabbing: grabbed, atX: 3 * 17 + 5, y: 17 + 5, in: layout) == MapCell(column: 7, row: 6))
+    #expect(panOrigin(grabbing: grabbed, atX: -5, y: 0, in: layout) == MapCell(column: 11, row: 7))
+}
+
+@Test func mapCursorIsRingedWhereItIsShown() throws {
+    var selection = MapSelection()
+    selection.cursor = MapCell(column: 1, row: 1)
+    let layout = MapAreaLayout(zoom: 2, fittingWidth: 52, height: 52)
+    let image = mapAreaImage(of: cartWithPalettesAndFlips(in: \.backMap), selection: selection,
+                             cursor: selection.cursor, layout: layout)
+    try expectMapArea(image, matchesGolden: "map-cursor-ring")
 }

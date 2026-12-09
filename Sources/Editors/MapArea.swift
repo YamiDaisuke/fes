@@ -22,9 +22,18 @@ public struct MapAreaLayout: Equatable {
     public func origin(ofCell index: Int) -> Int {
         1 + index * (cellSide + 1)
     }
+
+    public func cell(at position: Int) -> Int {
+        let step = cellSide + 1
+        return position < 0 ? (position + 1) / step - 1 : max(position - 1, 0) / step
+    }
 }
 
-public func mapAreaImage(of cart: Cart, selection: MapSelection, layout: MapAreaLayout) -> RGBAImage {
+public func panOrigin(grabbing cell: MapCell, atX x: Int, y: Int, in layout: MapAreaLayout) -> MapCell {
+    MapCell(column: cell.column - layout.cell(at: x), row: cell.row - layout.cell(at: y))
+}
+
+public func mapAreaImage(of cart: Cart, selection: MapSelection, cursor: MapCell?, layout: MapAreaLayout) -> RGBAImage {
     var image = RGBAImage(width: layout.width, height: layout.height, color: gridLineColor)
     let map = cart.tilemap(of: selection.layer)
     let colors = (0..<PaletteBank.paletteCount).map { cart.previewColors(bank: .background, palette: $0) }
@@ -56,5 +65,14 @@ public func mapAreaImage(of cart: Cart, selection: MapSelection, layout: MapArea
     let voidTop = layout.origin(ofCell: shownRows)
     image.fill(x: voidLeft, y: 0, width: image.width - voidLeft, height: image.height, color: voidColor)
     image.fill(x: 0, y: voidTop, width: image.width, height: image.height - voidTop, color: voidColor)
+
+    if let cursor {
+        let column = cursor.column - origin.column
+        let row = cursor.row - origin.row
+        if (0..<layout.columns).contains(column) && (0..<layout.rows).contains(row) {
+            image.ringSelection(left: layout.origin(ofCell: column) - 1, top: layout.origin(ofCell: row) - 1,
+                                side: layout.cellSide + 2)
+        }
+    }
     return image
 }

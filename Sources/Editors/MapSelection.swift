@@ -20,8 +20,21 @@ public struct MapSelection: Equatable {
     public var tile = 0
     public var zoom = 2
     public var origin = MapCell(column: 0, row: 0)
+    public var cursor = MapCell(column: 0, row: 0)
 
     public init() {}
+
+    public mutating func keepInside(_ map: Tilemap, layout: MapAreaLayout) {
+        cursor = MapCell(column: min(max(cursor.column, 0), map.columns - 1),
+                         row: min(max(cursor.row, 0), map.rows - 1))
+        origin = MapCell(column: max(0, min(origin.column, map.columns - layout.columns)),
+                         row: max(0, min(origin.row, map.rows - layout.rows)))
+    }
+
+    public mutating func scrollToCursor(in layout: MapAreaLayout) {
+        origin = MapCell(column: min(max(origin.column, cursor.column - layout.columns + 1), cursor.column),
+                         row: min(max(origin.row, cursor.row - layout.rows + 1), cursor.row))
+    }
 }
 
 extension Cart {
