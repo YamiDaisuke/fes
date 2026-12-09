@@ -18,6 +18,7 @@
       <button type="button" id="show-shelf" class="key key-nav" aria-pressed="true">Carts</button>
       <button type="button" id="show-code" class="key key-nav" aria-pressed="false">Code</button>
       <button type="button" id="show-art" class="key key-nav" aria-pressed="false">Art</button>
+      <button type="button" id="show-map" class="key key-nav" aria-pressed="false">Map</button>
       <button type="button" id="show-game" class="key key-nav" aria-pressed="false">Game</button>
       <button type="button" id="show-help" class="key key-nav" aria-pressed="false">Help</button>
     </div>
@@ -166,6 +167,26 @@
       </div>
       <form method="dialog"><button class="key" autofocus>Close</button></form>
     </dialog>
+  </div>
+  <div id="map-view">
+    <div id="map-sheet-area"><canvas id="map-sheet" aria-hidden="true"></canvas></div>
+    <div id="map-area"><canvas id="map-canvas" aria-hidden="true"></canvas></div>
+    <section id="map-controls" class="plate" aria-label="Map controls">
+      <div id="map-layer" class="switches" role="group" aria-label="Layer">
+        <button type="button" class="key" data-layer="back">Back</button>
+        <button type="button" class="key" data-layer="front">Front</button>
+        <button type="button" class="key" data-layer="window">Window</button>
+      </div>
+      <div id="map-zoom" class="switches" role="group" aria-label="Zoom">
+        <button type="button" class="key" data-zoom="2" aria-label="Zoom 2">2×</button>
+        <button type="button" class="key" data-zoom="3" aria-label="Zoom 3">3×</button>
+        <button type="button" class="key" data-zoom="4" aria-label="Zoom 4">4×</button>
+      </div>
+      <div id="map-tile-control">
+        <label for="map-tile">Tile <span id="map-tile-number" aria-hidden="true">0</span></label>
+        <input type="range" class="fader" id="map-tile" min="0" max="255" value="0">
+      </div>
+    </section>
   </div>
   <div id="game-view">
     <div id="screen-slot">

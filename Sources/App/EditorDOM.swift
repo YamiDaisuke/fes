@@ -1,0 +1,22 @@
+import Editors
+import JavaScriptKit
+
+nonisolated(unsafe) private let artView = JSObject.global.fesArtView
+
+func flooredSize(of element: JSValue) -> (width: Int, height: Int) {
+    let box = element.getBoundingClientRect()
+    return (Int(box.width.number!.rounded(.down)), Int(box.height.number!.rounded(.down)))
+}
+
+func setPressed(_ button: JSValue, _ isPressed: Bool) {
+    _ = button.setAttribute("aria-pressed", isPressed ? "true" : "false")
+}
+
+func blit(_ image: RGBAImage, into canvas: JSValue) {
+    canvas.width = .number(Double(image.width))
+    canvas.height = .number(Double(image.height))
+    // The address is valid only during this call, so fesArtView.blit copies the pixels before returning.
+    image.rgba.withUnsafeBytes { bytes in
+        _ = artView.blit(canvas, Double(UInt(bitPattern: bytes.baseAddress)))
+    }
+}
