@@ -2,8 +2,8 @@ import Console
 import GoldenImage
 import Testing
 
-private func sceneFrame(scrollX: Int, scrollY: Int) -> Framebuffer {
-    var ppu = ppuWithPatternBackground()
+private func sceneFrame(scrollX: Int, scrollY: Int, columns: Int = 32) -> Framebuffer {
+    var ppu = ppuWithPatternBackground(columns: columns)
     ppu.scrollX = scrollX
     ppu.scrollY = scrollY
     var frame = Framebuffer()
@@ -21,6 +21,29 @@ private func sceneFrame(scrollX: Int, scrollY: Int) -> Framebuffer {
 
 @Test func backgroundWrapsAtTheMapEdges() throws {
     try expectFrameMatchesGolden(sceneFrame(scrollX: 200, scrollY: 180), named: "background-wrapping")
+}
+
+@Test func wideMapWrapsAtItsOwnWidth() throws {
+    try expectFrameMatchesGolden(sceneFrame(scrollX: 416, scrollY: 0, columns: 64), named: "background-wide-wrapping")
+}
+
+@Test func flippedCellsMatchGolden() throws {
+    var ppu = PPU()
+    for y in 0..<8 {
+        for x in 0..<8 {
+            ppu.backgroundTiles.setPixel(tile: 1, x: x, y: y, color: x + y < 7 ? x + 1 : 0)
+        }
+    }
+    let flips = [(false, false), (true, false), (false, true), (true, true)]
+    for (column, (horizontally, vertically)) in zip([6, 10, 14, 18], flips) {
+        ppu.background[column: column, row: 8] = Tilemap.Cell(
+            tile: 1, palette: 7, isFlippedHorizontally: horizontally, isFlippedVertically: vertically)
+    }
+    ppu.scrollX = 3
+    ppu.scrollY = 5
+    var frame = Framebuffer()
+    ppu.render(into: &frame)
+    try expectFrameMatchesGolden(frame, named: "background-flips")
 }
 
 @Test func scrollingOnePixelRightShiftsTheFrameOnePixelLeft() {
