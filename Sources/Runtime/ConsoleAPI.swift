@@ -41,8 +41,8 @@ private func spr(_ state: OpaquePointer?) -> Int32 {
     let cart = runningCart(state)
     guard cart.nextSpriteSlot < SpriteTable.count else { return 0 }
     cart.ppu.sprites[cart.nextSpriteSlot] = Sprite(
-        x: x - cart.ppu.scrollX,
-        y: y - cart.ppu.scrollY,
+        x: x - cart.cameraX,
+        y: y - cart.cameraY,
         tile: tile,
         palette: palette,
         isFlippedHorizontally: isFlippedHorizontally,
@@ -75,7 +75,7 @@ private func mset(_ state: OpaquePointer?) -> Int32 {
     let tile = checkWrappedInteger(state, 3)
     let palette = optionalWrappedInteger(state, 4, default: 0)
     let cart = runningCart(state)
-    cart.ppu.background[column: column, row: row] = Tilemap.Cell(tile: tile, palette: palette)
+    cart.ppu.back[column: column, row: row] = Tilemap.Cell(tile: tile, palette: palette)
     return 0
 }
 
@@ -83,7 +83,7 @@ private func mget(_ state: OpaquePointer?) -> Int32 {
     let column = checkWrappedInteger(state, 1)
     let row = checkWrappedInteger(state, 2)
     let cart = runningCart(state)
-    let cell = cart.ppu.background[column: column, row: row]
+    let cell = cart.ppu.back[column: column, row: row]
     lua_pushinteger(state, lua_Integer(cell.tile))
     lua_pushinteger(state, lua_Integer(cell.palette))
     return 2
@@ -93,8 +93,12 @@ private func camera(_ state: OpaquePointer?) -> Int32 {
     let x = optionalWrappedInteger(state, 1, default: 0)
     let y = optionalWrappedInteger(state, 2, default: 0)
     let cart = runningCart(state)
-    cart.ppu.scrollX = x
-    cart.ppu.scrollY = y
+    cart.cameraX = x
+    cart.cameraY = y
+    cart.ppu.backScrollX = x
+    cart.ppu.backScrollY = y
+    cart.ppu.frontScrollX = x
+    cart.ppu.frontScrollY = y
     return 0
 }
 

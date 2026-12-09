@@ -43,7 +43,7 @@ import Testing
         """)
     #expect(cart.ppu.sprites[0]?.x == 1)
     #expect(cart.ppu.sprites[0]?.y == -1)
-    #expect(cart.ppu.background[column: 2, row: 0].tile == 1)
+    #expect(cart.ppu.back[column: 2, row: 0].tile == 1)
 }
 
 @Test func hugeArgumentsWrapToTheirFieldInsteadOfTrapping() {
@@ -145,7 +145,7 @@ import Testing
     #expect(firstErrorLine(cart) == "true false false false false true")
 }
 
-@Test func cameraScrollsTheBackgroundAndOffsetsOnlyLaterSprites() {
+@Test func cameraScrollsBothLayersAndOffsetsOnlyLaterSprites() {
     let cart = RunningCart(mainLua: """
         spr(0, 10, 10)
         camera(3, -2)
@@ -154,11 +154,15 @@ import Testing
         """)
     #expect(cart.ppu.sprites[0] == Sprite(x: 10, y: 10, tile: 0, palette: 0))
     #expect(cart.ppu.sprites[1] == Sprite(x: 7, y: 12, tile: 0, palette: 0))
-    #expect(cart.ppu.scrollX == 3)
-    #expect(cart.ppu.scrollY == -2)
+    #expect(cart.ppu.backScrollX == 3)
+    #expect(cart.ppu.backScrollY == -2)
+    #expect(cart.ppu.frontScrollX == 3)
+    #expect(cart.ppu.frontScrollY == -2)
     cart.runFrame(input: Input())
-    #expect(cart.ppu.scrollX == 0)
-    #expect(cart.ppu.scrollY == 0)
+    #expect(cart.ppu.backScrollX == 0)
+    #expect(cart.ppu.backScrollY == 0)
+    #expect(cart.ppu.frontScrollX == 0)
+    #expect(cart.ppu.frontScrollY == 0)
 }
 
 @Test func msetThenMgetRoundTripsWithPaletteDefaultingToZero() {

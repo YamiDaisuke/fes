@@ -3,7 +3,7 @@ import Console
 func ppuWithPatternBackground(columns: Int = 32) -> PPU {
     let patternTiles = 8
     var ppu = PPU()
-    ppu.background = Tilemap(columns: columns, rows: 32)!
+    ppu.back = Tilemap(columns: columns, rows: 32)!
     for tile in 0..<patternTiles {
         for y in 0..<8 {
             for x in 0..<8 {
@@ -13,9 +13,9 @@ func ppuWithPatternBackground(columns: Int = 32) -> PPU {
             }
         }
     }
-    for row in 0..<ppu.background.rows {
+    for row in 0..<ppu.back.rows {
         for column in 0..<columns {
-            ppu.background[column: column, row: row] = Tilemap.Cell(tile: column * patternTiles / columns, palette: row / 4)
+            ppu.back[column: column, row: row] = Tilemap.Cell(tile: column * patternTiles / columns, palette: row / 4)
         }
     }
     return ppu

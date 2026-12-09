@@ -2,22 +2,6 @@ import Console
 import GoldenImage
 import Testing
 
-private let cornerTriangle = 1
-private let solid = 2
-
-private func frameWithSpriteTiles(_ ppu: PPU) -> Framebuffer {
-    var ppu = ppu
-    for y in 0..<TileBank.tileSize {
-        for x in 0..<TileBank.tileSize {
-            ppu.spriteTiles.setPixel(tile: cornerTriangle, x: x, y: y, color: x + y < 7 ? x + 1 : 0)
-            ppu.spriteTiles.setPixel(tile: solid, x: x, y: y, color: 7)
-        }
-    }
-    var frame = Framebuffer()
-    ppu.render(into: &frame)
-    return frame
-}
-
 @Test func spriteFlipsMatchGolden() throws {
     var ppu = PPU()
     ppu.sprites[0] = Sprite(x: 40, y: 60, tile: cornerTriangle, palette: 7)
@@ -89,18 +73,20 @@ private func rgba(_ color: Color) -> [UInt8] {
     var ppu = PPU()
     ppu.spritePalettes.setMainPaletteIndex(40, palette: 0, index: 7)
     ppu.spritePalettes.setMainPaletteIndex(41, palette: 0, index: 0)
-    ppu.background[column: 2, row: 0] = Tilemap.Cell(tile: solid, palette: 0)
+    ppu.back[column: 2, row: 0] = Tilemap.Cell(tile: solid, palette: 0)
     ppu.sprites[0] = Sprite(x: 0, y: 0, tile: solid, palette: 0)
     let frame = frameWithSpriteTiles(ppu)
     #expect(rgba(frame, x: 0, y: 0) == rgba(ppu.mainPalette[40]))
     #expect(rgba(frame, x: 16, y: 0) == rgba(ppu.mainPalette[0]))
 }
 
-@Test func backgroundScrollDoesNotMoveSprites() {
+@Test func layerScrollDoesNotMoveSprites() {
     var unscrolled = PPU()
     unscrolled.sprites[0] = Sprite(x: 40, y: 60, tile: cornerTriangle, palette: 7)
     var scrolled = unscrolled
-    scrolled.scrollX = 13
-    scrolled.scrollY = 5
+    scrolled.backScrollX = 13
+    scrolled.backScrollY = 5
+    scrolled.frontScrollX = -7
+    scrolled.frontScrollY = 9
     #expect(frameWithSpriteTiles(scrolled) == frameWithSpriteTiles(unscrolled))
 }

@@ -8,6 +8,8 @@ public final class RunningCart {
     public private(set) var error: String?
     public internal(set) var ppu: PPU
     var nextSpriteSlot = 0
+    var cameraX = 0
+    var cameraY = 0
     private(set) var input = Input()
     private let meter = UnsafeMutablePointer<BudgetMeter>.allocate(capacity: 1)
     let modules: [String: String]
