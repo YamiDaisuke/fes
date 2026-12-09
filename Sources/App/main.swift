@@ -15,6 +15,7 @@ startSavedCarts()
 startExportAndImport()
 startCodeAndGameViews()
 startArtView()
+startMapView()
 startHelpView()
 startOpenExample()
 if string(from: JSObject.global.testCartMainLua) != nil {

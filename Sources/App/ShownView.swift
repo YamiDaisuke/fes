@@ -1,7 +1,7 @@
 import JavaScriptKit
 
 enum ShownView: String, CaseIterable {
-    case code, game, art, shelf, help
+    case code, game, art, map, shelf, help
 }
 
 nonisolated(unsafe) var shownView = ShownView.shelf
