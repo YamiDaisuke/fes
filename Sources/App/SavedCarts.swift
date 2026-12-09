@@ -67,6 +67,9 @@ private func saveCart() async {
         showStatus("Can't save: \(error.thrownValue)")
         return
     }
+    for file in Cart.olderFormatFileNames {
+        _ = try? await awaitStorage(storage.removeCartFile(folder, file))
+    }
     lastSavedCart = saving
     keepRecoveryCopy()
     showStatus("Saved \(name).")
@@ -132,7 +135,7 @@ func readSavedCart(folder: String) async -> Cart? {
         return nil
     }
     var files: [String: String] = [:]
-    for file in listed where Cart.fixedFileNames.contains(file) || endsInLua(file) {
+    for file in listed where Cart.fixedFileNamesRead.contains(file) || endsInLua(file) {
         do {
             files[file] = string(from: try await awaitStorage(storage.readCartFile(folder, file)))
         } catch {

@@ -69,7 +69,7 @@ A small built-in version history, not git. Files are stored by content hash. A s
 | Tile memory | 256 background tiles, 256 sprite tiles |
 | Main palette | 64 curated colors with good shading ramps. Each cart stores its own copy (M3) |
 | Palettes | 8 background, 8 sprite, 8 colors each. Sprite color 0 is transparent |
-| Background | 2 scrolling tile layers + a non-scrolling window layer for HUDs |
+| Background | 2 scrolling tile layers, each 32, 64 or 128 cells wide and high, + a non-scrolling 32×32-cell window layer for HUDs |
 | Overlay | Small framebuffer layer above everything, 4 colors from its own palette, with `pset`, `line`, `rect`, `circ`, `print` |
 | Sprites | 64 on screen, 16 per scanline, flip H/V, priority vs background. Metasprites group several hardware sprites into one object |
 | Blending | One global mode (half-transparent or additive) applied to chosen layers or sprites |
@@ -87,6 +87,5 @@ A small built-in version history, not git. Files are stored by content hash. A s
 
 Ask the owner when the task that needs them begins:
 - Cart file format details (text sections, single-file export).
-- Map dimensions in cart storage and VRAM.
 - Numeric limits: code size, CPU instructions per frame, RAM cap.
 - Whether a PICO-8-style `peek`/`poke` memory map exists at all. Default: no.

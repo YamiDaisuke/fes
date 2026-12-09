@@ -15,8 +15,10 @@ private func refusal(_ files: [String: String]) -> String? {
     }
 }
 
-private func refusal(changing file: String, line: Int, to newLine: String) -> String? {
-    var files = sampleCart().files
+private func refusal(
+    changing file: String, line: Int, to newLine: String, in files: [String: String] = sampleCart().files
+) -> String? {
+    var files = files
     var fileLines = lines(files[file]).map(String.init)
     fileLines[line - 1] = newLine
     files[file] = fileLines.joined(separator: "\n") + "\n"
@@ -43,12 +45,15 @@ private func refusal(cartJSON: String) -> String? {
     #expect(Array(sheet[17])[8] == "0")
 }
 
-@Test func mapCellIsWrittenAsTileThenPaletteInItsRowAndColumn() {
+@Test func mapCellIsWrittenAsTileThenPaletteThenFlipInItsRowAndColumn() {
     var cart = sampleCart()
-    cart.background[column: 3, row: 1] = Tilemap.Cell(tile: 26, palette: 3)
-    let map = lines(cart.files["map.map"])
-    #expect(map[1].split(separator: " ")[3] == "1a3")
-    #expect(map[0].split(separator: " ")[3] == "000")
+    cart.backMap[column: 3, row: 1] = Tilemap.Cell(
+        tile: 26, palette: 3, isFlippedHorizontally: true, isFlippedVertically: true)
+    cart.backMap[column: 4, row: 1] = Tilemap.Cell(tile: 26, palette: 3, isFlippedHorizontally: true)
+    cart.backMap[column: 5, row: 1] = Tilemap.Cell(tile: 26, palette: 3, isFlippedVertically: true)
+    let map = lines(cart.files["back.map"])
+    #expect(map[1].split(separator: " ")[3...5] == ["1a33", "1a31", "1a32"])
+    #expect(map[0].split(separator: " ")[3] == "0000")
 }
 
 @Test func paletteLineNineIsSpritePaletteZero() {
@@ -62,7 +67,7 @@ private func refusal(cartJSON: String) -> String? {
 @Test func crlfAndUppercaseHexLoadTheSameAsLfAndLowercase() throws {
     let cart = sampleCart()
     var files = cart.files
-    for name in ["background.tiles", "sprites.tiles", "main-palette.hex", "palettes.pal", "map.map"] {
+    for name in ["background.tiles", "sprites.tiles", "main-palette.hex", "palettes.pal", "back.map", "front.map", "window.map"] {
         files[name] = files[name]!.uppercased().replacing("\n", with: "\r\n")
     }
     files["cart.json"] = cart.files["cart.json"]!.replacing("\n", with: "\r\n")
@@ -83,11 +88,12 @@ private func refusal(cartJSON: String) -> String? {
     #expect(
         refusal(changing: "background.tiles", line: 2, to: String(digits.dropFirst()))
             == "background.tiles line 2: expected 128 digits, found 127")
+    let formatFour = formatFourFiles(of: sampleCart())
     #expect(
-        refusal(changing: "map.map", line: 4, to: "zz3" + String(repeating: " 000", count: 31))
+        refusal(changing: "map.map", line: 4, to: "zz3" + String(repeating: " 000", count: 31), in: formatFour)
             == "map.map line 4: cell 1: expected two hex digits of tile and a palette 0–7, found zz3")
     #expect(
-        refusal(changing: "map.map", line: 4, to: "000" + String(repeating: " 000", count: 30))
+        refusal(changing: "map.map", line: 4, to: "000" + String(repeating: " 000", count: 30), in: formatFour)
             == "map.map line 4: expected 32 cells, found 31")
     #expect(
         refusal(changing: "palettes.pal", line: 3, to: "40 01 02 03 04 05 06 07")
@@ -96,6 +102,41 @@ private func refusal(cartJSON: String) -> String? {
     var files = sampleCart().files
     files["sprites.tiles"] = lines(files["sprites.tiles"]).dropLast().joined(separator: "\n") + "\n"
     #expect(refusal(files) == "sprites.tiles line 128: expected 128 lines, found 127")
+}
+
+@Test func malformedMapFilesAreRefusedNamingTheFileAndLine() {
+    let emptyRow = String(repeating: "0000 ", count: 127) + "0000"
+    var files = sampleCart().files
+    files["back.map"] = lines(files["back.map"]).dropLast().joined(separator: "\n") + "\n"
+    #expect(refusal(files) == "back.map: 31 rows; a layer is 32, 64 or 128 cells high")
+    files["back.map"] = ""
+    #expect(refusal(files) == "back.map: 0 rows; a layer is 32, 64 or 128 cells high")
+
+    files = sampleCart().files
+    files["front.map"] = String(repeating: String(repeating: "0000 ", count: 47) + "0000\n", count: 64)
+    #expect(refusal(files) == "front.map: 48 columns; a layer is 32, 64 or 128 cells wide")
+
+    #expect(
+        refusal(changing: "back.map", line: 7, to: String(emptyRow.dropLast(5)))
+            == "back.map line 7: expected 128 cells, found 127")
+    let flipProblem = "expected two hex digits of tile, a palette 0–7 and a flip 0–3, found"
+    for cell in ["0184", "0080", "000", "00000", "zz00"] {
+        #expect(
+            refusal(changing: "front.map", line: 2, to: "0000 0000 0000 0000 \(cell)" + String(repeating: " 0000", count: 59))
+                == "front.map line 2: cell 5: \(flipProblem) \(cell)")
+    }
+
+    files = sampleCart().files
+    files["window.map"] = String(repeating: String(repeating: "0000 ", count: 63) + "0000\n", count: 32)
+    #expect(refusal(files) == "window.map: 64 by 32 cells; the window is 32 by 32")
+}
+
+@Test func loneCarriageReturnInFrontMapIsRefusedNamingItsLine() {
+    var files = sampleCart().files
+    var mapLines = lines(files["front.map"])
+    mapLines[1] += "\r" + mapLines.remove(at: 2)
+    files["front.map"] = mapLines.joined(separator: "\n") + "\n"
+    #expect(refusal(files) == "front.map line 2: found \\r alone; lines end with \\n or \\r\\n")
 }
 
 @Test func loneCarriageReturnInASheetIsRefusedNamingTheLineHoldingIt() {
@@ -113,12 +154,17 @@ private func refusal(cartJSON: String) -> String? {
 
 @Test func secondByteOrderMarkIsNotIgnored() {
     var files = sampleCart().files
-    files["map.map"] = "\u{FEFF}\u{FEFF}" + files["map.map"]!
-    #expect(refusal(files)?.hasPrefix("map.map line 1: cell 1:") == true)
+    files["front.map"] = "\u{FEFF}\u{FEFF}" + files["front.map"]!
+    #expect(refusal(files)?.hasPrefix("front.map line 1: cell 1:") == true)
 }
 
-@Test func missingFileIsRefused() {
+@Test func missingMapFileIsRefusedNamingTheFileItsFormatNeeds() {
     var files = sampleCart().files
+    files["back.map"] = nil
+    files["map.map"] = formatFourFiles(of: sampleCart())["map.map"]
+    #expect(refusal(files) == "back.map: file is missing")
+
+    files = formatFourFiles(of: sampleCart())
     files["map.map"] = nil
     #expect(refusal(files) == "map.map: file is missing")
 }
@@ -126,11 +172,11 @@ private func refusal(cartJSON: String) -> String? {
 @Test func badCartJSONIsRefused() {
     #expect(refusal(cartJSON: "{\"format\": 1, \"name\": ") == "cart.json: not valid JSON")
     #expect(
-        refusal(cartJSON: "{\"format\": 5, \"name\": \"Room\"}")
-            == "cart.json: This cart was made with a newer FES (format 5); this FES reads format 4.")
+        refusal(cartJSON: "{\"format\": 6, \"name\": \"Room\"}")
+            == "cart.json: This cart was made with a newer FES (format 6); this FES reads format 5.")
     #expect(
-        refusal(cartJSON: "{\"format\": 5, \"title\": \"Room\"}")
-            == "cart.json: This cart was made with a newer FES (format 5); this FES reads format 4.")
+        refusal(cartJSON: "{\"format\": 6, \"title\": \"Room\"}")
+            == "cart.json: This cart was made with a newer FES (format 6); this FES reads format 5.")
     #expect(refusal(cartJSON: "{\"format\": 1, \"name\": \" \\t \"}") == "cart.json: the name is empty")
     #expect(refusal(cartJSON: "{\"format\": 1, \"name\": \"\\u200b\\u200b\"}") == "cart.json: the name is empty")
 }
@@ -188,12 +234,12 @@ private func refusal(cartJSON: String) -> String? {
 
 @Test func cartJSONNameWithAControlCharacterIsWrittenEscaped() {
     let cart = Cart(name: "a\tb\u{1f}c", mainLua: "")
-    #expect(cart.files["cart.json"] == "{\n  \"format\" : 4,\n  \"name\" : \"a\\tb\\u001fc\"\n}\n")
+    #expect(cart.files["cart.json"] == "{\n  \"format\" : 5,\n  \"name\" : \"a\\tb\\u001fc\"\n}\n")
 }
 
 @Test func cartJSONNameEscapesQuotesBackslashesAndShortFormControlsButNotNonASCII() {
     let cart = Cart(name: "\u{8}\u{c}\"\\é🎮", mainLua: "")
-    #expect(cart.files["cart.json"] == "{\n  \"format\" : 4,\n  \"name\" : \"\\b\\f\\\"\\\\é🎮\"\n}\n")
+    #expect(cart.files["cart.json"] == "{\n  \"format\" : 5,\n  \"name\" : \"\\b\\f\\\"\\\\é🎮\"\n}\n")
 }
 
 @Test func invalidStringsInCartJSONAreRefused() {
@@ -227,8 +273,8 @@ private func refusal(cartJSON: String) -> String? {
     let extra = "\"palette\": [[1, -2.5e-3], {\"a\": null, \"b\": false}, true, \"\\u0041\"]"
     #expect(try parseCartJSON("{\"format\": 1, \(extra), \"name\": \"Room\"}").name == "Room")
     #expect(
-        refusal(cartJSON: "{\(extra), \"format\": 5}")
-            == "cart.json: This cart was made with a newer FES (format 5); this FES reads format 4.")
+        refusal(cartJSON: "{\(extra), \"format\": 6}")
+            == "cart.json: This cart was made with a newer FES (format 6); this FES reads format 5.")
 }
 
 @Test func deeplyNestedCartJSONIsRefusedWithoutCrashing() {
@@ -241,7 +287,7 @@ private func z64HexFromLospec() throws -> String {
 }
 
 private func formatOneFiles(of cart: Cart) -> [String: String] {
-    var files = cart.files
+    var files = formatFourFiles(of: cart)
     files["cart.json"] = files["cart.json"]!.replacing("\"format\" : 4", with: "\"format\" : 1")
     files["main-palette.hex"] = nil
     return files
@@ -275,12 +321,20 @@ private func formatOneFiles(of cart: Cart) -> [String: String] {
     #expect(refusal(files) == "main-palette.hex: file is missing")
 }
 
-@Test func formatOneCartLoadsWithTheDefaultMainPaletteAndIsWrittenAsFormatFour() throws {
+@Test func formatOneCartLoadsWithTheDefaultMainPaletteAndIsWrittenAsFormatFive() throws {
     var cart = sampleCart()
     cart.mainPalette = MainPalette()
     let loaded = try Cart(files: formatOneFiles(of: cart))
-    #expect(loaded == cart)
-    #expect(loaded.files["cart.json"]!.contains("\"format\" : 4"))
+    #expect(loaded == cartLoadedFromFormatFourFiles(of: cart))
+    #expect(loaded.files["cart.json"]!.contains("\"format\" : 5"))
+}
+
+@Test func formatFourCartLoadsItsMapAsTheBackLayerAndIsWrittenAsFormatFive() throws {
+    let loaded = try Cart(files: formatFourFiles(of: sampleCart()))
+    #expect(loaded == cartLoadedFromFormatFourFiles(of: sampleCart()))
+    #expect(!loaded.fileNames.contains("map.map"))
+    #expect(loaded.files["map.map"] == nil)
+    #expect(loaded.files["cart.json"]!.contains("\"format\" : 5"))
 }
 
 @Test func formatOneCartIgnoresAMainPaletteFile() throws {
