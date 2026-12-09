@@ -177,6 +177,9 @@
         <button type="button" class="key" data-layer="front">Front</button>
         <button type="button" class="key" data-layer="window">Window</button>
       </div>
+      <div id="map-tool" class="switches" role="group" aria-label="Tool">
+        <button type="button" class="key icon-key" data-icon="move" aria-label="Move" aria-pressed="true"></button>
+      </div>
       <div id="map-zoom" class="switches" role="group" aria-label="Zoom">
         <button type="button" class="key" data-zoom="2" aria-label="Zoom 2">2×</button>
         <button type="button" class="key" data-zoom="3" aria-label="Zoom 3">3×</button>
@@ -185,6 +188,12 @@
       <div id="map-tile-control">
         <label for="map-tile">Tile <span id="map-tile-number" aria-hidden="true">0</span></label>
         <input type="range" class="fader" id="map-tile" min="0" max="255" value="0">
+      </div>
+      <div id="map-cell" role="group" aria-label="Cell">
+        <label for="map-cell-column">Cell column</label>
+        <input type="range" class="fader" id="map-cell-column" min="0" max="31" value="0">
+        <label for="map-cell-row">Cell row</label>
+        <input type="range" class="fader" id="map-cell-row" min="0" max="31" value="0">
       </div>
     </section>
   </div>

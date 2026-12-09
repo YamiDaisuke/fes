@@ -15,6 +15,7 @@ nonisolated(unsafe) private let tileNumber = document.getElementById("map-tile-n
 
 nonisolated(unsafe) var mapSelection = MapSelection()
 nonisolated(unsafe) private var shownSheetLayout: GridLayout?
+nonisolated(unsafe) var shownMapLayout: MapAreaLayout?
 
 nonisolated(unsafe) private let mapClicked = JSClosure { _ in
     show(.map)
@@ -72,6 +73,8 @@ func startMapView() {
     _ = zoomGroup.addEventListener("click", zoomClicked)
     _ = tileSlider.addEventListener("input", tileChanged)
     _ = artView.onTap(sheetCanvas, sheetTapped)
+    _ = artView.onStroke(mapCanvas, mapPanned)
+    startCellControls()
     let resizeObserver = JSObject.global.ResizeObserver.function!.new(mapResized)
     _ = resizeObserver.observe!(sheetArea)
     _ = resizeObserver.observe!(mapArea)
@@ -87,8 +90,12 @@ func redrawMapView() {
     let colors = cart.previewColors(bank: .background, palette: 0)
     let block = TileBlock(selectedTile: tile, size: .one)
     blit(tileSheetImage(tiles: cart.backgroundTiles, colors: colors, block: block, layout: sheetLayout), into: sheetCanvas)
-    blit(mapAreaImage(of: cart, selection: mapSelection, layout: mapLayout), into: mapCanvas)
+    let map = cart.tilemap(of: mapSelection.layer)
+    mapSelection.keepInside(map, layout: mapLayout)
+    let cursor = isCellCursorShown ? mapSelection.cursor : nil
+    blit(mapAreaImage(of: cart, selection: mapSelection, cursor: cursor, layout: mapLayout), into: mapCanvas)
     shownSheetLayout = sheetLayout
+    shownMapLayout = mapLayout
 
     for layer in MapLayer.allCases {
         setPressed(layerGroup.querySelector("[data-layer='\(layer.rawValue)']"), layer == mapSelection.layer)
@@ -99,4 +106,5 @@ func redrawMapView() {
     tileSlider.value = .string(String(tile))
     _ = tileSlider.setAttribute("aria-valuetext", "\(tile), column \(tile % sheetColumns), row \(tile / sheetColumns)")
     tileNumber.textContent = .string(String(tile))
+    redrawCellControls(map: map)
 }
