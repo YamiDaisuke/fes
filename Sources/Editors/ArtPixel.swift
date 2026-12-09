@@ -26,9 +26,13 @@ extension RGBAImage {
     }
 
     mutating func ringSelection(column: Int, row: Int, count: Int, in layout: GridLayout) {
-        ringSquares(column: column, row: row, count: count, color: selectionOutsideColor, in: layout)
-        ring(left: layout.origin(ofSquare: column), top: layout.origin(ofSquare: row),
-             side: count * (layout.squareSide + 1) - 1, color: selectionInsideColor)
+        ringSelection(left: layout.origin(ofSquare: column) - 1, top: layout.origin(ofSquare: row) - 1,
+                      side: count * (layout.squareSide + 1) + 1)
+    }
+
+    mutating func ringSelection(left: Int, top: Int, side: Int) {
+        ring(left: left, top: top, side: side, color: selectionOutsideColor)
+        ring(left: left + 1, top: top + 1, side: side - 2, color: selectionInsideColor)
     }
 
     private mutating func ring(left: Int, top: Int, side: Int, color: Color) {
