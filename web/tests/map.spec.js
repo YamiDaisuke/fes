@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { test as persistentTest } from "./persistent-context.js";
 import { tokenColor } from "./pixels.js";
+import { storedZip } from "./stored-zip.js";
+import { loadCartFromShelf } from "./shelf.js";
 
 const SIZES = [
   { width: 1194, height: 834 },
@@ -93,4 +96,91 @@ test("Zoom 4 draws 32 px cells that still fit the map area", async ({ page }) =>
   await expect.poll(() => page.evaluate(() => (document.getElementById("map-canvas").width - 1) % 33)).toBe(0);
   const fits = await page.evaluate(() => document.getElementById("map-canvas").width <= document.getElementById("map-area").clientWidth);
   expect(fits).toBe(true);
+});
+
+const zoom4CellStep = 33;
+
+async function openWideMapAtZoom4(page) {
+  await page.addInitScript(() => localStorage.setItem("fes-install-hint-dismissed", String(Date.now())));
+  await page.goto("/");
+  await expect(page.locator("#cart-name")).toHaveValue("Demo");
+  await page.getByRole("button", { name: "Code" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  const demoFiles = await page.evaluate(async () => {
+    const [folder] = await fesStorage.listCartFolders();
+    const names = await fesStorage.listCartFiles(folder);
+    return Object.fromEntries(await Promise.all(names.map(async (name) => [name, await fesStorage.readCartFile(folder, name)])));
+  });
+  const paletteByColumn = Array.from({ length: 64 }, (_, column) => `00${column % 8}0`).join(" ");
+  const backMap = `${Array(32).fill(paletteByColumn).join("\n")}\n`;
+  await page.locator("#cart-import-file").setInputFiles({
+    name: "wide.fes",
+    mimeType: "application/zip",
+    buffer: storedZip({ ...demoFiles, "cart.json": '{"format": 5, "name": "Wide map"}', "back.map": backMap }),
+  });
+  await expect(page.locator("#cart-status")).toHaveText("Imported Wide map as a new cart.");
+  await loadCartFromShelf(page, "Wide map");
+  await expect(page.locator("#cart-status")).toHaveText("Loaded Wide map.");
+  await page.locator("#show-map").click();
+  await page.getByRole("button", { name: "Zoom 4", exact: true }).click();
+  await expect.poll(() => page.evaluate(() => (document.getElementById("map-canvas").width - 1) % 33)).toBe(0);
+}
+
+function areaColumnPixels(page, column) {
+  return page.evaluate(([left, side]) => {
+    return document.getElementById("map-canvas").getContext("2d").getImageData(left, 1, side, side).data.join();
+  }, [1 + column * zoom4CellStep, zoom4CellStep - 1]);
+}
+
+function areaPixel(page, x, y) {
+  return page.evaluate(([x, y]) => {
+    const [red, green, blue] = document.getElementById("map-canvas").getContext("2d").getImageData(x, y, 1, 1).data;
+    return `${red},${green},${blue}`;
+  }, [x, y]);
+}
+
+async function dragOnMap(page, fromColumn, toColumn) {
+  const box = await page.locator("#map-canvas").boundingBox();
+  const middle = (column) => box.x + 1 + column * zoom4CellStep + 16;
+  await page.mouse.move(middle(fromColumn), box.y + 17);
+  await page.mouse.down();
+  await page.mouse.move(middle(toColumn), box.y + 17, { steps: 4 });
+  await page.mouse.up();
+}
+
+persistentTest("dragging the map keeps the grabbed cell under the pointer", async ({ page }) => {
+  await openWideMapAtZoom4(page);
+  const shownInColumn5 = await areaColumnPixels(page, 5);
+  expect(await areaColumnPixels(page, 3)).not.toBe(shownInColumn5);
+
+  await dragOnMap(page, 5, 3);
+
+  await expect.poll(() => areaColumnPixels(page, 3)).toBe(shownInColumn5);
+});
+
+persistentTest("the Cell column fader moves a ringed cursor and the view follows it to the last column", async ({ page }) => {
+  await openWideMapAtZoom4(page);
+  const lastShownColumn = await page.evaluate((step) => Math.floor((document.getElementById("map-canvas").width - 1) / step) - 1, zoom4CellStep);
+  const cellColumn = page.getByRole("slider", { name: "Cell column" });
+
+  await cellColumn.focus();
+  await page.keyboard.press("End");
+
+  await expect(cellColumn).toHaveAttribute("aria-valuetext", "63, tile 0");
+  const insideRingTop = [1 + lastShownColumn * zoom4CellStep + 16, 1];
+  await expect.poll(() => areaPixel(page, ...insideRingTop)).toBe(await tokenColor(page, "--butter"));
+});
+
+persistentTest("dragging past the right edge stops at the map's last column, and a narrower layer pulls the view inside", async ({ page }) => {
+  await openWideMapAtZoom4(page);
+  for (let drag = 0; drag < 4; drag++) await dragOnMap(page, 15, 0);
+  const rightmostColumnMiddle = () => page.evaluate(() => document.getElementById("map-canvas").width - 17);
+  const ink = await tokenColor(page, "--ink");
+  expect(await areaPixel(page, await rightmostColumnMiddle(), 17)).not.toBe(ink);
+
+  await page.getByRole("button", { name: "Front", exact: true }).click();
+
+  await expect(page.getByRole("button", { name: "Front", exact: true })).toHaveAttribute("aria-pressed", "true");
+  expect(await areaPixel(page, await rightmostColumnMiddle(), 17)).not.toBe(ink);
 });
