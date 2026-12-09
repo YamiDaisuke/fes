@@ -36,14 +36,14 @@ nonisolated(unsafe) let mapStroked = JSClosure { arguments in
         }
     case "end":
         releaseMap()
-        dropMapStroke()
+        finishStroke()
     case "cancel":
         releaseMap()
-        if let stroke {
+        if let stroke, stroke.tool != .picker {
             cart.setTilemap(stroke.mapBefore, of: stroke.layer)
             scheduleEditorRedraw()
         }
-        dropMapStroke()
+        finishStroke()
     default:
         break
     }
@@ -51,10 +51,18 @@ nonisolated(unsafe) let mapStroked = JSClosure { arguments in
 }
 
 func dropMapStroke() {
-    if stroke != nil {
+    if let stroke, stroke.tool != .picker {
         keepRecoveryCopy()
     }
     stroke = nil
+}
+
+private func finishStroke() {
+    if stroke?.tool == .picker {
+        mapSelection.tool = .pencil
+        scheduleEditorRedraw()
+    }
+    dropMapStroke()
 }
 
 private func strokePositions(_ positions: JSValue) -> [(x: Int, y: Int)]? {
