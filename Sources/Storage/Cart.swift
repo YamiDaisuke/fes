@@ -8,7 +8,9 @@ public struct Cart: Equatable {
     public var spriteTiles = TileBank()
     public var backgroundPalettes = PaletteBank()
     public var spritePalettes = PaletteBank()
-    public var background = Tilemap()
+    public var backMap = Tilemap()
+    public var frontMap = Tilemap()
+    public var windowMap = Tilemap()
     public var label: CartLabel?
 
     public init(name: String, mainLua: String) {

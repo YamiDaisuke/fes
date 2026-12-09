@@ -1,9 +1,12 @@
-private let formatVersion = 4
+private let formatVersion = 5
 private let firstFormatWithMainPalette = 2
+private let firstFormatWithLayers = 5
 private let longestName = 64
 
 extension Cart {
-    public static let fixedFileNames = ["cart.json", "main.lua", "background.tiles", "sprites.tiles", "main-palette.hex", "palettes.pal", "map.map", "label.hex"]
+    public static let fixedFileNames = ["cart.json", "main.lua", "background.tiles", "sprites.tiles", "main-palette.hex", "palettes.pal", "back.map", "front.map", "window.map", "label.hex"]
+    public static let olderFormatFileNames = ["map.map"]
+    public static let fixedFileNamesRead = fixedFileNames + olderFormatFileNames
 
     public init(files: [String: String]) throws(CartFileError) {
         let cartJSON = try parseCartJSON(fileText("cart.json", in: files))
@@ -14,7 +17,17 @@ extension Cart {
         backgroundTiles = try parseTileSheet(fileText("background.tiles", in: files), file: "background.tiles")
         spriteTiles = try parseTileSheet(fileText("sprites.tiles", in: files), file: "sprites.tiles")
         (backgroundPalettes, spritePalettes) = try parsePalettes(fileText("palettes.pal", in: files), file: "palettes.pal")
-        background = try parseMap(fileText("map.map", in: files), file: "map.map")
+        if cartJSON.format >= firstFormatWithLayers {
+            backMap = try parseMap(fileText("back.map", in: files), file: "back.map")
+            frontMap = try parseMap(fileText("front.map", in: files), file: "front.map")
+            windowMap = try parseMap(fileText("window.map", in: files), file: "window.map")
+            guard windowMap.columns == 32, windowMap.rows == 32 else {
+                throw CartFileError(
+                    file: "window.map", reason: "\(windowMap.columns) by \(windowMap.rows) cells; the window is 32 by 32")
+            }
+        } else {
+            backMap = try parseOlderFormatMap(fileText("map.map", in: files), file: "map.map")
+        }
         if let text = files["label.hex"] {
             label = try parseLabel(withoutByteOrderMark(text), file: "label.hex")
         }
@@ -44,7 +57,9 @@ extension Cart {
             "sprites.tiles": tileSheetText(spriteTiles),
             "main-palette.hex": mainPaletteText(mainPalette),
             "palettes.pal": paletteText(background: backgroundPalettes, sprites: spritePalettes),
-            "map.map": mapText(background),
+            "back.map": mapText(backMap),
+            "front.map": mapText(frontMap),
+            "window.map": mapText(windowMap),
         ]
         if let label {
             files["label.hex"] = labelText(label)

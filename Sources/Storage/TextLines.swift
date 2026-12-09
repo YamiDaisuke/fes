@@ -2,7 +2,7 @@ public func withoutByteOrderMark(_ text: String) -> String {
     text.unicodeScalars.first == "\u{FEFF}" ? String(text.unicodeScalars.dropFirst()) : text
 }
 
-func textLines(_ text: String, count: Int, file: String) throws(CartFileError) -> [Substring] {
+func textLines(_ text: String, file: String) throws(CartFileError) -> [Substring] {
     var lines = text.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "\n" || $0 == "\r\n" })
     if lines.last == "" {
         lines.removeLast()
@@ -11,6 +11,11 @@ func textLines(_ text: String, count: Int, file: String) throws(CartFileError) -
         throw CartFileError(
             file: file, line: lineWithCarriageReturn + 1, reason: "found \\r alone; lines end with \\n or \\r\\n")
     }
+    return lines
+}
+
+func textLines(_ text: String, count: Int, file: String) throws(CartFileError) -> [Substring] {
+    let lines = try textLines(text, file: file)
     guard lines.count == count else {
         throw CartFileError(
             file: file, line: min(lines.count, count) + 1, reason: "expected \(count) lines, found \(lines.count)")

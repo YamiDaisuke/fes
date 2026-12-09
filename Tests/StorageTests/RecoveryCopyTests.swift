@@ -34,7 +34,7 @@ func aWholeCartCopyReadsBackTheSame(folder: String?) {
     json(["files": sampleCart().files.filter { $0.key != "main.lua" }]),
     json(["files": sampleFiles(changing: "main.lua", to: 1)]),
     json(["files": sampleFiles(changing: "sprites.tiles", to: "0\n")]),
-    json(["files": sampleFiles(changing: "cart.json", to: "{\"format\": 5, \"name\": \"Mine\"}")]),
+    json(["files": sampleFiles(changing: "cart.json", to: "{\"format\": 6, \"name\": \"Mine\"}")]),
     json(["files": sampleFiles(changing: "cart.json", to: "{\"format\": 2, \"name\": \" \"}")]),
     json(["files": sampleCart().files, "folder": 1]),
     json(["name": "Mine", "mainLua": "x = 1", "folder": 1]),
@@ -48,4 +48,9 @@ func copiesThatWouldNotLoadAsACartAreRejected(text: String) {
 @Test func unknownFieldsAndUnknownFilesAreIgnored() {
     let text = json(["history": [1, ["a": NSNull()]], "files": sampleFiles(changing: "notes.txt", to: "hi")])
     #expect(RecoveryCopy(text: text) == RecoveryCopy(folder: nil, edits: .wholeCart(sampleCart())))
+}
+
+@Test func aCopyWrittenByFormatFourRestoresAsTheFormatFiveCart() {
+    let copy = RecoveryCopy(text: json(["files": formatFourFiles(of: sampleCart())]))
+    #expect(copy == RecoveryCopy(folder: nil, edits: .wholeCart(cartLoadedFromFormatFourFiles(of: sampleCart()))))
 }

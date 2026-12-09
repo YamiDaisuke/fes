@@ -8,11 +8,40 @@ func sampleCart() -> Cart {
     cart.spritePalettes.setMainPaletteIndex(63, palette: 7, index: 7)
     cart.mainPalette[63] = Color(rgb: 0x0a0b0c)
     cart.mainPalette[0] = Color(rgb: 0xabcdef)
-    cart.background[column: 31, row: 31] = Tilemap.Cell(tile: 255, palette: 7)
+    cart.backMap = Tilemap(columns: 128, rows: 32)!
+    cart.backMap[column: 127, row: 31] = Tilemap.Cell(tile: 255, palette: 7)
+    cart.frontMap = Tilemap(columns: 64, rows: 64)!
+    cart.frontMap[column: 0, row: 0] = Tilemap.Cell(tile: 1, palette: 1)
+    cart.frontMap[column: 63, row: 1] = Tilemap.Cell(tile: 2, palette: 2, isFlippedHorizontally: true)
+    cart.frontMap[column: 2, row: 63] = Tilemap.Cell(tile: 3, palette: 3, isFlippedVertically: true)
+    cart.frontMap[column: 3, row: 3] = Tilemap.Cell(
+        tile: 4, palette: 4, isFlippedHorizontally: true, isFlippedVertically: true)
+    cart.windowMap[column: 31, row: 0] = Tilemap.Cell(tile: 0x9c, palette: 6)
     return cart
 }
 
 func threeFileCart() -> Cart {
     let otherCodeFiles = ["player.lua": "return {x = 1}\n", "enemy_2.lua": "-- 🎮 \"q\" \\\n\treturn true\n"]
     return try! Cart(files: sampleCart().files.merging(otherCodeFiles) { $1 })
+}
+
+func formatFourFiles(of cart: Cart) -> [String: String] {
+    var files = cart.files
+    files["cart.json"] = files["cart.json"]!.replacing("\"format\" : 5", with: "\"format\" : 4")
+    files["back.map"] = nil
+    files["front.map"] = nil
+    files["window.map"] = nil
+    let emptyRow = Array(repeating: "000", count: 32).joined(separator: " ")
+    let lastRow = Array(repeating: "000", count: 31).joined(separator: " ") + " ff7"
+    files["map.map"] = Array(repeating: emptyRow + "\n", count: 31).joined() + lastRow + "\n"
+    return files
+}
+
+func cartLoadedFromFormatFourFiles(of cart: Cart) -> Cart {
+    var loaded = cart
+    loaded.backMap = Tilemap()
+    loaded.backMap[column: 31, row: 31] = Tilemap.Cell(tile: 255, palette: 7)
+    loaded.frontMap = Tilemap()
+    loaded.windowMap = Tilemap()
+    return loaded
 }

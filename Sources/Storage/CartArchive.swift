@@ -63,7 +63,7 @@ private func cartFileUnzippedInPlace(ofEntry name: String) -> String? {
 }
 
 private func isCartFile(_ name: String) -> Bool {
-    Cart.fixedFileNames.contains(name) || codeFileNameProblem(name) == nil
+    Cart.fixedFileNamesRead.contains(name) || codeFileNameProblem(name) == nil
 }
 
 // String(validating:as:) needs macOS 15, and Package.swift supports macOS 13.

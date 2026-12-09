@@ -21,14 +21,21 @@ private func archive(of cart: Cart, changing changes: [String: [UInt8]?] = [:]) 
 }
 
 @Test func cartSurvivesAFesArchiveRoundTrip() throws {
-    var cart = Cart(name: "Ünï cart 🎮", mainLua: "print(\"a\\0b\")\n-- \u{0}\n")
-    cart.backgroundTiles.setPixel(tile: 255, x: 7, y: 7, color: 7)
-    cart.spriteTiles.setPixel(tile: 1, x: 0, y: 3, color: 2)
+    var cart = sampleCart()
+    cart.replaceText(ofCodeFile: "main.lua", with: "print(\"a\\0b\")\n-- \u{0}\n")
     cart.backgroundPalettes.setMainPaletteIndex(12, palette: 3, index: 1)
-    cart.spritePalettes.setMainPaletteIndex(63, palette: 7, index: 7)
-    cart.background[column: 31, row: 31] = Tilemap.Cell(tile: 255, palette: 7)
 
     #expect(try Cart(fesArchive: cart.fesArchive) == cart)
+}
+
+@Test func formatFourArchiveMadeByInfoZipLoadsItsMapAsTheBackLayerAndIsWrittenWithoutMapMap() throws {
+    // Made with: zip -0 -X -D format-4-made-by-zip.fes * in a folder holding T58's format 4 Cart(name: "Fixture", mainLua: "print(1)").files, with map cells (3, 1) = 1a3 and (31, 31) = ff7.
+    let cart = try Cart(fesArchive: fixture("format-4-made-by-zip.fes"))
+    var expected = Cart(name: "Fixture", mainLua: "print(1)")
+    expected.backMap[column: 3, row: 1] = Tilemap.Cell(tile: 26, palette: 3)
+    expected.backMap[column: 31, row: 31] = Tilemap.Cell(tile: 255, palette: 7)
+    #expect(cart == expected)
+    #expect(!cart.fileNames.contains("map.map"))
 }
 
 @Test func formatOneArchiveMadeByInfoZipLoadsWithTheDefaultMainPalette() throws {
@@ -82,10 +89,10 @@ private func archive(of cart: Cart, changing changes: [String: [UInt8]?] = [:]) 
 }
 
 @Test func cartFileThatIsNotUTF8IsRefused() {
-    var map = Array(Cart(name: "Demo", mainLua: "").files["map.map"]!.utf8)
+    var map = Array(Cart(name: "Demo", mainLua: "").files["back.map"]!.utf8)
     map[0] = 0xFF
 
-    #expect(refusal(archive(of: Cart(name: "Demo", mainLua: ""), changing: ["map.map": map])) == "map.map: not valid UTF-8")
+    #expect(refusal(archive(of: Cart(name: "Demo", mainLua: ""), changing: ["back.map": map])) == "back.map: not valid UTF-8")
 }
 
 @Test func byteOrderMarkAtTheStartOfEachCartFileInAFesArchiveIsIgnored() throws {

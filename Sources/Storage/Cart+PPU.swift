@@ -8,7 +8,9 @@ extension Cart {
         ppu.spriteTiles = spriteTiles
         ppu.backgroundPalettes = backgroundPalettes
         ppu.spritePalettes = spritePalettes
-        ppu.back = background
+        ppu.back = backMap
+        ppu.front = frontMap
+        ppu.window = windowMap
         return ppu
     }
 }

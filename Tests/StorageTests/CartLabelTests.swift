@@ -59,7 +59,7 @@ private func capturedIndex(of color: Color, in mainPalette: MainPalette = MainPa
 @Test func labelFileIsReadInAnOlderFormatCart() throws {
     var cart = sampleCart()
     cart.label = variedLabel()
-    var files = cart.files
+    var files = formatFourFiles(of: cart)
     files["cart.json"] = files["cart.json"]!.replacing("\"format\" : 4", with: "\"format\" : 3")
     #expect(try Cart(files: files).label == cart.label)
 }
