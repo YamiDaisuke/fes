@@ -171,14 +171,31 @@
   <div id="map-view">
     <div id="map-sheet-area"><canvas id="map-sheet" aria-hidden="true"></canvas></div>
     <div id="map-area"><canvas id="map-canvas" aria-hidden="true"></canvas></div>
+    <section id="map-tools" class="plate" aria-label="Map tools">
+      <div id="map-tool" class="switches" role="group" aria-label="Tool">
+        <button type="button" class="key icon-key" data-tool="move" data-icon="move" aria-label="Move"></button>
+        <button type="button" class="key icon-key" data-tool="pencil" data-icon="pencil" aria-label="Pencil"></button>
+      </div>
+      <div id="map-flip" role="group" aria-label="Flip">
+        <button type="button" class="key icon-key" id="map-flip-horizontal" data-icon="flip-horizontal" aria-label="Flip horizontally"></button>
+        <button type="button" class="key icon-key" id="map-flip-vertical" data-icon="flip-vertical" aria-label="Flip vertically"></button>
+      </div>
+      <div id="map-palette" class="switches" role="group" aria-label="Palette">
+        <button type="button" class="key" data-palette="0" aria-label="Palette 0">0</button>
+        <button type="button" class="key" data-palette="1" aria-label="Palette 1">1</button>
+        <button type="button" class="key" data-palette="2" aria-label="Palette 2">2</button>
+        <button type="button" class="key" data-palette="3" aria-label="Palette 3">3</button>
+        <button type="button" class="key" data-palette="4" aria-label="Palette 4">4</button>
+        <button type="button" class="key" data-palette="5" aria-label="Palette 5">5</button>
+        <button type="button" class="key" data-palette="6" aria-label="Palette 6">6</button>
+        <button type="button" class="key" data-palette="7" aria-label="Palette 7">7</button>
+      </div>
+    </section>
     <section id="map-controls" class="plate" aria-label="Map controls">
       <div id="map-layer" class="switches" role="group" aria-label="Layer">
         <button type="button" class="key" data-layer="back">Back</button>
         <button type="button" class="key" data-layer="front">Front</button>
         <button type="button" class="key" data-layer="window">Window</button>
-      </div>
-      <div id="map-tool" class="switches" role="group" aria-label="Tool">
-        <button type="button" class="key icon-key" data-icon="move" aria-label="Move" aria-pressed="true"></button>
       </div>
       <div id="map-zoom" class="switches" role="group" aria-label="Zoom">
         <button type="button" class="key" data-zoom="2" aria-label="Zoom 2">2×</button>

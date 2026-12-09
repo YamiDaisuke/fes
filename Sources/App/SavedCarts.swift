@@ -153,6 +153,7 @@ func readSavedCart(folder: String) async -> Cart? {
 
 func openCart(_ opened: Cart, folder: String?) {
     dropArtStroke()
+    dropMapStroke()
     cart = opened
     runningCartIsOpenedCart = false
     clearArtHistory()

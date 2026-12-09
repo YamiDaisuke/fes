@@ -38,6 +38,7 @@ func offerRecoveryCopy(_ text: String?) async {
         showStatus("Restored unsaved changes to \(copy.name).")
     } else {
         dropArtStroke()
+        dropMapStroke()
         cartFolder = nil
         if copy.folder == nil {
             showStatus("Restored unsaved changes to \(copy.name).")
