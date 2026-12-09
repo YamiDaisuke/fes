@@ -79,8 +79,8 @@ end</code></pre>
             <tr><td>Tile memory</td><td>256 tiles for the background and 256 more for sprites.</td></tr>
             <tr><td>Main palette</td><td>A <dfn>palette</dfn> is a set of colors. The main palette has 64 colors to choose from, and each cart keeps its own copy, so you can change them.</td></tr>
             <tr><td>Palettes</td><td>8 background palettes and 8 sprite palettes, each 8 colors picked from the main palette. A tile is drawn in one of them. In a sprite, color 0 is see-through.</td></tr>
-            <tr><td>Background</td><td>One map, 32 by 32 tiles, that can scroll. It repeats every 256 pixels in each direction.</td></tr>
-            <tr><td>Sprites</td><td>Up to 64 sprites on screen. Each can be flipped sideways or upside down, and drawn behind the map. A <dfn>scanline</dfn> is one row of pixels on the screen, and at most 16 sprites show on any one of them.</td></tr>
+            <tr><td>Background</td><td>Two layers, back and front, each 32, 64 or 128 tiles wide and high. Each scrolls on its own and repeats at its edges. On top of them, a window of 32 by 32 tiles stays put on the screen, for scores and menus.</td></tr>
+            <tr><td>Sprites</td><td>Up to 64 sprites on screen. Each can be flipped sideways or upside down, and drawn behind the layers. A <dfn>scanline</dfn> is one row of pixels on the screen, and at most 16 sprites show on any one of them.</td></tr>
             <tr><td>Buttons</td><td>A D-pad, A, B, Start and Select.</td></tr>
           </tbody>
         </table>
@@ -468,8 +468,9 @@ end</code></pre>
         <li><a href="#api-spr"><code>spr</code></a> places a sprite.</li>
         <li><a href="#api-btn"><code>btn</code></a> asks whether a button is held.</li>
         <li><a href="#api-btnp"><code>btnp</code></a> asks whether a button was just pressed.</li>
-        <li><a href="#api-mset"><code>mset</code></a> puts a tile on the map.</li>
-        <li><a href="#api-mget"><code>mget</code></a> reads a tile from the map.</li>
+        <li><a href="#api-mset"><code>mset</code></a> puts a tile in a layer.</li>
+        <li><a href="#api-mget"><code>mget</code></a> reads a tile from a layer.</li>
+        <li><a href="#api-map"><code>map</code></a> scrolls one layer or places the window.</li>
         <li><a href="#api-camera"><code>camera</code></a> scrolls the view.</li>
         <li><a href="#api-require"><code>require</code></a> runs another file of the cart.</li>
       </ul>
@@ -491,11 +492,12 @@ end</code></pre>
                   <tr><td>Sprite position</td><td>-32768 to 32767</td></tr>
                   <tr><td>Tile</td><td>0 to 255</td></tr>
                   <tr><td>Palette</td><td>0 to 7</td></tr>
-                  <tr><td>Map cell, column or row</td><td>0 to 31</td></tr>
+                  <tr><td>Map cell, column or row</td><td>0 to the layer's width or height minus 1: 31, 63 or 127</td></tr>
                 </tbody>
               </table>
             </div>
           </li>
+          <li>A layer is 0 (back), 1 (front) or 2 (window). It is the one number that doesn't wrap: any other number, even <code>1.5</code>, stops the cart: <code>bad argument #1 to 'map' (layer 0, 1 or 2 expected)</code>.</li>
           <li>Flips and <code>behind</code> take <code>true</code>, <code>false</code> or <code>nil</code>, and nothing else. In Lua <code>0</code> counts as true, so <code>spr(n, x, y, 0, 1)</code> stops the cart instead of flipping the sprite when you didn't mean it.</li>
           <li>An argument shown in [brackets] is optional: leave it out, or pass <code>nil</code> to skip it and give the next one. Extra arguments are ignored.</li>
           <li>A mistake in a call stops the cart like any Lua error, unless you catch it with <code>pcall</code>.</li>
@@ -507,12 +509,13 @@ end</code></pre>
         <p>The calls don't draw anything themselves. They change the console's parts, and FES draws the picture from them after <code>_draw</code> returns.</p>
         <ul>
           <li>The console keeps its sprites in a <dfn>sprite table</dfn> of 64 entries. Each <code>spr</code> fills the next free entry, in the order you call it, and the first <code>spr</code> of a frame is in front of the others. Once all 64 are used, more <code>spr</code> calls do nothing until <code>cls()</code>.</li>
-          <li>A sprite drawn <code>behind</code> is behind the map and behind every sprite that isn't, whichever <code>spr</code> came first. The map hides it everywhere except where the map shows color 0 of its palette. In every sprite, color 0 is see-through.</li>
           <li>Sprites stay in the table from frame to frame until <code>cls()</code>. Call <code>cls()</code> at the start of <code>_draw</code> and place every sprite again each frame, or place sprites once in <code>_init</code> and leave them.</li>
           <li>At most 16 sprites show on any one scanline; on that row, the ones later in the table are left out. Only sprites with at least one column on screen count, even if that column is see-through, so sprites waiting fully off the left or right edge don't use up the row.</li>
-          <li><code>camera(x, y)</code> scrolls the map and shifts every <em>later</em> <code>spr</code>. The map uses the camera as it is when the frame is drawn; each sprite uses the camera as it was when its <code>spr</code> ran.</li>
-          <li>So <code>camera()</code> in the middle of <code>_draw</code> also scrolls the map back to 0, 0. Until FES gets a layer for scores and menus, draw those sprites with the camera still set, at <code>cx + x, cy + y</code>, where <code>cx, cy</code> is the camera position.</li>
-          <li>The map repeats every 256 pixels in both directions. Sprites don't repeat.</li>
+          <li>Drawing order, back to front: the back layer; sprites drawn <code>behind</code>; the front layer; the other sprites; the window. A <code>behind</code> sprite shows only where the back layer shows color 0 of its palette and the front layer draws nothing. In every sprite, color 0 is see-through.</li>
+          <li>In the front layer and the window, tile 0 is empty and color 0 of every palette is see-through. A new cart's front layer and window are all tile 0, so they show nothing. In the back layer, tile 0 is a tile like any other.</li>
+          <li><code>camera(x, y)</code> scrolls both layers and shifts every <em>later</em> <code>spr</code>. <a href="#api-map"><code>map</code></a> then moves one layer on its own. The layers use their positions as they are when the frame is drawn; each sprite uses the camera as it was when its <code>spr</code> ran.</li>
+          <li>The window doesn't follow the camera. <code>map(2, x, y)</code> puts its top-left corner at screen pixel <code>x, y</code>. It never repeats: the part past the screen's edge is cut, and where it doesn't reach, the layers show. Put scores and menus there: <code>mset(col, row, tile, palette, nil, nil, 2)</code>.</li>
+          <li>Each layer repeats at its own width and height (256 pixels for 32 tiles). Sprites and the window don't repeat.</li>
         </ul>
       </section>
 
@@ -550,7 +553,7 @@ end</code></pre>
         <h4>Common mistakes</h4>
         <ul>
           <li>Leaving <code>cls()</code> out of <code>_draw</code>. The sprites of earlier frames stay, so a moving sprite leaves a trail of copies, and after 64 frames the table is full and it stops moving.</li>
-          <li>Passing a color, as in PICO-8's <code>cls(1)</code>. FES ignores it, so <code>cls(1)</code> does the same as <code>cls()</code>. The map is always behind the sprites; change it with <a href="#api-mset"><code>mset</code></a>.</li>
+          <li>Passing a color, as in PICO-8's <code>cls(1)</code>. FES ignores it, so <code>cls(1)</code> does the same as <code>cls()</code>. The back and front layers are behind the sprites, and the window is in front of them; change them with <a href="#api-mset"><code>mset</code></a>.</li>
         </ul>
       </section>
 
@@ -570,7 +573,7 @@ end</code></pre>
               <tr><td><code>palette</code></td><td>Which of the 8 sprite palettes colors it</td><td>0 to 7</td><td>0</td></tr>
               <tr><td><code>flip_x</code></td><td>Mirror it left to right</td><td><code>true</code>, <code>false</code> or <code>nil</code></td><td><code>false</code></td></tr>
               <tr><td><code>flip_y</code></td><td>Mirror it top to bottom</td><td><code>true</code>, <code>false</code> or <code>nil</code></td><td><code>false</code></td></tr>
-              <tr><td><code>behind</code></td><td>Put it behind the map, and behind every sprite without <code>behind</code></td><td><code>true</code>, <code>false</code> or <code>nil</code></td><td><code>false</code></td></tr>
+              <tr><td><code>behind</code></td><td>Put it behind both layers, and behind every sprite without <code>behind</code></td><td><code>true</code>, <code>false</code> or <code>nil</code></td><td><code>false</code></td></tr>
             </tbody>
           </table>
         </div>
@@ -645,22 +648,25 @@ function _draw() cls() spr(0, 92, 68, palette) end</code></pre>
 
       <section id="api-mset">
         <h3><code>mset</code></h3>
-        <p><code>mset(x, y, tile, [palette])</code></p>
-        <p>Puts a background tile in one cell of the map.</p>
+        <p><code>mset(x, y, tile, [palette], [flip_x], [flip_y], [layer])</code></p>
+        <p>Puts a background tile in one cell of a layer.</p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="mset's parameters">
           <table>
             <thead>
               <tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Range</th><th scope="col">Default</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>x</code></td><td>The cell's column. A cell is 8 by 8 pixels.</td><td>0 to 31</td><td>required</td></tr>
-              <tr><td><code>y</code></td><td>The cell's row</td><td>0 to 31</td><td>required</td></tr>
+              <tr><td><code>x</code></td><td>The cell's column. A cell is 8 by 8 pixels.</td><td>0 to the layer's width minus 1</td><td>required</td></tr>
+              <tr><td><code>y</code></td><td>The cell's row</td><td>0 to the layer's height minus 1</td><td>required</td></tr>
               <tr><td><code>tile</code></td><td>Which background tile to put there, from <kbd data-control>Art</kbd>, <kbd data-control>Background</kbd></td><td>0 to 255</td><td>required</td></tr>
               <tr><td><code>palette</code></td><td>Which of the 8 background palettes colors it</td><td>0 to 7</td><td>0</td></tr>
+              <tr><td><code>flip_x</code></td><td>Mirror the tile left to right</td><td><code>true</code>, <code>false</code> or <code>nil</code></td><td><code>false</code></td></tr>
+              <tr><td><code>flip_y</code></td><td>Mirror the tile top to bottom</td><td><code>true</code>, <code>false</code> or <code>nil</code></td><td><code>false</code></td></tr>
+              <tr><td><code>layer</code></td><td>0 for the back layer, 1 for the front layer, 2 for the window</td><td>0, 1 or 2; anything else stops the cart</td><td>0</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Returns nothing. Numbers out of range wrap around, so <code>mset(32, 0, 1)</code> sets cell 0, 0.</p>
+        <p>Returns nothing. Numbers out of range wrap around, so in a 32-wide layer <code>mset(32, 0, 1)</code> sets cell 0, 0.</p>
 <pre tabindex="0" role="region" aria-label="mset example" data-example="api-mset"><code>function _init()
   for x = 0, 31 do
     for y = 0, 31 do
@@ -672,25 +678,27 @@ end</code></pre>
         <ul>
           <li>Passing a position in pixels. <code>x</code> and <code>y</code> count cells, so divide pixels by 8: <code>mset(px // 8, py // 8, 1)</code>.</li>
           <li>Using a sprite tile's number. <code>tile</code> picks from the background tiles, which are separate from the sprite tiles that <a href="#api-spr"><code>spr</code></a> uses.</li>
+          <li>Leaving out the flips. To reach a layer, give the flips too: <code>mset(x, y, 1, 4, nil, nil, 1)</code>. <code>mset(x, y, 1, 1)</code> sets palette 1 in the back layer.</li>
         </ul>
       </section>
 
       <section id="api-mget">
         <h3><code>mget</code></h3>
-        <p><code>mget(x, y)</code></p>
-        <p>Tells which tile and palette are in one cell of the map.</p>
+        <p><code>mget(x, y, [layer])</code></p>
+        <p>Tells what is in one cell of a layer.</p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="mget's parameters">
           <table>
             <thead>
               <tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Range</th><th scope="col">Default</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>x</code></td><td>The cell's column. A cell is 8 by 8 pixels.</td><td>0 to 31</td><td>required</td></tr>
-              <tr><td><code>y</code></td><td>The cell's row</td><td>0 to 31</td><td>required</td></tr>
+              <tr><td><code>x</code></td><td>The cell's column. A cell is 8 by 8 pixels.</td><td>0 to the layer's width minus 1</td><td>required</td></tr>
+              <tr><td><code>y</code></td><td>The cell's row</td><td>0 to the layer's height minus 1</td><td>required</td></tr>
+              <tr><td><code>layer</code></td><td>0 for the back layer, 1 for the front layer, 2 for the window</td><td>0, 1 or 2; anything else stops the cart</td><td>0</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Returns two whole numbers: the background tile (0 to 255) and its palette (0 to 7). <code>local t = mget(x, y)</code> keeps only the tile. The cells wrap around like the map on screen, so <code>mget(32, 0)</code> reads cell 0, 0.</p>
+        <p>Returns four values: the background tile (0 to 255), its palette (0 to 7), and whether it is flipped left to right and top to bottom (<code>true</code> or <code>false</code>). <code>local t = mget(x, y)</code> keeps only the tile. The cells wrap around like the layer on screen, so in a 32-wide layer <code>mget(32, 0)</code> reads cell 0, 0.</p>
 <pre tabindex="0" role="region" aria-label="mget example" data-example="api-mget"><code>local x, y = 40, 64
 function _init() mset(12, 8, 1) end
 function _update()
@@ -705,22 +713,65 @@ function _draw() cls() spr(0, x, y) end</code></pre>
         </ul>
       </section>
 
+      <section id="api-map">
+        <h3><code>map</code></h3>
+        <p><code>map(layer, [x], [y])</code></p>
+        <p>Scrolls one layer, or places the window.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="map's parameters">
+          <table>
+            <thead>
+              <tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Range</th><th scope="col">Default</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>layer</code></td><td>0 for the back layer, 1 for the front layer, 2 for the window</td><td>0, 1 or 2; anything else stops the cart</td><td>required</td></tr>
+              <tr><td><code>x</code></td><td>For layers 0 and 1, the layer's pixel at the screen's left edge. For the window, the screen pixel of its left edge.</td><td>Any number; it wraps around every 65536</td><td>0</td></tr>
+              <tr><td><code>y</code></td><td>For layers 0 and 1, the layer's pixel at the screen's top edge. For the window, the screen pixel of its top edge.</td><td>Any number; it wraps around every 65536</td><td>0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Returns nothing. <code>map</code> doesn't change the camera, so sprites aren't shifted by it.</p>
+<pre tabindex="0" role="region" aria-label="map example" data-example="api-map"><code>local x = 0
+function _init()
+  for col = 0, 31 do
+    for row = 0, 31 do mset(col, row, 0, 2) end
+    if col % 4 == 0 then mset(col, 8, 1, 2) end
+    mset(col, 16, 1, 4, nil, nil, 1)
+  end
+end
+function _update()
+  if btn(1) then x = x + 1 end
+  if btn(0) then x = x - 1 end
+end
+function _draw()
+  cls()
+  camera(x, 0)
+  map(0, x // 2, 0)
+  spr(0, x + 92, 120, 7)
+end</code></pre>
+        <p>The player stays in the middle and the ground in the front layer moves with the camera, while the pillars of the back layer move at half the speed, so they look far away.</p>
+        <h4>Common mistakes</h4>
+        <ul>
+          <li>Calling <code>map(0, …)</code> before <code>camera</code>. <code>camera</code> sets both layers, so the <code>map</code> call is undone.</li>
+          <li>Expecting the window to scroll with <code>camera</code>. It stays where <code>map(2, x, y)</code> put it.</li>
+        </ul>
+      </section>
+
       <section id="api-camera">
         <h3><code>camera</code></h3>
         <p><code>camera([x], [y])</code></p>
-        <p>Scrolls the view so that the point <code>x, y</code> of the map is at the top-left corner of the screen.</p>
+        <p>Scrolls both layers so that the point <code>x, y</code> of the map is at the top-left corner of the screen.</p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="camera's parameters">
           <table>
             <thead>
               <tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Range</th><th scope="col">Default</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>x</code></td><td>How far right to scroll, in pixels</td><td>Any number; it wraps around every 65536, and the map repeats every 256</td><td>0</td></tr>
-              <tr><td><code>y</code></td><td>How far down to scroll, in pixels</td><td>Any number; it wraps around every 65536, and the map repeats every 256</td><td>0</td></tr>
+              <tr><td><code>x</code></td><td>How far right to scroll, in pixels</td><td>Any number; it wraps around every 65536, and each layer repeats at its own width</td><td>0</td></tr>
+              <tr><td><code>y</code></td><td>How far down to scroll, in pixels</td><td>Any number; it wraps around every 65536, and each layer repeats at its own height</td><td>0</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Returns nothing. <code>camera()</code> goes back to 0, 0. Every <code>spr</code> after it is shifted too, so sprites and the map stay together. <a href="#when-things-show">When things show</a> explains when each one uses the camera.</p>
+        <p>Returns nothing. <code>camera()</code> goes back to 0, 0. Every <code>spr</code> after it is shifted too, so sprites and the layers stay together. The window doesn't move with the camera; place it with <a href="#api-map"><code>map</code></a>. <a href="#when-things-show">When things show</a> explains when each one uses the camera.</p>
 <pre tabindex="0" role="region" aria-label="camera example" data-example="api-camera"><code>local x = 92
 function _init() mset(16, 9, 1) end
 function _update() if btn(1) then x = x + 1 end end
@@ -732,7 +783,7 @@ end</code></pre>
         <p>The sprite stays in the middle of the screen while the map moves past it.</p>
         <h4>Common mistakes</h4>
         <ul>
-          <li>Calling <code>camera()</code> in the middle of <code>_draw</code> to place a score. It scrolls the map back to 0, 0 too; see <a href="#when-things-show">When things show</a>.</li>
+          <li>Calling <code>map(0, …)</code> before <code>camera</code>. <code>camera</code> sets both layers, so call <a href="#api-map"><code>map</code></a> after it.</li>
           <li>Calling <code>camera</code> after <code>spr</code>. Only the sprites placed after it are shifted.</li>
         </ul>
       </section>
@@ -1065,7 +1116,7 @@ return player</code></pre>
 
     <section id="coming">
       <h2>What's coming</h2>
-      <p>FES is still growing. A map editor will let you draw the map instead of placing every tile with <code>mset</code>, and the map will get more layers. Sound will bring effects and music. History will keep snapshots of a cart, so you can go back to an earlier one and compare what changed.</p>
+      <p>FES is still growing. A map editor will let you paint the layers instead of placing every tile with <code>mset</code>. Sound will bring effects and music. History will keep snapshots of a cart, so you can go back to an earlier one and compare what changed.</p>
     </section>
   </main>
 </body>
