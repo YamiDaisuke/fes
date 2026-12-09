@@ -131,3 +131,26 @@ private func art(_ step: Int) -> CartArt {
     #expect(history.undo(current: art(0)) == nil)
     #expect(history.redo(current: art(0)) == nil)
 }
+
+@Test func undoingAMapStepBringsBackTheLayerItChangedAndRepaintingTheSameCellRecordsNothing() {
+    var cart = Cart(name: "", mainLua: "")
+    cart.frontMap[column: 0, row: 0] = Tilemap.Cell(tile: 5, palette: 1)
+    cart.windowMap[column: 0, row: 0] = Tilemap.Cell(tile: 6, palette: 2)
+    let before = cart.maps
+    cart.backMap[column: 3, row: 2] = Tilemap.Cell(tile: 17, palette: 1)
+    let painted = cart.maps
+    var history = EditHistory<CartMaps>()
+    history.record("back cell", before: before, after: painted)
+
+    var restored = Cart(name: "", mainLua: "")
+    restored.maps = history.undo(current: painted)!.snapshot
+    #expect(restored.backMap[column: 3, row: 2] == Tilemap.Cell(tile: 0, palette: 0))
+    #expect(restored.frontMap[column: 0, row: 0] == Tilemap.Cell(tile: 5, palette: 1))
+    #expect(restored.windowMap[column: 0, row: 0] == Tilemap.Cell(tile: 6, palette: 2))
+    #expect(history.redo(current: restored.maps)?.snapshot == painted)
+
+    cart.backMap[column: 3, row: 2] = Tilemap.Cell(tile: 17, palette: 1)
+    history.record("back cell", before: painted, after: cart.maps)
+    #expect(history.undo(current: cart.maps)?.snapshot == before)
+    #expect(history.nextUndo == nil)
+}
