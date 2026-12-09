@@ -15,13 +15,13 @@ export async function loadCodeFiles(page, codeFiles, name = "Two files") {
   await expect(page.locator("#cart-status")).toHaveText(/^Saved /);
   const savedFiles = await page.evaluate(async () => {
     const [folder] = await fesStorage.listCartFolders();
-    const names = ["palettes.pal", "background.tiles", "sprites.tiles", "main-palette.hex", "map.map"];
+    const names = ["palettes.pal", "background.tiles", "sprites.tiles", "main-palette.hex", "back.map", "front.map", "window.map"];
     return Object.fromEntries(await Promise.all(names.map(async (name) => [name, await fesStorage.readCartFile(folder, name)])));
   });
   await page.locator("#cart-import-file").setInputFiles({
     name: "cart.fes",
     mimeType: "application/zip",
-    buffer: storedZip({ ...savedFiles, "cart.json": `{"format": 3, "name": "${name}"}`, ...codeFiles }),
+    buffer: storedZip({ ...savedFiles, "cart.json": `{"format": 5, "name": "${name}"}`, ...codeFiles }),
   });
   await loadCartFromShelf(page, name);
   await expect(page.locator("#cart-status")).toHaveText(`Loaded ${name}.`);

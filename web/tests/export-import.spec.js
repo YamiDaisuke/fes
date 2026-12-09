@@ -3,7 +3,7 @@ import { typeCode } from "./code-editor.js";
 import { storedZip } from "./stored-zip.js";
 import { loadCartFromShelf, openShelf, savedCartTitles, selectOnShelf } from "./shelf.js";
 
-const cartFileNames = ["cart.json", "main.lua", "palettes.pal", "background.tiles", "sprites.tiles", "main-palette.hex", "map.map"];
+const cartFileNames = ["cart.json", "main.lua", "palettes.pal", "background.tiles", "sprites.tiles", "main-palette.hex", "back.map", "front.map", "window.map"];
 
 async function openBooted(page) {
   await page.goto("/");
@@ -66,7 +66,7 @@ test("a cart with code files besides main.lua keeps every file through Import, L
   await page.locator("#cart-import-file").setInputFiles({
     name: "two.fes",
     mimeType: "application/zip",
-    buffer: storedZip({ ...fixedFiles, "cart.json": '{"format": 3, "name": "Two files"}', ...codeFiles }),
+    buffer: storedZip({ ...fixedFiles, "cart.json": '{"format": 5, "name": "Two files"}', ...codeFiles }),
   });
   await expect(page.locator("#cart-status")).toHaveText("Imported Two files as a new cart.");
 

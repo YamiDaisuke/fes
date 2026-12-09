@@ -238,24 +238,27 @@ test("loading a cart with a damaged map names the file and line and keeps the cu
   await saveAs(page, "Room");
   await page.evaluate(async () => {
     const [folder] = await fesStorage.listCartFolders();
-    const map = await fesStorage.readCartFile(folder, "map.map");
-    await fesStorage.writeCartFile(folder, "map.map", map.split("\n").slice(0, 31).join("\n") + "\n");
+    const map = await fesStorage.readCartFile(folder, "back.map");
+    await fesStorage.writeCartFile(folder, "back.map", map.split("\n").slice(0, 31).join("\n") + "\n");
   });
   await page.locator("#cart-name").fill("Renamed but unsaved");
 
   await loadCartFromShelf(page, "Room");
-  await expect(page.locator("#cart-status")).toHaveText("Can't load: map.map line 32: expected 32 lines, found 31");
+  await expect(page.locator("#cart-status")).toHaveText("Can't load: back.map: 31 rows; a layer is 32, 64 or 128 cells high");
   await expect(page.locator("#cart-name")).toHaveValue("Renamed but unsaved");
 });
 
-test("a format 1 cart in storage loads with the default main palette and saves as format 4", async ({ page }) => {
+test("a format 1 cart in storage loads with the default main palette and its map as the back layer, and saves as format 5 without map.map", async ({ page }) => {
   await openBooted(page);
   await saveAs(page, "Old");
   await page.evaluate(async () => {
     const [folder] = await fesStorage.listCartFolders();
     await fesStorage.writeCartFile(folder, "cart.json", '{"format": 1, "name": "Old"}');
+    const oldMapRow = (first) => [first, ...Array(31).fill("000")].join(" ") + "\n";
+    await fesStorage.writeCartFile(folder, "map.map", oldMapRow("013") + oldMapRow("000").repeat(31));
     const carts = await (await navigator.storage.getDirectory()).getDirectoryHandle("carts");
-    await (await carts.getDirectoryHandle(folder)).removeEntry("main-palette.hex");
+    const cartFolder = await carts.getDirectoryHandle(folder);
+    for (const name of ["main-palette.hex", "back.map", "front.map", "window.map"]) await cartFolder.removeEntry(name);
   });
   await openBooted(page);
 
@@ -267,9 +270,13 @@ test("a format 1 cart in storage loads with the default main palette and saves a
     return {
       cartJSON: await fesStorage.readCartFile(folder, "cart.json"),
       mainPalette: await fesStorage.readCartFile(folder, "main-palette.hex"),
+      backMap: await fesStorage.readCartFile(folder, "back.map"),
+      files: await fesStorage.listCartFiles(folder),
     };
   });
-  expect(saved.cartJSON).toContain('"format" : 4');
+  expect(saved.cartJSON).toContain('"format" : 5');
+  expect(saved.backMap).toMatch(/^0130 /);
+  expect(saved.files).not.toContain("map.map");
   const colors = saved.mainPalette.trimEnd().split("\n");
   expect(colors).toHaveLength(64);
   expect(colors.slice(0, 2)).toEqual(["000000", "4d30bf"]);
@@ -293,7 +300,7 @@ test("Save removes a code file the cart no longer has from its folder and leaves
       const [folder] = await fesStorage.listCartFolders();
       return (await fesStorage.listCartFiles(folder)).sort();
     });
-  await expect.poll(listFolder).toEqual(["background.tiles", "cart.json", "main-palette.hex", "main.lua", "map.map", "notes.txt", "palettes.pal", "sprites.tiles"]);
+  await expect.poll(listFolder).toEqual(["back.map", "background.tiles", "cart.json", "front.map", "main-palette.hex", "main.lua", "notes.txt", "palettes.pal", "sprites.tiles", "window.map"]);
 });
 
 test("a code file that can't be removed stops the save before anything is written", async ({ page }) => {
