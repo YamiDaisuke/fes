@@ -6,6 +6,7 @@ nonisolated(unsafe) private let document = JSObject.global.document
 nonisolated(unsafe) private let cellGroup = document.getElementById("map-cell")
 nonisolated(unsafe) private let columnSlider = document.getElementById("map-cell-column")
 nonisolated(unsafe) private let rowSlider = document.getElementById("map-cell-row")
+nonisolated(unsafe) private let applyButton = document.getElementById("map-cell-apply")
 
 nonisolated(unsafe) var isCellCursorShown = false
 
@@ -18,6 +19,23 @@ nonisolated(unsafe) private let cursorMoved = JSClosure { _ in
         }
         redrawMapView()
     }
+    return .undefined
+}
+
+nonisolated(unsafe) private let applyClicked = JSClosure { _ in
+    dropMapStroke()
+    guard mapSelection.tool != .move, let layout = shownMapLayout else { return .undefined }
+    mapSelection.scrollToCursor(in: layout)
+    let cursor = mapSelection.cursor
+    var map = cart.tilemap(of: mapSelection.layer)
+    mapSelection.apply(mapSelection.tool, from: cursor, to: cursor, on: &map, shownIn: layout)
+    cart.setTilemap(map, of: mapSelection.layer)
+    if mapSelection.tool == .picker {
+        mapSelection.tool = .pencil
+    } else {
+        keepRecoveryCopy()
+    }
+    redrawMapView()
     return .undefined
 }
 
@@ -38,6 +56,7 @@ nonisolated(unsafe) private let cellFocusOut = JSClosure { arguments in
 func startCellControls() {
     _ = columnSlider.addEventListener("input", cursorMoved)
     _ = rowSlider.addEventListener("input", cursorMoved)
+    _ = applyButton.addEventListener("click", applyClicked)
     _ = cellGroup.addEventListener("focusin", cellFocusIn)
     _ = cellGroup.addEventListener("focusout", cellFocusOut)
 }
@@ -58,6 +77,16 @@ func redrawCellControls(map: Tilemap) {
     rowSlider.value = .string(String(cursor.row))
     _ = columnSlider.setAttribute("aria-valuetext", "\(cursor.column), tile \(tile)")
     _ = rowSlider.setAttribute("aria-valuetext", "\(cursor.row), tile \(tile)")
+    let applyLabel = switch mapSelection.tool {
+    case .move, .pencil: "Paint cell"
+    case .picker: "Pick cell"
+    case .eraser: "Erase cell"
+    }
+    // WebKit sends no click if the pressed text is replaced before mouseup, and the focusin redraw runs in between.
+    if string(from: applyButton.textContent) != applyLabel {
+        applyButton.textContent = .string(applyLabel)
+    }
+    _ = applyButton.setAttribute("aria-disabled", mapSelection.tool == .move ? "true" : "false")
 }
 
 private func cellNumber(in slider: JSValue, below count: Int) -> Int? {

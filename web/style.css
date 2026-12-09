@@ -272,6 +272,7 @@ body[data-crt="on"] #game-view[data-scanlines] #screen-crt {
 .icon-key[data-icon="pencil"]::before { mask-image: url("ui/pencil.png"); }
 .icon-key[data-icon="picker"]::before { mask-image: url("ui/picker.png"); }
 .icon-key[data-icon="fill"]::before { mask-image: url("ui/fill.png"); }
+.icon-key[data-icon="eraser"]::before { mask-image: url("ui/eraser.png"); }
 .icon-key[data-icon="move"]::before { mask-image: url("ui/move.png"); }
 .icon-key[data-icon="flip-horizontal"]::before { mask-image: url("ui/flip-horizontal.png"); }
 .icon-key[data-icon="flip-vertical"]::before { mask-image: url("ui/flip-vertical.png"); }

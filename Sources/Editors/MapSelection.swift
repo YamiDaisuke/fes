@@ -6,7 +6,7 @@ public enum MapLayer: String, CaseIterable {
 }
 
 public enum MapTool: String, CaseIterable {
-    case move, pencil
+    case move, pencil, picker, eraser
 }
 
 public struct MapCell: Equatable {

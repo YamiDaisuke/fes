@@ -175,6 +175,8 @@
       <div id="map-tool" class="switches" role="group" aria-label="Tool">
         <button type="button" class="key icon-key" data-tool="move" data-icon="move" aria-label="Move"></button>
         <button type="button" class="key icon-key" data-tool="pencil" data-icon="pencil" aria-label="Pencil"></button>
+        <button type="button" class="key icon-key" data-tool="picker" data-icon="picker" aria-label="Picker"></button>
+        <button type="button" class="key icon-key" data-tool="eraser" data-icon="eraser" aria-label="Eraser"></button>
       </div>
       <div id="map-flip" role="group" aria-label="Flip">
         <button type="button" class="key icon-key" id="map-flip-horizontal" data-icon="flip-horizontal" aria-label="Flip horizontally"></button>
@@ -211,6 +213,7 @@
         <input type="range" class="fader" id="map-cell-column" min="0" max="31" value="0">
         <label for="map-cell-row">Cell row</label>
         <input type="range" class="fader" id="map-cell-row" min="0" max="31" value="0">
+        <button type="button" class="key" id="map-cell-apply">Paint cell</button>
       </div>
     </section>
   </div>

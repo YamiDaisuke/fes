@@ -12,6 +12,12 @@ extension MapSelection {
             break
         case .pencil:
             paint(brush, from: start, to: end, on: &map, shownIn: layout)
+        case .picker:
+            if shows(end, on: map, in: layout) {
+                brush = map[column: end.column, row: end.row]
+            }
+        case .eraser:
+            paint(Tilemap.Cell(tile: 0, palette: 0), from: start, to: end, on: &map, shownIn: layout)
         }
     }
 
