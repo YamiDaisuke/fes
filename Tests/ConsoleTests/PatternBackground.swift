@@ -1,8 +1,10 @@
 import Console
 
-func ppuWithPatternBackground() -> PPU {
+func ppuWithPatternBackground(columns: Int = 32) -> PPU {
+    let patternTiles = 8
     var ppu = PPU()
-    for tile in 0..<8 {
+    ppu.background = Tilemap(columns: columns, rows: 32)!
+    for tile in 0..<patternTiles {
         for y in 0..<8 {
             for x in 0..<8 {
                 let isGridLine = x == 0 || y == 0
@@ -11,9 +13,9 @@ func ppuWithPatternBackground() -> PPU {
             }
         }
     }
-    for row in 0..<Tilemap.rows {
-        for column in 0..<Tilemap.columns {
-            ppu.background[column: column, row: row] = Tilemap.Cell(tile: column / 4, palette: row / 4)
+    for row in 0..<ppu.background.rows {
+        for column in 0..<columns {
+            ppu.background[column: column, row: row] = Tilemap.Cell(tile: column * patternTiles / columns, palette: row / 4)
         }
     }
     return ppu
