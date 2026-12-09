@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { test as persistentTest } from "./persistent-context.js";
 import { typeCode } from "./code-editor.js";
+import { loadCartFromShelf } from "./shelf.js";
+import { answerQuestion } from "./ask.js";
 
 async function openMapView(page) {
   await page.setViewportSize({ width: 1133, height: 744 });
@@ -62,4 +65,106 @@ test("a cell painted with the Pencil shows in the game with the brush's palette 
   await page.getByRole("button", { name: "Run" }).click();
 
   await expect.poll(() => screenColors(page, 16, 8)).toEqual(mirrored);
+});
+
+async function tapCell(page, column, row) {
+  await page.locator("#map-canvas").click({ position: { x: 1 + column * 17 + 8, y: 1 + row * 17 + 8 } });
+}
+
+async function paintTile(page, tile, column, row) {
+  await page.getByRole("button", { name: "Pencil" }).click();
+  await page.getByRole("slider", { name: "Tile" }).fill(String(tile));
+  await tapCell(page, column, row);
+}
+
+async function cellText(page, column, row) {
+  await page.getByRole("slider", { name: "Cell row" }).fill(String(row));
+  const cellColumn = page.getByRole("slider", { name: "Cell column" });
+  await cellColumn.fill(String(column));
+  return cellColumn.getAttribute("aria-valuetext");
+}
+
+function pixelsInsideCursorRing(page, column, row) {
+  return page.evaluate(([left, top]) => {
+    return document.getElementById("map-canvas").getContext("2d").getImageData(left, top, 8, 8).data.join();
+  }, [1 + column * 17 + 4, 1 + row * 17 + 4]);
+}
+
+test("Paint cell from the keyboard paints the brush at the cursor", async ({ page }) => {
+  await openMapView(page);
+  await page.getByRole("button", { name: "Pencil" }).click();
+  await page.getByRole("slider", { name: "Tile" }).fill("17");
+
+  await page.getByRole("slider", { name: "Cell column" }).focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Tab");
+  for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Paint cell" })).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("slider", { name: "Cell column" })).toHaveAttribute("aria-valuetext", "3, tile 17");
+});
+
+test("the Picker copies a cell's tile, palette and flips into the brush and returns to the Pencil", async ({ page }) => {
+  await openMapView(page);
+  await page.getByRole("button", { name: "Palette 5" }).click();
+  await page.getByRole("button", { name: "Flip vertically" }).click();
+  await paintTile(page, 17, 2, 1);
+  await page.getByRole("slider", { name: "Tile" }).fill("0");
+  await page.getByRole("button", { name: "Palette 0" }).click();
+  await page.getByRole("button", { name: "Flip vertically" }).click();
+  await expect(page.getByRole("button", { name: "Flip vertically" })).toHaveAttribute("aria-pressed", "false");
+
+  await page.getByRole("button", { name: "Picker" }).click();
+  await tapCell(page, 2, 1);
+
+  await expect(page.getByRole("button", { name: "Pencil" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("slider", { name: "Tile" })).toHaveValue("17");
+  await expect(page.getByRole("button", { name: "Palette 5" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Flip vertically" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("Erase cell empties a Front cell back to the transparent checker", async ({ page }) => {
+  await openMapView(page);
+  await page.getByRole("button", { name: "Front", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Front", exact: true })).toHaveAttribute("aria-pressed", "true");
+  const emptyCell = await pixelsInsideCursorRing(page, 0, 0);
+  await paintTile(page, 1, 0, 0);
+  await expect.poll(() => pixelsInsideCursorRing(page, 0, 0)).not.toBe(emptyCell);
+
+  await page.getByRole("button", { name: "Eraser" }).click();
+  await page.getByRole("button", { name: "Erase cell" }).click();
+
+  await expect.poll(() => pixelsInsideCursorRing(page, 0, 0)).toBe(emptyCell);
+});
+
+persistentTest.describe("painted cells", () => {
+  persistentTest.beforeEach(async ({ page }) => {
+    await openMapView(page);
+    await paintTile(page, 17, 2, 1);
+  });
+
+  persistentTest("survive Save, a reload and Load", async ({ page }) => {
+    await page.getByRole("button", { name: "Code" }).click();
+    await page.locator("#cart-name").fill("Painted");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.locator("#cart-status")).toHaveText("Saved Painted.");
+
+    await page.reload();
+    await expect(page.locator("#cart-name")).toHaveValue("Demo");
+    await loadCartFromShelf(page, "Painted");
+    await expect(page.locator("#cart-status")).toHaveText("Loaded Painted.");
+    await page.locator("#show-map").click();
+
+    expect(await cellText(page, 2, 1)).toBe("2, tile 17");
+  });
+
+  persistentTest("survive a reload through the recovery copy", async ({ page }) => {
+    await page.reload();
+    expect(await answerQuestion(page, "Restore")).toBe("Restore unsaved changes to Demo?");
+    await page.locator("#show-map").click();
+
+    expect(await cellText(page, 2, 1)).toBe("2, tile 17");
+  });
 });
