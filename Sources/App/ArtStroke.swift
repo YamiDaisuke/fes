@@ -11,7 +11,6 @@ private struct Stroke {
 }
 
 nonisolated(unsafe) private var stroke: Stroke?
-nonisolated(unsafe) private var isArtRedrawScheduled = false
 
 nonisolated(unsafe) let artStroked = JSClosure { arguments in
     switch string(from: arguments[0]) {
@@ -32,7 +31,7 @@ nonisolated(unsafe) let artStroked = JSClosure { arguments in
     case "cancel":
         if let stroke, stroke.tool.changesTiles {
             cart.art = stroke.artBefore
-            scheduleArtRedraw()
+            scheduleEditorRedraw()
         }
         finishStroke()
     default:
@@ -46,12 +45,6 @@ func dropArtStroke() {
         recordArtEdit(stroke.tool == .fill ? "fill" : "stroke", before: stroke.artBefore)
     }
     stroke = nil
-}
-
-nonisolated(unsafe) private let artRedrawFrame = JSClosure { _ in
-    isArtRedrawScheduled = false
-    redrawArtView()
-    return .undefined
 }
 
 private func editAreaPixels(_ positions: JSValue) -> [ArtPoint]? {
@@ -75,7 +68,7 @@ private func continueStroke(to pixels: [ArtPoint]) {
     stroke = current
     cart.setTiles(tiles, in: current.bank)
     if tiles != tilesBefore || artSelection != selectionBefore {
-        scheduleArtRedraw()
+        scheduleEditorRedraw()
     }
 }
 
@@ -95,13 +88,7 @@ func applyArtTool(_ tool: ArtTool, block: TileBlock, from start: ArtPoint, to en
 private func finishStroke() {
     if stroke?.tool == .picker {
         artSelection.tool = .pencil
-        scheduleArtRedraw()
+        scheduleEditorRedraw()
     }
     dropArtStroke()
-}
-
-func scheduleArtRedraw() {
-    guard !isArtRedrawScheduled else { return }
-    isArtRedrawScheduled = true
-    _ = JSObject.global.requestAnimationFrame!(artRedrawFrame)
 }

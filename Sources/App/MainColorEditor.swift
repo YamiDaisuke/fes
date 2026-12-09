@@ -17,7 +17,7 @@ nonisolated(unsafe) private let colorPicked = JSClosure { _ in
     } else {
         showStatus("Can't use the color \(value): expected #rrggbb")
     }
-    scheduleArtRedraw()
+    scheduleEditorRedraw()
     return .undefined
 }
 

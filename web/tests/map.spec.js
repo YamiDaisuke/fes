@@ -53,7 +53,7 @@ for (const size of SIZES) {
     await expect(views.getByRole("button", { pressed: true })).toHaveText("Map");
     await expect.poll(() => page.evaluate(() => document.getElementById("map-sheet").width)).toBe(401);
 
-    expect(await overflowingPanels(page, ["map-view", "map-controls"])).toEqual([]);
+    expect(await overflowingPanels(page, ["map-view", "map-tools", "map-controls"])).toEqual([]);
     expect(await badControls(page, "#map-view button, #map-view input[type=range]")).toEqual([]);
     expect(await canvasOutsideItsArea(page)).toEqual([]);
   });

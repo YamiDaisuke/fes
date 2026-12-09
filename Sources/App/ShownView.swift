@@ -16,6 +16,9 @@ func show(_ view: ShownView) {
     if view != .art {
         dropArtStroke()
     }
+    if view != .map {
+        dropMapStroke()
+    }
     if previousView == .game && view != .game, let error = runningCart.error {
         showRuntimeErrorInCode(error)
     }

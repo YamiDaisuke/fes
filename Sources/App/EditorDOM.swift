@@ -2,6 +2,20 @@ import Editors
 import JavaScriptKit
 
 nonisolated(unsafe) private let artView = JSObject.global.fesArtView
+nonisolated(unsafe) private var isEditorRedrawScheduled = false
+
+nonisolated(unsafe) private let editorRedrawFrame = JSClosure { _ in
+    isEditorRedrawScheduled = false
+    redrawArtView()
+    redrawMapView()
+    return .undefined
+}
+
+func scheduleEditorRedraw() {
+    guard !isEditorRedrawScheduled else { return }
+    isEditorRedrawScheduled = true
+    _ = JSObject.global.requestAnimationFrame!(editorRedrawFrame)
+}
 
 func flooredSize(of element: JSValue) -> (width: Int, height: Int) {
     let box = element.getBoundingClientRect()
