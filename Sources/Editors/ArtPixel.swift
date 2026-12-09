@@ -9,6 +9,7 @@ let selectionOutsideColor = Color(rgb: 0x2a2438)
 let selectionInsideColor = Color(rgb: 0xffe9a8)
 let checkerLightColor = Color(rgb: 0xece7f5)
 let checkerDarkColor = Color(rgb: 0xa79bc4)
+let voidColor = Color(rgb: 0x2a2438)
 
 extension RGBAImage {
     mutating func fillArtPixel(x: Int, y: Int, zoom: Int, color: Color?) {
