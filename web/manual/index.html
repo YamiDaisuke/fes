@@ -359,6 +359,7 @@ stack traceback:
         </table>
       </div>
       <p><kbd data-control="Palette 0">0</kbd> to <kbd data-control="Palette 7">7</kbd> choose the brush's palette. Unlike in Art, here they change what you paint.</p>
+      <p>Without a touchscreen, choose a cell with the Cell column and Cell row sliders and press <kbd data-control>Paint cell</kbd>. With Picker or Eraser chosen, that key says "Pick cell" or "Erase cell" instead. With Move chosen, it is disabled.</p>
 
       <h3>Moving around</h3>
       <p>Move pans by whole cells, and the view stops at the layer's edges. <kbd data-control="Zoom 2">2×</kbd>, <kbd data-control="Zoom 3">3×</kbd> and <kbd data-control="Zoom 4">4×</kbd> change the size of the cells: 2× shows at least a whole screen, and 4× makes cells big enough for a finger.</p>
@@ -374,7 +375,6 @@ stack traceback:
 
       <h3>Undo</h3>
       <p>The Map view has its own history, apart from Art's. Each stroke, each Paint cell press and each resize is one step, and <kbd>⌘</kbd> <kbd>Z</kbd> and <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>Z</kbd> work while Map shows. The readout names the layer, such as <code>Undid front stroke.</code> or <code>Nothing to undo.</code> Opening a cart, restoring one or making a new one starts a fresh history. Painting is an unsaved change, like drawing: press <kbd data-control>Save</kbd> to keep it.</p>
-      <p>Without a touchscreen, choose a cell with the Cell column and Cell row sliders and press <kbd data-control>Paint cell</kbd>. With Picker or Eraser chosen, that key says "Pick cell" or "Erase cell" instead. With Move chosen, it is disabled.</p>
 
       <h3>Painting and code</h3>
       <p>The layers you paint are where the cart starts every time it runs. <a href="#api-mset"><code>mset</code></a> changes them while it runs, and only until the next Run.</p>
