@@ -139,6 +139,53 @@ test("Erase cell empties a Front cell back to the transparent checker", async ({
   await expect.poll(() => pixelsInsideCursorRing(page, 0, 0)).toBe(emptyCell);
 });
 
+test("Undo takes back the second of two map strokes and Redo brings it back", async ({ page }) => {
+  await openMapView(page);
+  const status = page.locator("#cart-status");
+  const firstCellBefore = await cellText(page, 2, 1);
+  const secondCellBefore = await cellText(page, 4, 1);
+  await paintTile(page, 17, 2, 1);
+  await paintTile(page, 18, 4, 1);
+
+  await page.getByRole("button", { name: "Undo back stroke" }).click();
+  await expect(status).toHaveText("Undid back stroke.");
+  expect(await cellText(page, 4, 1)).toBe(secondCellBefore);
+  expect(await cellText(page, 2, 1)).toBe("2, tile 17");
+
+  await page.getByRole("button", { name: "Redo back stroke" }).click();
+  expect(await cellText(page, 4, 1)).toBe("4, tile 18");
+  expect(await cellText(page, 2, 1)).toBe("2, tile 17");
+
+  await page.keyboard.press("Meta+z");
+  await page.keyboard.press("Meta+z");
+  expect(await cellText(page, 2, 1)).toBe(firstCellBefore);
+  await expect(page.getByRole("button", { name: "Undo", exact: true })).toHaveAttribute("aria-disabled", "true");
+});
+
+test("Undo in Map takes back a map stroke and leaves a later Art edit", async ({ page }) => {
+  await openMapView(page);
+  const cellBefore = await cellText(page, 2, 1);
+  await paintTile(page, 17, 2, 1);
+  const blankTile = await sheetTileColors(page, 2);
+
+  await page.locator("#show-art").click();
+  await page.getByRole("button", { name: "Background" }).click();
+  await page.locator("#art-tile").fill("2");
+  await page.getByRole("button", { name: "Color 3" }).click();
+  await page.getByRole("button", { name: "Paint pixel" }).click();
+  await page.locator("#show-map").click();
+  const paintedTile = await sheetTileColors(page, 2);
+  expect(paintedTile).not.toEqual(blankTile);
+
+  await page.getByRole("button", { name: "Undo back stroke" }).click();
+  expect(await cellText(page, 2, 1)).toBe(cellBefore);
+  expect(await sheetTileColors(page, 2)).toEqual(paintedTile);
+  await expect(page.getByRole("button", { name: "Undo", exact: true })).toHaveAttribute("aria-disabled", "true");
+
+  await page.locator("#show-art").click();
+  await expect(page.getByRole("button", { name: "Undo pixel" })).toHaveAttribute("aria-disabled", "false");
+});
+
 persistentTest.describe("painted cells", () => {
   persistentTest.beforeEach(async ({ page }) => {
     await openMapView(page);
@@ -166,5 +213,19 @@ persistentTest.describe("painted cells", () => {
     await page.locator("#show-map").click();
 
     expect(await cellText(page, 2, 1)).toBe("2, tile 17");
+  });
+
+  persistentTest("leave no map history after their cart is opened", async ({ page }) => {
+    await expect(page.getByRole("button", { name: "Undo back stroke" })).toHaveAttribute("aria-disabled", "false");
+    await page.getByRole("button", { name: "Code" }).click();
+    await page.locator("#cart-name").fill("Painted");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.locator("#cart-status")).toHaveText("Saved Painted.");
+
+    await loadCartFromShelf(page, "Painted");
+    await expect(page.locator("#cart-status")).toHaveText("Loaded Painted.");
+    await page.locator("#show-map").click();
+
+    await expect(page.getByRole("button", { name: "Undo", exact: true })).toHaveAttribute("aria-disabled", "true");
   });
 });

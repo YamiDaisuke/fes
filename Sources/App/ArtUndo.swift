@@ -5,16 +5,16 @@ nonisolated(unsafe) private let document = JSObject.global.document
 nonisolated(unsafe) private let undoButton = document.getElementById("art-undo")
 nonisolated(unsafe) private let redoButton = document.getElementById("art-redo")
 
-nonisolated(unsafe) private var artHistory = ArtHistory()
+nonisolated(unsafe) private var artHistory = EditHistory<CartArt>()
 
 func recordArtEdit(_ edit: String, before: CartArt, merging: Bool = false) {
     artHistory.record(edit, before: before, after: cart.art, merging: merging)
     keepRecoveryCopy()
-    redrawUndoButtons()
+    redrawArtUndoButtons()
 }
 
 func clearArtHistory() {
-    artHistory = ArtHistory()
+    artHistory = EditHistory<CartArt>()
 }
 
 func stopArtHistoryMerging() {
@@ -27,7 +27,7 @@ private func undoArtEdit() {
         showStatus("Nothing to undo.")
         return
     }
-    cart.art = step.art
+    cart.art = step.snapshot
     showStatus("Undid \(step.edit).")
     keepRecoveryCopy()
     redrawArtView()
@@ -39,17 +39,14 @@ private func redoArtEdit() {
         showStatus("Nothing to redo.")
         return
     }
-    cart.art = step.art
+    cart.art = step.snapshot
     showStatus("Redid \(step.edit).")
     keepRecoveryCopy()
     redrawArtView()
 }
 
-func redrawUndoButtons() {
-    _ = undoButton.setAttribute("aria-disabled", artHistory.nextUndo == nil ? "true" : "false")
-    _ = undoButton.setAttribute("aria-label", artHistory.nextUndo.map { "Undo \($0)" } ?? "Undo")
-    _ = redoButton.setAttribute("aria-disabled", artHistory.nextRedo == nil ? "true" : "false")
-    _ = redoButton.setAttribute("aria-label", artHistory.nextRedo.map { "Redo \($0)" } ?? "Redo")
+func redrawArtUndoButtons() {
+    redrawHistoryKeys(of: artHistory, undoKey: undoButton, redoKey: redoButton)
 }
 
 nonisolated(unsafe) private let undoClicked = JSClosure { _ in
