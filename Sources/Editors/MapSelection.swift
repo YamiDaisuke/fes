@@ -33,6 +33,7 @@ public struct MapSelection: Equatable {
     public var zoom = 2
     public var origin = MapCell(column: 0, row: 0)
     public var cursor = MapCell(column: 0, row: 0)
+    public var showsLayersBeneath = false
 
     public init() {}
 

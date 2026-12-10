@@ -13,6 +13,7 @@ nonisolated(unsafe) private let flipHorizontallyKey = document.getElementById("m
 nonisolated(unsafe) private let flipVerticallyKey = document.getElementById("map-flip-vertical")
 nonisolated(unsafe) private let paletteGroup = document.getElementById("map-palette")
 nonisolated(unsafe) private let layerGroup = document.getElementById("map-layer")
+nonisolated(unsafe) private let layersKey = document.getElementById("map-layers")
 nonisolated(unsafe) private let zoomGroup = document.getElementById("map-zoom")
 nonisolated(unsafe) private let tileSlider = document.getElementById("map-tile")
 nonisolated(unsafe) private let tileNumber = document.getElementById("map-tile-number")
@@ -68,6 +69,13 @@ nonisolated(unsafe) private let layerClicked = JSClosure { arguments in
     return .undefined
 }
 
+nonisolated(unsafe) private let layersClicked = JSClosure { _ in
+    guard mapSelection.layer != .back else { return .undefined }
+    mapSelection.showsLayersBeneath.toggle()
+    redrawMapView()
+    return .undefined
+}
+
 nonisolated(unsafe) private let zoomClicked = JSClosure { arguments in
     if let button = arguments[0].target.closest("[data-zoom]").object,
        let zoom = string(from: button.dataset.zoom).flatMap({ Int($0) }),
@@ -110,6 +118,7 @@ func startMapView() {
     _ = flipVerticallyKey.addEventListener("click", flipVerticallyClicked)
     _ = paletteGroup.addEventListener("click", paletteClicked)
     _ = layerGroup.addEventListener("click", layerClicked)
+    _ = layersKey.addEventListener("click", layersClicked)
     _ = zoomGroup.addEventListener("click", zoomClicked)
     _ = tileSlider.addEventListener("input", tileChanged)
     _ = artView.onTap(sheetCanvas, sheetTapped)
@@ -150,6 +159,8 @@ func redrawMapView() {
     for layer in MapLayer.allCases {
         setPressed(layerGroup.querySelector("[data-layer='\(layer.rawValue)']"), layer == mapSelection.layer)
     }
+    setPressed(layersKey, mapSelection.showsLayersBeneath)
+    _ = layersKey.setAttribute("aria-disabled", mapSelection.layer == .back ? "true" : "false")
     for zoom in MapAreaLayout.zooms {
         setPressed(zoomGroup.querySelector("[data-zoom='\(zoom)']"), zoom == mapSelection.zoom)
     }

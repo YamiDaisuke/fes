@@ -219,10 +219,13 @@
         <button type="button" class="key" data-layer="front">Front</button>
         <button type="button" class="key" data-layer="window">Window</button>
       </div>
-      <div id="map-zoom" class="switches" role="group" aria-label="Zoom">
-        <button type="button" class="key" data-zoom="2" aria-label="Zoom 2">2×</button>
-        <button type="button" class="key" data-zoom="3" aria-label="Zoom 3">3×</button>
-        <button type="button" class="key" data-zoom="4" aria-label="Zoom 4">4×</button>
+      <div id="map-layers-and-zoom">
+        <button type="button" class="key" id="map-layers" aria-pressed="false">Layers</button>
+        <div id="map-zoom" class="switches" role="group" aria-label="Zoom">
+          <button type="button" class="key" data-zoom="2" aria-label="Zoom 2">2×</button>
+          <button type="button" class="key" data-zoom="3" aria-label="Zoom 3">3×</button>
+          <button type="button" class="key" data-zoom="4" aria-label="Zoom 4">4×</button>
+        </div>
       </div>
       <div id="map-tile-control">
         <label for="map-tile">Tile <span id="map-tile-number" aria-hidden="true">0</span></label>

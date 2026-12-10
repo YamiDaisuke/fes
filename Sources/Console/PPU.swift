@@ -37,20 +37,12 @@ public struct PPU {
         _ map: Tilemap, scrollX: Int, scrollY: Int, emptyIsSeeThrough: Bool,
         scanline y: Int, layerIndices: inout [Int], into framebuffer: inout Framebuffer
     ) {
-        let size = TileBank.tileSize
-        let mapWidthMask = map.columns * size - 1
-        let mapHeightMask = map.rows * size - 1
-        let wrappedScrollX = scrollX & mapWidthMask
-        let wrappedScrollY = scrollY & mapHeightMask
-        let mapY = (y + wrappedScrollY) & mapHeightMask
         for x in 0..<Screen.width {
-            let mapX = (x + wrappedScrollX) & mapWidthMask
-            let cell = map[column: mapX / size, row: mapY / size]
-            if emptyIsSeeThrough && cell.tile == 0 { continue }
-            let index = colorIndex(of: cell, x: mapX % size, y: mapY % size)
-            if emptyIsSeeThrough && index == 0 { continue }
-            framebuffer.setPixel(x: x, y: y, to: backgroundColor(of: cell, index: index))
-            layerIndices[x] = index
+            guard let shown = map.shownPixel(
+                atX: x &+ scrollX, y: y &+ scrollY, tiles: backgroundTiles, emptyIsSeeThrough: emptyIsSeeThrough
+            ) else { continue }
+            framebuffer.setPixel(x: x, y: y, to: backgroundColor(palette: shown.palette, index: shown.colorIndex))
+            layerIndices[x] = shown.colorIndex
         }
     }
 
@@ -63,24 +55,15 @@ public struct PPU {
         let windowRow = y - top
         guard windowRow >= 0 && windowRow < height else { return }
         for x in max(left, 0)..<min(left + width, Screen.width) {
-            let windowColumn = x - left
-            let cell = window[column: windowColumn / size, row: windowRow / size]
-            if cell.tile == 0 { continue }
-            let index = colorIndex(of: cell, x: windowColumn % size, y: windowRow % size)
-            if index == 0 { continue }
-            framebuffer.setPixel(x: x, y: y, to: backgroundColor(of: cell, index: index))
+            guard let shown = window.shownPixel(
+                atX: x - left, y: windowRow, tiles: backgroundTiles, emptyIsSeeThrough: true
+            ) else { continue }
+            framebuffer.setPixel(x: x, y: y, to: backgroundColor(palette: shown.palette, index: shown.colorIndex))
         }
     }
 
-    private func colorIndex(of cell: Tilemap.Cell, x: Int, y: Int) -> Int {
-        let lastPixel = TileBank.tileSize - 1
-        let tileX = cell.isFlippedHorizontally ? lastPixel - x : x
-        let tileY = cell.isFlippedVertically ? lastPixel - y : y
-        return backgroundTiles.colorIndex(tile: cell.tile, x: tileX, y: tileY)
-    }
-
-    private func backgroundColor(of cell: Tilemap.Cell, index: Int) -> Color {
-        mainPalette[backgroundPalettes.mainPaletteIndex(palette: cell.palette, index: index)]
+    private func backgroundColor(palette: Int, index: Int) -> Color {
+        mainPalette[backgroundPalettes.mainPaletteIndex(palette: palette, index: index)]
     }
 
     private func drawSprites(scanline y: Int, over layerIndices: [Int], into framebuffer: inout Framebuffer) {

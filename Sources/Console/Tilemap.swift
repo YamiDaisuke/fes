@@ -50,6 +50,20 @@ public struct Tilemap: Equatable {
         return resized
     }
 
+    public func shownPixel(atX x: Int, y: Int, tiles: TileBank, emptyIsSeeThrough: Bool) -> (palette: Int, colorIndex: Int)? {
+        let size = TileBank.tileSize
+        let mapX = x & (columns * size - 1)
+        let mapY = y & (rows * size - 1)
+        let cell = self[column: mapX / size, row: mapY / size]
+        if emptyIsSeeThrough && cell.tile == 0 { return nil }
+        let lastPixel = size - 1
+        let tileX = cell.isFlippedHorizontally ? lastPixel - mapX % size : mapX % size
+        let tileY = cell.isFlippedVertically ? lastPixel - mapY % size : mapY % size
+        let colorIndex = tiles.colorIndex(tile: cell.tile, x: tileX, y: tileY)
+        if emptyIsSeeThrough && colorIndex == 0 { return nil }
+        return (cell.palette, colorIndex)
+    }
+
     private func cellIndex(_ column: Int, _ row: Int) -> Int {
         (row & (rows - 1)) * columns + (column & (columns - 1))
     }
