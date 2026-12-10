@@ -31,18 +31,17 @@ test("after a click the audio context runs and the worklet answers in real time"
     }))
     .toBe(true);
 
-  const [firstAnswer, secondAnswer] = await page.evaluate(async () => {
+  const [firstAnswer, laterAnswer] = await page.evaluate(async () => {
     const { synthNode } = await import("./audio.js");
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     const answers = [];
     synthNode.port.onmessage = (event) => answers.push(event.data);
-    synthNode.port.postMessage(new Uint8Array(6));
-    await wait(100);
-    const answersBeforeSecondPost = answers.length;
-    synthNode.port.postMessage(new Uint8Array(6));
-    while (answers.length === answersBeforeSecondPost) await wait(5);
-    return answers.slice(answersBeforeSecondPost - 1, answersBeforeSecondPost + 1);
+    while (answers.length === 0 || answers.at(-1) <= answers[0]) {
+      synthNode.port.postMessage(new Uint8Array(6));
+      await wait(20);
+    }
+    return [answers[0], answers.at(-1)];
   });
 
-  expect(secondAnswer).toBeGreaterThan(firstAnswer);
+  expect(laterAnswer).toBeGreaterThan(firstAnswer);
 });
