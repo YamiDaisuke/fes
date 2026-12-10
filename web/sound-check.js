@@ -164,6 +164,7 @@ const recentTapMs = [];
 
 tapPad.addEventListener("pointerdown", (event) => {
   if (tickCheckRunning) return;
+  tapPad.setPointerCapture(event.pointerId);
   tone.volume = 15;
   playTone(() => showTap(performance.now() - event.timeStamp));
 });
