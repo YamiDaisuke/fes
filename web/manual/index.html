@@ -1105,7 +1105,7 @@ end</code></pre>
           <li><code>map(0, x // 2, 0)</code> comes after <code>camera</code>, so the towers move at half the speed of the ground (<a href="#api-map"><code>map</code></a>).</li>
           <li>The window doesn't follow the camera, so the bar stays put.</li>
           <li>The wall tile's mortar is color 0, which is see-through in the window, so the back layer shows through the gaps between the hearts.</li>
-          <li>You could paint the same layers in the <a href="#painting-the-map">Map view</a> instead, and keep only <code>show_health</code>, <code>camera</code> and <code>map</code> in the code.</li>
+          <li>You could paint the same layers in the <a href="#painting-the-map">Map view</a> instead, and delete the loops in <code>_init</code>.</li>
         </ul>
       </section>
 
