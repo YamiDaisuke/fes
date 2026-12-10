@@ -14,7 +14,10 @@ document.getElementById("play").addEventListener("click", () => post(pulseRegist
 document.getElementById("stop").addEventListener("click", () => post(pulseRegisters(440, 0, halfDuty)));
 
 const stateLine = document.getElementById("state");
-setInterval(() => (stateLine.textContent = context?.state ?? "—"), 500);
+setInterval(() => {
+  const state = context?.state ?? "—";
+  if (stateLine.textContent !== state) stateLine.textContent = state;
+}, 500);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch((error) => console.warn(`The sound check can't work offline: ${error}`));
