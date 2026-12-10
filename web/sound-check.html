@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FES sound check</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    html, body { height: auto; overflow: auto; background: var(--shell); }
+    body { display: block; padding: calc(8 * var(--u)); color: var(--ink); font: var(--type-ui); }
+    h1, p { margin: 0 0 calc(4 * var(--u)); font: inherit; }
+    h1 { padding-top: calc(4 * var(--u)); text-transform: uppercase; }
+    .row { display: flex; flex-wrap: wrap; gap: calc(4 * var(--u)); margin-bottom: calc(6 * var(--u)); }
+  </style>
+</head>
+<body>
+  <h1>FES sound check</h1>
+  <div class="row">
+    <button id="play" class="key key-go" type="button">Play 440 Hz</button>
+    <button id="stop" class="key key-stop" type="button">Stop</button>
+  </div>
+  <p>Audio: <span id="state" role="status">—</span></p>
+  <script type="module" src="sound-check.js"></script>
+</body>
+</html>
