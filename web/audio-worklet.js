@@ -1,3 +1,6 @@
+// The size of `registers` in Sources/SynthWasm/SynthWasm.swift, so an oversized write throws instead of overwriting the wasm heap.
+const registerByteCount = 6;
+
 class SynthProcessor extends AudioWorkletProcessor {
   constructor(options) {
     super();
@@ -11,7 +14,7 @@ class SynthProcessor extends AudioWorkletProcessor {
     }
     this.synth = new WebAssembly.Instance(module, wasi).exports;
     this.port.onmessage = (event) => {
-      new Uint8Array(this.synth.memory.buffer, this.synth.registers(), event.data.length).set(event.data);
+      new Uint8Array(this.synth.memory.buffer, this.synth.registers(), registerByteCount).set(event.data);
       this.port.postMessage(currentFrame);
     };
   }
