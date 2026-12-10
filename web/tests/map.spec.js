@@ -45,6 +45,13 @@ function canvasOutsideItsArea(page) {
   }).map(([canvasId]) => canvasId));
 }
 
+function mapPixel(page, x, y) {
+  return page.evaluate(([x, y]) => {
+    const [red, green, blue] = document.getElementById("map-canvas").getContext("2d").getImageData(x, y, 1, 1).data;
+    return `${red},${green},${blue}`;
+  }, [x, y]);
+}
+
 for (const size of SIZES) {
   test(`at ${size.width}×${size.height} the Map view and its controls fit without scrolling, with every control at least 44 px on whole pixels`, async ({ page }) => {
     await openMapView(page, size);
@@ -80,13 +87,25 @@ test("the Front layer of the demo draws its empty cells as the transparent check
   await page.getByRole("button", { name: "Front", exact: true }).click();
   await expect(page.getByRole("button", { name: "Front", exact: true })).toHaveAttribute("aria-pressed", "true");
 
-  const pixel = (x, y) => page.evaluate(([x, y]) => {
-    const [red, green, blue] = document.getElementById("map-canvas").getContext("2d").getImageData(x, y, 1, 1).data;
-    return `${red},${green},${blue}`;
-  }, [x, y]);
+  expect(await mapPixel(page, 1, 1)).toBe(await tokenColor(page, "--shell-light"));
+  expect(await mapPixel(page, 2, 1)).toBe(await tokenColor(page, "--shell-dark"));
+});
 
-  expect(await pixel(1, 1)).toBe(await tokenColor(page, "--shell-light"));
-  expect(await pixel(2, 1)).toBe(await tokenColor(page, "--shell-dark"));
+test("Layers shows the demo's Back through the Front's empty cells, and does nothing with Back selected", async ({ page }) => {
+  await openMapView(page, SIZES[1]);
+  const layers = page.getByRole("button", { name: "Layers", exact: true });
+  await expect(layers).toHaveAttribute("aria-disabled", "true");
+  await layers.click({ force: true });
+  await expect(layers).toHaveAttribute("aria-pressed", "false");
+  const back = [await mapPixel(page, 1, 1), await mapPixel(page, 2, 1)];
+
+  await page.getByRole("button", { name: "Front", exact: true }).click();
+  expect(await mapPixel(page, 1, 1)).toBe(await tokenColor(page, "--shell-light"));
+  expect(await mapPixel(page, 2, 1)).toBe(await tokenColor(page, "--shell-dark"));
+
+  await layers.click();
+  await expect(layers).toHaveAttribute("aria-pressed", "true");
+  expect([await mapPixel(page, 1, 1), await mapPixel(page, 2, 1)]).toEqual(back);
 });
 
 test("Zoom 4 draws 32 px cells that still fit the map area", async ({ page }) => {
