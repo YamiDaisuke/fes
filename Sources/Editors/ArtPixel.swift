@@ -21,25 +21,27 @@ extension RGBAImage {
     }
 
     mutating func ringSquares(column: Int, row: Int, count: Int, color: Color, in layout: GridLayout) {
+        let side = count * (layout.squareSide + 1) + 1
         ring(left: layout.origin(ofSquare: column) - 1, top: layout.origin(ofSquare: row) - 1,
-             side: count * (layout.squareSide + 1) + 1, color: color)
+             width: side, height: side, color: color)
     }
 
     mutating func ringSelection(column: Int, row: Int, count: Int, in layout: GridLayout) {
+        let side = count * (layout.squareSide + 1) + 1
         ringSelection(left: layout.origin(ofSquare: column) - 1, top: layout.origin(ofSquare: row) - 1,
-                      side: count * (layout.squareSide + 1) + 1)
+                      width: side, height: side)
     }
 
-    mutating func ringSelection(left: Int, top: Int, side: Int) {
-        ring(left: left, top: top, side: side, color: selectionOutsideColor)
-        ring(left: left + 1, top: top + 1, side: side - 2, color: selectionInsideColor)
+    mutating func ringSelection(left: Int, top: Int, width: Int, height: Int) {
+        ring(left: left, top: top, width: width, height: height, color: selectionOutsideColor)
+        ring(left: left + 1, top: top + 1, width: width - 2, height: height - 2, color: selectionInsideColor)
     }
 
-    private mutating func ring(left: Int, top: Int, side: Int, color: Color) {
-        fill(x: left, y: top, width: side, height: 1, color: color)
-        fill(x: left, y: top + side - 1, width: side, height: 1, color: color)
-        fill(x: left, y: top, width: 1, height: side, color: color)
-        fill(x: left + side - 1, y: top, width: 1, height: side, color: color)
+    private mutating func ring(left: Int, top: Int, width: Int, height: Int, color: Color) {
+        fill(x: left, y: top, width: width, height: 1, color: color)
+        fill(x: left, y: top + height - 1, width: width, height: 1, color: color)
+        fill(x: left, y: top, width: 1, height: height, color: color)
+        fill(x: left + width - 1, y: top, width: 1, height: height, color: color)
     }
 
     private mutating func fillChecker(x: Int, y: Int, zoom: Int) {

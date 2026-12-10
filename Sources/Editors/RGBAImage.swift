@@ -13,8 +13,8 @@ public struct RGBAImage: Equatable {
     }
 
     mutating func fill(x: Int, y: Int, width fillWidth: Int, height fillHeight: Int, color: Color) {
-        for row in y..<(y + fillHeight) {
-            for column in x..<(x + fillWidth) {
+        for row in (y..<(y + fillHeight)).clamped(to: 0..<height) {
+            for column in (x..<(x + fillWidth)).clamped(to: 0..<width) {
                 let offset = (row * width + column) * 4
                 rgba[offset] = color.red
                 rgba[offset + 1] = color.green

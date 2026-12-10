@@ -36,26 +36,35 @@ public func panOrigin(grabbing cell: MapCell, atX x: Int, y: Int, in layout: Map
 public func mapAreaImage(of cart: Cart, selection: MapSelection, cursor: MapCell?, layout: MapAreaLayout) -> RGBAImage {
     var image = RGBAImage(width: layout.width, height: layout.height, color: gridLineColor)
     let map = cart.tilemap(of: selection.layer)
+    let selectedIndex = MapLayer.allCases.firstIndex(of: selection.layer)!
+    let layersTopFirst = selection.showsLayersBeneath
+        ? Array(MapLayer.allCases[...selectedIndex].reversed())
+        : [selection.layer]
+    let mapsTopFirst = layersTopFirst.map { (map: cart.tilemap(of: $0), emptyIsSeeThrough: $0 != .back) }
     let colors = (0..<PaletteBank.paletteCount).map { cart.previewColors(bank: .background, palette: $0) }
     let origin = selection.origin
     let shownColumns = min(layout.columns, map.columns - origin.column)
     let shownRows = min(layout.rows, map.rows - origin.row)
-    let lastPixel = TileBank.tileSize - 1
+    let size = TileBank.tileSize
 
     for row in 0..<shownRows {
         for column in 0..<shownColumns {
-            let cell = map[column: origin.column + column, row: origin.row + row]
             let left = layout.origin(ofCell: column)
             let top = layout.origin(ofCell: row)
-            for y in 0...lastPixel {
-                for x in 0...lastPixel {
-                    let index = cart.backgroundTiles.colorIndex(
-                        tile: cell.tile,
-                        x: cell.isFlippedHorizontally ? lastPixel - x : x,
-                        y: cell.isFlippedVertically ? lastPixel - y : y)
-                    let isSeeThrough = selection.layer != .back && (cell.tile == 0 || index == 0)
-                    image.fillArtPixel(x: left + x * layout.zoom, y: top + y * layout.zoom, zoom: layout.zoom,
-                                       color: isSeeThrough ? nil : colors[cell.palette][index])
+            for y in 0..<size {
+                for x in 0..<size {
+                    let mapX = (origin.column + column) * size + x
+                    let mapY = (origin.row + row) * size + y
+                    var color: Color?
+                    for layer in mapsTopFirst {
+                        if let shown = layer.map.shownPixel(
+                            atX: mapX, y: mapY, tiles: cart.backgroundTiles, emptyIsSeeThrough: layer.emptyIsSeeThrough
+                        ) {
+                            color = colors[shown.palette][shown.colorIndex]
+                            break
+                        }
+                    }
+                    image.fillArtPixel(x: left + x * layout.zoom, y: top + y * layout.zoom, zoom: layout.zoom, color: color)
                 }
             }
         }
@@ -66,12 +75,18 @@ public func mapAreaImage(of cart: Cart, selection: MapSelection, cursor: MapCell
     image.fill(x: voidLeft, y: 0, width: image.width - voidLeft, height: image.height, color: voidColor)
     image.fill(x: 0, y: voidTop, width: image.width, height: image.height - voidTop, color: voidColor)
 
+    if selection.layer == .window {
+        image.ringSelection(left: layout.origin(ofCell: -origin.column) - 1, top: layout.origin(ofCell: -origin.row) - 1,
+                            width: Screen.width / size * (layout.cellSide + 1) + 1,
+                            height: Screen.height / size * (layout.cellSide + 1) + 1)
+    }
+
     if let cursor {
         let column = cursor.column - origin.column
         let row = cursor.row - origin.row
         if (0..<layout.columns).contains(column) && (0..<layout.rows).contains(row) {
             image.ringSelection(left: layout.origin(ofCell: column) - 1, top: layout.origin(ofCell: row) - 1,
-                                side: layout.cellSide + 2)
+                                width: layout.cellSide + 2, height: layout.cellSide + 2)
         }
     }
     return image
