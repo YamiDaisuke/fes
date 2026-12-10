@@ -9,7 +9,10 @@ func mapText(_ map: Tilemap) -> String {
         for column in 0..<map.columns {
             let cell = map[column: column, row: row]
             let flip = (cell.isFlippedHorizontally ? 1 : 0) + (cell.isFlippedVertically ? 2 : 0)
-            bytes += [hexDigits[cell.tile >> 4], hexDigits[cell.tile & 0xF], hexDigits[cell.palette], hexDigits[flip]]
+            bytes.append(hexDigits[cell.tile >> 4])
+            bytes.append(hexDigits[cell.tile & 0xF])
+            bytes.append(hexDigits[cell.palette])
+            bytes.append(hexDigits[flip])
             bytes.append(UInt8(ascii: column == map.columns - 1 ? "\n" : " "))
         }
     }
@@ -19,11 +22,11 @@ func mapText(_ map: Tilemap) -> String {
 func parseMap(_ text: String, file: String) throws(CartFileError) -> Tilemap {
     let lines = try textLines(text, file: file)
     guard Tilemap.sides.contains(lines.count) else {
-        throw CartFileError(file: file, reason: "\(lines.count) rows; a layer is \(allowedSides) cells high")
+        throw CartFileError(file: file, reason: "\(counted(lines.count, "row")); a layer is \(allowedSides) cells high")
     }
     let columns = lines[0].split(separator: " ", omittingEmptySubsequences: false).count
     guard var map = Tilemap(columns: columns, rows: lines.count) else {
-        throw CartFileError(file: file, reason: "\(columns) columns; a layer is \(allowedSides) cells wide")
+        throw CartFileError(file: file, reason: "\(counted(columns, "column")); a layer is \(allowedSides) cells wide")
     }
     for (row, line) in lines.enumerated() {
         let cells = try spaceSeparatedFields(line, count: columns, file: file, lineNumber: row + 1, what: "cells")
@@ -37,6 +40,10 @@ func parseMap(_ text: String, file: String) throws(CartFileError) -> Tilemap {
         }
     }
     return map
+}
+
+private func counted(_ count: Int, _ noun: String) -> String {
+    count == 1 ? "1 \(noun)" : "\(count) \(noun)s"
 }
 
 private func parseCell(_ text: Substring) -> Tilemap.Cell? {

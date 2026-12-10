@@ -329,6 +329,7 @@ body[data-crt="on"] #game-view[data-scanlines] #screen-crt {
 #map-layer { flex-wrap: wrap; }
 #map-tile-control, #map-cell { display: flex; flex-direction: column; align-items: start; gap: var(--u); align-self: stretch; }
 #map-controls .fader { width: 100%; }
+#map-width-control, #map-height-control { display: flex; flex-direction: column; align-items: start; gap: var(--u); }
 
 :root {
   --u: 2px;

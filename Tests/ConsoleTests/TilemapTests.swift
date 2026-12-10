@@ -41,3 +41,31 @@ import Testing
     map[column: 0, row: 0] = Tilemap.Cell(tile: 257, palette: 9, isFlippedVertically: true)
     #expect(map[column: 0, row: 0] == Tilemap.Cell(tile: 1, palette: 1, isFlippedVertically: true))
 }
+
+@Test func growingKeepsEveryCellAtItsColumnAndRowAndFillsTheRestWithTileZero() {
+    var map = Tilemap()
+    let corner = Tilemap.Cell(tile: 9, palette: 5, isFlippedHorizontally: true)
+    let origin = Tilemap.Cell(tile: 3, palette: 2, isFlippedVertically: true)
+    map[column: 31, row: 31] = corner
+    map[column: 0, row: 0] = origin
+    let grown = map.resized(columns: 64, rows: 128)!
+    #expect(grown.columns == 64 && grown.rows == 128)
+    #expect(grown[column: 31, row: 31] == corner)
+    #expect(grown[column: 0, row: 0] == origin)
+    for (column, row) in [(32, 0), (0, 32), (63, 127)] {
+        #expect(grown[column: column, row: row] == Tilemap.Cell(tile: 0, palette: 0))
+    }
+}
+
+@Test func shrinkingCutsTheRightColumnsAndBottomRows() {
+    var map = Tilemap(columns: 128, rows: 64)!
+    let kept = Tilemap.Cell(tile: 7, palette: 6, isFlippedHorizontally: true, isFlippedVertically: true)
+    map[column: 31, row: 31] = kept
+    map[column: 40, row: 10] = Tilemap.Cell(tile: 1, palette: 1, isFlippedHorizontally: true)
+    map[column: 10, row: 40] = Tilemap.Cell(tile: 2, palette: 3, isFlippedVertically: true)
+    let shrunk = map.resized(columns: 32, rows: 32)!
+    #expect(shrunk.columns == 32 && shrunk.rows == 32)
+    #expect(shrunk[column: 31, row: 31] == kept)
+    #expect(shrunk[column: 8, row: 10] == Tilemap.Cell(tile: 0, palette: 0))
+    #expect(shrunk[column: 10, row: 8] == Tilemap.Cell(tile: 0, palette: 0))
+}

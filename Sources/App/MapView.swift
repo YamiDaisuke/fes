@@ -116,6 +116,7 @@ func startMapView() {
     _ = artView.onStroke(mapCanvas, mapStroked)
     startCellControls()
     startMapUndo()
+    startMapSize()
     let resizeObserver = JSObject.global.ResizeObserver.function!.new(mapResized)
     _ = resizeObserver.observe!(sheetArea)
     _ = resizeObserver.observe!(mapArea)
@@ -156,5 +157,6 @@ func redrawMapView() {
     _ = tileSlider.setAttribute("aria-valuetext", "\(tile), column \(tile % sheetColumns), row \(tile / sheetColumns)")
     tileNumber.textContent = .string(String(tile))
     redrawCellControls(map: map)
+    redrawSizeKeys(map: map)
     redrawMapUndoButtons()
 }

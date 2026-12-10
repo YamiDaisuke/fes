@@ -111,10 +111,14 @@ private func refusal(cartJSON: String) -> String? {
     #expect(refusal(files) == "back.map: 31 rows; a layer is 32, 64 or 128 cells high")
     files["back.map"] = ""
     #expect(refusal(files) == "back.map: 0 rows; a layer is 32, 64 or 128 cells high")
+    files["back.map"] = "0000\n"
+    #expect(refusal(files) == "back.map: 1 row; a layer is 32, 64 or 128 cells high")
 
     files = sampleCart().files
     files["front.map"] = String(repeating: String(repeating: "0000 ", count: 47) + "0000\n", count: 64)
     #expect(refusal(files) == "front.map: 48 columns; a layer is 32, 64 or 128 cells wide")
+    files["front.map"] = String(repeating: "0000\n", count: 32)
+    #expect(refusal(files) == "front.map: 1 column; a layer is 32, 64 or 128 cells wide")
 
     #expect(
         refusal(changing: "back.map", line: 7, to: String(emptyRow.dropLast(5)))

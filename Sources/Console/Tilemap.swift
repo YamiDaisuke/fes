@@ -40,6 +40,16 @@ public struct Tilemap: Equatable {
         }
     }
 
+    public func resized(columns newColumns: Int, rows newRows: Int) -> Tilemap? {
+        guard var resized = Tilemap(columns: newColumns, rows: newRows) else { return nil }
+        for row in 0..<min(rows, newRows) {
+            for column in 0..<min(columns, newColumns) {
+                resized[column: column, row: row] = self[column: column, row: row]
+            }
+        }
+        return resized
+    }
+
     private func cellIndex(_ column: Int, _ row: Int) -> Int {
         (row & (rows - 1)) * columns + (column & (columns - 1))
     }

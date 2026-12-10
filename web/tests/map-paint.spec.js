@@ -186,6 +186,90 @@ test("Undo in Map takes back a map stroke and leaves a later Art edit", async ({
   await expect(page.getByRole("button", { name: "Undo pixel" })).toHaveAttribute("aria-disabled", "false");
 });
 
+function sizeKey(page, row, side) {
+  return page.getByRole("group", { name: row }).getByRole("button", { name: side, exact: true });
+}
+
+async function paintCellWithKeyboard(page, tile, column, row) {
+  await page.getByRole("button", { name: "Pencil" }).click();
+  await page.getByRole("slider", { name: "Tile" }).fill(String(tile));
+  await page.getByRole("slider", { name: "Cell row" }).fill(String(row));
+  await page.getByRole("slider", { name: "Cell column" }).fill(String(column));
+  await page.getByRole("button", { name: "Paint cell" }).click();
+}
+
+test("a back layer grown to 64 wide shows a cell painted in column 40 when the game scrolls there", async ({ page }) => {
+  await openMapView(page);
+  await page.getByRole("button", { name: "Code" }).click();
+  await typeCode(page, "camera(300, 0)");
+  await page.locator("#show-map").click();
+  expect(await cellText(page, 8, 1)).not.toBe("8, tile 17");
+
+  await sizeKey(page, "Width", "64").click();
+  await expect(sizeKey(page, "Width", "64")).toHaveAttribute("aria-pressed", "true");
+  const tile = await sheetTileColors(page, 17);
+  await paintCellWithKeyboard(page, 17, 40, 1);
+  await page.getByRole("button", { name: "Run" }).click();
+
+  await expect.poll(() => screenColors(page, 20, 8)).toEqual(tile);
+});
+
+test("shrinking the back layer asks first, and Undo brings the cut cell back", async ({ page }) => {
+  await openMapView(page);
+  await sizeKey(page, "Width", "64").click();
+  await expect(sizeKey(page, "Width", "64")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#ask")).toBeHidden();
+  await paintCellWithKeyboard(page, 17, 40, 1);
+
+  await sizeKey(page, "Width", "32").click();
+  expect(await answerQuestion(page, "Cancel")).toBe("Cut the back layer to 32 by 32? Cells outside it are removed. Undo puts them back.");
+  expect(await cellText(page, 40, 1)).toBe("40, tile 17");
+
+  await sizeKey(page, "Width", "32").click();
+  await answerQuestion(page, "Cut");
+  await expect(page.getByRole("slider", { name: "Cell column" })).toHaveAttribute("max", "31");
+
+  await page.getByRole("button", { name: "Undo back resize" }).click();
+  await expect(sizeKey(page, "Width", "64")).toHaveAttribute("aria-pressed", "true");
+  expect(await cellText(page, 40, 1)).toBe("40, tile 17");
+});
+
+test("with the Window selected the size keys are disabled, and a press leaves it 32 by 32", async ({ page }) => {
+  await openMapView(page);
+  await page.getByRole("button", { name: "Window" }).click();
+  for (const row of ["Width", "Height"]) {
+    await expect(sizeKey(page, row, "32")).toHaveAttribute("aria-pressed", "true");
+    await expect(sizeKey(page, row, "64")).toHaveAttribute("aria-disabled", "true");
+  }
+
+  await sizeKey(page, "Width", "64").click({ force: true });
+
+  await expect(page.locator("#ask")).toBeHidden();
+  await expect(page.getByRole("slider", { name: "Cell column" })).toHaveAttribute("max", "31");
+  await expect(page.getByRole("button", { name: "Undo", exact: true })).toHaveAttribute("aria-disabled", "true");
+});
+
+persistentTest("a grown front layer keeps its size through Save, a reload and Load", async ({ page }) => {
+  await openMapView(page);
+  await page.getByRole("button", { name: "Front", exact: true }).click();
+  await sizeKey(page, "Height", "128").click();
+  await expect(sizeKey(page, "Height", "128")).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Code" }).click();
+  await page.locator("#cart-name").fill("Tall");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.locator("#cart-status")).toHaveText("Saved Tall.");
+
+  await page.reload();
+  await expect(page.locator("#cart-name")).toHaveValue("Demo");
+  await loadCartFromShelf(page, "Tall");
+  await expect(page.locator("#cart-status")).toHaveText("Loaded Tall.");
+  await page.locator("#show-map").click();
+  await page.getByRole("button", { name: "Front", exact: true }).click();
+
+  await expect(sizeKey(page, "Height", "128")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("slider", { name: "Cell row" })).toHaveAttribute("max", "127");
+});
+
 persistentTest.describe("painted cells", () => {
   persistentTest.beforeEach(async ({ page }) => {
     await openMapView(page);
