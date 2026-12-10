@@ -1,8 +1,6 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
-import { pulseRegisters, renderInWorklet } from "./synth.js";
-
-const halfDuty = 2;
+import { halfDuty, pulseRegisters, renderInWorklet } from "./synth.js";
 
 function wavSamples(path) {
   const wav = readFileSync(path);

@@ -1,3 +1,5 @@
+export const halfDuty = 2;
+
 export async function pulseRegisters(page, hz, volume, duty) {
   return page.evaluate(
     async ([hz, volume, duty]) => Array.from((await import("./sound-check.js")).pulseRegisters(hz, volume, duty)),
