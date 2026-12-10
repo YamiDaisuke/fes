@@ -262,9 +262,25 @@ Planned on 2026-12-08. The task text, the design and the owner decisions are in 
 
 Later: scene objects (named entities with a type and a position, readable from Lua), deferred by the owner on 2026-12-08 until a game or two has been made with the map editor.
 
-## M5 — Audio (outline)
+## M5 — Audio
 
-AudioWorklet + synth wasm spike with one pulse tone (iOS needs a user tap to start audio); the four channels; sfx tracker with effects; music patterns; `sfx` and `music` API.
+Planned on 2026-12-10. The task text, the design and the owner decisions are in `docs/M5.md`; each task's issue copies its section from there. M5 runs after M4, in this order.
+
+| Task | Depends |
+|---|---|
+| T67 Audio spike: a second wasm module plays one pulse tone | none |
+| T68 The four channels | T67 |
+| T69 Register frames from the frame loop, on time | T68 |
+| T70 Sound effects in the console | T69 |
+| T71 Music in the console | T70 |
+| T72 Sounds and music in the cart | T71 |
+| T73 sfx and music in Lua | T72 |
+| T74 Sound view: see and play a sound effect | T73 |
+| T75 Draw sound effects | T74 |
+| T76 Undo and redo in the Sound view | T75 |
+| T77 Wave shapes | T76 |
+| T78 Music | T77 |
+| T79 Sound in the manual | T78, T73 |
 
 ## M6 — Version history (outline)
 
