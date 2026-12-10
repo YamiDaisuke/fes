@@ -21,7 +21,7 @@ test("synth.wasm in the worklet renders the native golden sample for sample", as
 
 test("after a click the audio context runs and the worklet answers in real time", async ({ page }) => {
   await page.goto("/sound-check.html");
-  await page.getByRole("button", { name: "Play 440 Hz" }).click();
+  await page.getByRole("button", { name: "A4 440 Hz" }).click();
   await expect
     .poll(() => page.evaluate(async () => {
       const { context, synthNode } = await import("./audio.js");
@@ -42,4 +42,30 @@ test("after a click the audio context runs and the worklet answers in real time"
   });
 
   expect(laterAnswer).toBeGreaterThan(firstAnswer);
+});
+
+test("tick statistics give median, 95th percentile, worst gap and delay needed", async ({ page }) => {
+  await page.goto("/sound-check.html");
+
+  const statistics = await page.evaluate(async () => {
+    const { tickStatistics } = await import("./sound-check.js");
+    return tickStatistics([0, 800, 1600, 2500, 3200], 48000);
+  });
+
+  expect(statistics.median).toBeCloseTo(16.667, 3);
+  expect(statistics.p95).toBeCloseTo(18.75, 3);
+  expect(statistics.worst).toBeCloseTo(18.75, 3);
+  expect(statistics.delayNeeded).toBeCloseTo(2.083, 3);
+});
+
+test("the tick check fills in its numbers after ten seconds", async ({ page }) => {
+  test.setTimeout(30_000);
+  await page.goto("/sound-check.html");
+
+  await page.getByRole("button", { name: "Start" }).click();
+
+  await expect(page.locator("#tick-result")).toHaveText(
+    /median \d+\.\d ms, 95th percentile \d+\.\d ms, worst \d+\.\d ms\. Delay needed \d+\.\d ms/,
+    { timeout: 20_000 },
+  );
 });
