@@ -36,11 +36,28 @@ function formatMs(ms) {
   return `${ms.toFixed(1)} ms`;
 }
 
+// Answers come back in write order, and unlock() replays just the last write made before the node existed (decision 071).
+const answerWaiters = [];
+let wroteBeforeNodeExisted = false;
+
+function send(registers, onAnswer = null) {
+  if (!synthNode) {
+    wroteBeforeNodeExisted = true;
+  } else {
+    if (!synthNode.port.onmessage) {
+      synthNode.port.onmessage = (event) => answerWaiters.shift()?.(event.data);
+      if (wroteBeforeNodeExisted) answerWaiters.push(null);
+    }
+    answerWaiters.push(onAnswer);
+  }
+  post(registers);
+}
+
 const tone = { hz: 440, volume: 0, duty: 2 };
 let tickCheckRunning = false;
 
-function playTone() {
-  if (!tickCheckRunning) post(pulseRegisters(tone.hz, tone.volume, tone.duty));
+function playTone(onAnswer) {
+  if (!tickCheckRunning) send(pulseRegisters(tone.hz, tone.volume, tone.duty), onAnswer);
 }
 
 for (const key of document.querySelectorAll("[data-hz]")) {
@@ -73,13 +90,6 @@ function showReadouts() {
 }
 setInterval(showReadouts, 500);
 
-let answerListener = null;
-
-function listenForAnswers(listener) {
-  answerListener = listener;
-  synthNode.port.onmessage = (event) => answerListener?.(event.data);
-}
-
 async function synthReady() {
   while (!synthNode) await new Promise(requestAnimationFrame);
 }
@@ -102,10 +112,11 @@ function runTickCheck() {
   const busyFrames = busyFramesKey.getAttribute("aria-pressed") === "true";
   const arrivals = [];
   let posts = 0;
-  listenForAnswers((frame) => {
+  let finished = false;
+  function recordArrival(frame) {
     arrivals.push(frame);
-    if (!tickCheckRunning) showTickResult(posts, arrivals);
-  });
+    if (finished) showTickResult(posts, arrivals);
+  }
 
   let endTime;
   let lastTime;
@@ -122,7 +133,7 @@ function runTickCheck() {
         const busyUntil = performance.now() + busyFrameMs;
         while (performance.now() < busyUntil) {}
       }
-      post(pulseRegisters(tone.hz, tone.volume, tone.duty));
+      send(pulseRegisters(tone.hz, tone.volume, tone.duty), recordArrival);
       posts += 1;
     }
     owedMs = framesDue > mostFramesPerCallback ? 0 : owedMs - framesDue * framePeriod;
@@ -130,6 +141,7 @@ function runTickCheck() {
       requestAnimationFrame(runFrames);
     } else {
       tickCheckRunning = false;
+      finished = true;
       showTickResult(posts, arrivals);
     }
   }
@@ -152,14 +164,8 @@ const recentTapMs = [];
 
 tapPad.addEventListener("pointerdown", (event) => {
   if (tickCheckRunning) return;
-  if (synthNode) {
-    listenForAnswers(() => {
-      answerListener = null;
-      showTap(performance.now() - event.timeStamp);
-    });
-  }
   tone.volume = 15;
-  playTone();
+  playTone(() => showTap(performance.now() - event.timeStamp));
 });
 for (const type of ["pointerup", "pointercancel"]) {
   tapPad.addEventListener(type, () => {
