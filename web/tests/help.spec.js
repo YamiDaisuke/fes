@@ -58,6 +58,16 @@ test("every in-page link in the manual points at an id that exists", async ({ pa
   expect(broken).toEqual([]);
 });
 
+test("every section the contents link to is shown, not hidden by the app's stylesheet", async ({ page }) => {
+  await page.goto("/manual/");
+  const hidden = await page.evaluate(() =>
+    [...document.querySelectorAll('#contents a[href^="#"]')]
+      .map((link) => link.getAttribute("href"))
+      .filter((href) => document.querySelector(href).getClientRects().length === 0),
+  );
+  expect(hidden).toEqual([]);
+});
+
 test("the Back to FES link shows only when the manual is opened on its own", async ({ page }) => {
   await page.goto("/manual/");
   const back = page.getByRole("link", { name: "Back to FES" });
