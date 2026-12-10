@@ -48,3 +48,9 @@ private func cycleStarts(_ samples: [Float]) -> [Int] {
 @Test func a440HzHalfDutyPulseAtFullVolumeMatchesItsGolden() throws {
     try expectSamplesMatchGolden(renderedSamples(hz: 440, count: 4_800), named: "pulse-440-duty-50")
 }
+
+@Test func volumeAbove15RendersAt15Over64() {
+    let samples = renderedSamples(hz: 750, volume: 255, count: 1)
+
+    #expect(samples == [15 / 64])
+}
