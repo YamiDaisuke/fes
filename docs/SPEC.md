@@ -21,6 +21,7 @@ Swift owns all state and logic. JavaScript is a thin layer that renders, capture
 - **Editors**: data models and pixel rendering for the tile, palette, map/scene and tracker editors. They draw into canvases.
 - **Storage**: cart format, content-addressed snapshot history, zip export and import.
 - **App**: the wasm entry point and the bridge to JavaScript.
+- **Synth**: the sound chip's sample maker (registers in, samples out). Pure Swift that also builds with the embedded Wasm SDK into the audio module.
 
 ### JavaScript
 

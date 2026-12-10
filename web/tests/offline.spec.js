@@ -1,5 +1,6 @@
 import { readdirSync } from "node:fs";
 import { test, expect } from "@playwright/test";
+import { halfDuty, pulseRegisters, renderInWorklet } from "./synth.js";
 
 async function reloadOffline(page, context) {
   await page.goto("/");
@@ -25,6 +26,15 @@ test("the manual opens in Help with the network off", async ({ page, context }) 
   const manual = page.frameLocator("#help-frame");
   await expect(manual.getByRole("heading", { level: 1, name: "FES manual" })).toBeVisible();
   await expect(manual.locator("main")).toHaveCSS("background-color", "rgb(255, 248, 231)");
+});
+
+test("the sound check renders a tone with the network off", async ({ page, context }) => {
+  await reloadOffline(page, context);
+  await page.goto("/sound-check.html");
+
+  const { afterWrite } = await renderInWorklet(page, await pulseRegisters(page, 440, 15, halfDuty), 4800);
+
+  expect(Math.max(...afterWrite)).toBe(15 / 64);
 });
 
 test("the service worker precaches every built file", async ({ page }) => {
