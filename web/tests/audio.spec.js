@@ -69,3 +69,23 @@ test("the tick check fills in its numbers after ten seconds", async ({ page }) =
     { timeout: 20_000 },
   );
 });
+
+test("answers to tone keys before and after the tick check don't count in it", async ({ page }) => {
+  test.setTimeout(30_000);
+  await page.goto("/sound-check.html");
+  await page.getByRole("button", { name: "A4 440 Hz" }).click();
+  await expect.poll(() => page.evaluate(async () => (await import("./audio.js")).synthNode !== null)).toBe(true);
+  await page.getByRole("button", { name: "Duty 25 %" }).click();
+  await page.getByRole("button", { name: "Stop" }).click();
+
+  await page.getByRole("button", { name: "Start" }).click();
+  const tickResult = page.locator("#tick-result");
+  await expect(tickResult).toHaveText(/Posts (\d+), answers \1\. Gaps/, { timeout: 20_000 });
+  const finalResult = await tickResult.textContent();
+
+  await page.getByRole("button", { name: "Stop" }).click();
+  await page.getByRole("button", { name: "Duty 50 %" }).click();
+  await page.locator("#tap-pad").click();
+  await expect(page.locator("#tap-result")).toHaveText(/Last taps/);
+  await expect(tickResult).toHaveText(finalResult);
+});
