@@ -23,6 +23,7 @@
         <li><a href="#buttons">Buttons</a></li>
         <li><a href="#code-editor">The code editor</a></li>
         <li><a href="#drawing">Drawing</a></li>
+        <li><a href="#painting-the-map">Painting the map</a></li>
         <li><a href="#carts">Carts</a></li>
         <li><a href="#keeping-carts-safe">Keeping your carts safe</a></li>
         <li><a href="#lua">Lua in ten minutes</a></li>
@@ -324,6 +325,60 @@ stack traceback:
         <li><code>The image is 136 × 8 pixels. A sheet is at most 128 × 128.</code></li>
       </ul>
       <p>For a JPEG, the report adds <code>JPEG changes colors slightly when it saves. Export the sheet from your art app as PNG and import that.</code> Press <kbd data-control>Close</kbd> to close it.</p>
+    </section>
+
+    <section id="painting-the-map">
+      <h2>Painting the map</h2>
+      <p>Press <kbd data-control>Map</kbd> to paint the layers the cart starts with. The big area shows the map. The tile sheet shows the background tiles, colored in the brush's palette: tap a tile to paint with it, or choose it with the Tile slider. The map is made of <dfn>cells</dfn>, and each cell holds one background tile, a palette and two flips. The cell you paint with is the <dfn>brush</dfn>.</p>
+
+      <h3>Layers</h3>
+      <ul>
+        <li><kbd data-control>Back</kbd>, <kbd data-control>Front</kbd> and <kbd data-control>Window</kbd> choose the layer you see and paint. <a href="#when-things-show">When things show</a> says in which order the game draws them.</li>
+        <li>In Front and Window, empty cells show as a checkerboard: tile 0, and color 0 of any palette, are see-through there. Back draws every tile, so tile 0 shows.</li>
+        <li><kbd data-control>Layers</kbd> also shows the layers beneath the selected one, stacked as the game stacks them: Front shows Back under it, and Window shows both. It is disabled with Back selected.</li>
+        <li>With Window selected, a ring outlines the 24 by 18 cells the screen shows when the window sits at <code>map(2, 0, 0)</code>.</li>
+        <li>Past the layer's right and bottom edges, the area is dark.</li>
+      </ul>
+
+      <h3>Tools</h3>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Map tools">
+        <table>
+          <thead>
+            <tr><th scope="col">Key</th><th scope="col">Name</th><th scope="col">What it does</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="key icon-key" data-icon="move" aria-hidden="true"></span></td><td><kbd data-control>Move</kbd></td><td>Drag to look around. FES starts with it, so a first touch never paints.</td></tr>
+            <tr><td><span class="key icon-key" data-icon="pencil" aria-hidden="true"></span></td><td><kbd data-control>Pencil</kbd></td><td>Paints the brush.</td></tr>
+            <tr><td><span class="key icon-key" data-icon="picker" aria-hidden="true"></span></td><td><kbd data-control>Picker</kbd></td><td>Copies the tile, palette and flips of the cell you tap into the brush, then goes back to Pencil.</td></tr>
+            <tr><td><span class="key icon-key" data-icon="eraser" aria-hidden="true"></span></td><td><kbd data-control>Eraser</kbd></td><td>Empties cells: tile 0 in palette 0, without flips. In Back, that is tile 0 itself.</td></tr>
+            <tr><td><span class="key icon-key" data-icon="flip-horizontal" aria-hidden="true"></span></td><td><kbd data-control>Flip horizontally</kbd></td><td>Mirrors the brush left to right, not the cells already painted. Press it again to turn it off.</td></tr>
+            <tr><td><span class="key icon-key" data-icon="flip-vertical" aria-hidden="true"></span></td><td><kbd data-control>Flip vertically</kbd></td><td>Mirrors the brush top to bottom.</td></tr>
+            <tr><td><span class="key icon-key" data-icon="undo" aria-hidden="true"></span></td><td><kbd data-control>Undo</kbd></td><td>Takes back the last map change.</td></tr>
+            <tr><td><span class="key icon-key" data-icon="redo" aria-hidden="true"></span></td><td><kbd data-control>Redo</kbd></td><td>Puts back what Undo took back.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><kbd data-control="Palette 0">0</kbd> to <kbd data-control="Palette 7">7</kbd> choose the brush's palette. Unlike in Art, here they change what you paint.</p>
+      <p>Without a touchscreen, choose a cell with the Cell column and Cell row sliders and press <kbd data-control>Paint cell</kbd>. With Picker or Eraser chosen, that key says "Pick cell" or "Erase cell" instead. With Move chosen, it is disabled.</p>
+
+      <h3>Moving around</h3>
+      <p>Move pans by whole cells, and the view stops at the layer's edges. <kbd data-control="Zoom 2">2×</kbd>, <kbd data-control="Zoom 3">3×</kbd> and <kbd data-control="Zoom 4">4×</kbd> change the size of the cells: 2× shows at least a whole screen, and 4× makes cells big enough for a finger.</p>
+
+      <h3>Sizes</h3>
+      <ul>
+        <li>Width and Height, each <kbd data-control>32</kbd>, <kbd data-control>64</kbd> or <kbd data-control>128</kbd>, set the selected layer's size in cells. Back and Front may differ, for example a far background that repeats every screen behind a long level.</li>
+        <li>The window is always 32 by 32, so these keys are disabled with Window selected.</li>
+        <li>Growing adds empty cells. Shrinking asks first, for example <code>Cut the back layer to 32 by 64? Cells outside it are removed. Undo puts them back.</code> Press <kbd data-answer>Cut</kbd> or <kbd data-answer>Cancel</kbd>.</li>
+        <li>Cut cells are gone: growing the layer again doesn't bring them back, only Undo does.</li>
+        <li>Bigger layers make bigger carts. A 128 by 128 layer is about 80 KB.</li>
+      </ul>
+
+      <h3>Undo</h3>
+      <p>The Map view has its own history, apart from Art's. Each stroke, each Paint cell press and each resize is one step, and <kbd>⌘</kbd> <kbd>Z</kbd> and <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>Z</kbd> work while Map shows. The readout names the layer, such as <code>Undid front stroke.</code> or <code>Nothing to undo.</code> Opening a cart, restoring one or making a new one starts a fresh history. Painting is an unsaved change, like drawing: press <kbd data-control>Save</kbd> to keep it.</p>
+
+      <h3>Painting and code</h3>
+      <p>The layers you paint are where the cart starts every time it runs. <a href="#api-mset"><code>mset</code></a> changes them while it runs, and only until the next Run.</p>
+      <p>Try it: in <kbd data-control>Carts</kbd>, select the <kbd data-control>Built-in demo</kbd> and press <kbd data-control>Edit</kbd>. Press <kbd data-control>Map</kbd>, <kbd data-control>Front</kbd> and <kbd data-control>Pencil</kbd>, tap tile 1 on the sheet, press <kbd data-control="Palette 1">1</kbd>, and paint a few cells. Press <kbd data-control>Run</kbd>: your red bricks show over the demo's floor. The player walks over them, because the demo asks <code>mget</code> only about the back layer. Paint the demo's Back layer instead and nothing shows when it runs, because its <code>_init</code> sets every back cell with <code>mset</code>.</p>
     </section>
 
     <section id="carts">
@@ -666,7 +721,7 @@ function _draw() cls() spr(0, 92, 68, palette) end</code></pre>
             </tbody>
           </table>
         </div>
-        <p>Returns nothing. Numbers out of range wrap around, so in a 32-wide layer <code>mset(32, 0, 1)</code> sets cell 0, 0.</p>
+        <p>Returns nothing. Numbers out of range wrap around, so in a 32-wide layer <code>mset(32, 0, 1)</code> sets cell 0, 0. <code>mset</code> changes a layer only while the cart runs: each Run starts again from the layers painted in the <a href="#painting-the-map">Map view</a>.</p>
 <pre tabindex="0" role="region" aria-label="mset example" data-example="api-mset"><code>function _init()
   for x = 0, 31 do
     for y = 0, 31 do
@@ -834,7 +889,7 @@ return player</code></pre>
 
     <section id="examples">
       <h2>Examples</h2>
-      <p>Each example is a whole cart. They use the built-in demo's pictures: background tile 0 (the floor), background tile 1 (the wall), sprite tile 0 (the player) and sprite tile 1 (the player mid-step). The easiest way to try one: press <kbd data-control>Carts</kbd>, pick <kbd data-control>Built-in demo</kbd> and press <kbd data-control>Edit</kbd>. Type a new name under Cart name, replace all the code with the example, then press <kbd data-control>Run</kbd>, and <kbd data-control>Save</kbd> to keep it. To use a new cart instead, draw those four tiles first, as in <a href="#first-cart">Your first cart</a>. The examples color the floor with background palette 2, the wall with background palette 4 and the player with sprite palette 7, as the demo does. Inside FES, the <kbd>Open in FES</kbd> key under each example does all this for you: it opens the example as a new cart with the demo's pictures.</p>
+      <p>Each example is a whole cart. They use the built-in demo's pictures: background tile 0 (the floor), background tile 1 (the wall), sprite tile 0 (the player) and sprite tile 1 (the player mid-step). The easiest way to try one: press <kbd data-control>Carts</kbd>, pick <kbd data-control>Built-in demo</kbd> and press <kbd data-control>Edit</kbd>. Type a new name under Cart name, replace all the code with the example, then press <kbd data-control>Run</kbd>, and <kbd data-control>Save</kbd> to keep it. To use a new cart instead, draw those four tiles first, as in <a href="#first-cart">Your first cart</a>. Most examples color the floor with background palette 2, the wall with background palette 4 and the player with sprite palette 7, as the demo does. Inside FES, the <kbd>Open in FES</kbd> key under each example does all this for you: it opens the example as a new cart with the demo's pictures.</p>
 
       <section id="example-move">
         <h3>Move a sprite</h3>
@@ -996,6 +1051,64 @@ end</code></pre>
         </ul>
       </section>
 
+      <section id="example-layers">
+        <h3>Three layers: a far background and a health bar</h3>
+        <p>A level in the front layer, towers far behind it in the back layer, and a health bar in the window. Press → and ← to walk, and A to lose a heart.</p>
+<pre tabindex="0" role="region" aria-label="Example: three layers, a far background and a health bar" data-example="layers"><code>local x = 0
+local health = 8
+
+local function show_health()
+  for i = 0, 7 do
+    local palette = 7
+    if i &lt; health then palette = 1 end
+    mset(1 + i, 1, 1, palette, nil, nil, 2)
+  end
+end
+
+function _init()
+  for col = 0, 31 do
+    for row = 0, 31 do
+      mset(col, row, 0, 2)
+    end
+    if col % 8 == 0 then
+      for row = 9, 15 do mset(col, row, 1, 6) end
+    end
+    mset(col, 16, 1, 4, nil, nil, 1)
+    mset(col, 17, 1, 4, nil, nil, 1)
+    if col % 8 &gt;= 4 and col % 8 &lt;= 6 then
+      mset(col, 12, 1, 4, nil, nil, 1)
+    end
+  end
+  map(2, 0, 0)
+  show_health()
+end
+
+function _update()
+  if btn(1) then x = x + 1 end
+  if btn(0) then x = x - 1 end
+  if btnp(4) then
+    health = health - 1
+    if health &lt; 0 then health = 8 end
+    show_health()
+  end
+end
+
+function _draw()
+  cls()
+  camera(x, 0)
+  map(0, x // 2, 0)
+  spr(0, x + 92, 120, 7)
+end</code></pre>
+        <h4>Lines worth noticing</h4>
+        <ul>
+          <li>The <code>nil, nil</code> before the last number skip the flips to reach the layer: <code>1</code> is the front layer and <code>2</code> the window.</li>
+          <li><code>map(0, x // 2, 0)</code> comes after <code>camera</code>, so the towers move at half the speed of the ground (<a href="#api-map"><code>map</code></a>).</li>
+          <li>The window doesn't follow the camera, so the bar stays put.</li>
+          <li>The wall tile's mortar is color 0, which is see-through in the window, so the back layer shows through the gaps between the hearts.</li>
+          <li>You could paint the same layers in the <a href="#painting-the-map">Map view</a> instead, and delete the loops in <code>_init</code>.</li>
+        </ul>
+      </section>
+
       <section id="example-many-sprites">
         <h3>Many sprites, and the limits</h3>
         <p>This cart runs into the console's two sprite limits on purpose. It starts with 20 sprites in a row. Press → to add 8 and ← to take 8 away, up to 80.</p>
@@ -1106,7 +1219,7 @@ return player</code></pre>
       <ul>
         <li>A cart shown on the shelf as "Damaged cart" says, when you select it, <code>This cart's cart.json is missing or can't be read, so it can only be deleted.</code></li>
         <li>Any other broken file shows when you Play or Edit the cart, such as <code>Can't load: sprites.tiles line 3: expected 128 digits, found 2</code></li>
-        <li>Import refuses a broken file with <code>Can't import my-game.fes: …</code>, and a file from a newer FES with <code>Can't import my-game.fes: cart.json: This cart was made with a newer FES (format 9); this FES reads format 4.</code></li>
+        <li>Import refuses a broken file with <code>Can't import my-game.fes: …</code>, and a file from a newer FES with <code>Can't import my-game.fes: cart.json: This cart was made with a newer FES (format 9); this FES reads format 5.</code></li>
       </ul>
       <p>What to do: import your last export of the cart, then delete the damaged one.</p>
 
@@ -1116,7 +1229,7 @@ return player</code></pre>
 
     <section id="coming">
       <h2>What's coming</h2>
-      <p>FES is still growing. A map editor will let you paint the layers instead of placing every tile with <code>mset</code>. Sound will bring effects and music. History will keep snapshots of a cart, so you can go back to an earlier one and compare what changed.</p>
+      <p>FES is still growing. Sound will bring effects and music. History will keep snapshots of a cart, so you can go back to an earlier one and compare what changed.</p>
     </section>
   </main>
 </body>
