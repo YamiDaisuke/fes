@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FES sound check</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    html, body { height: auto; overflow: auto; background: var(--shell); }
+    body { display: block; padding: calc(8 * var(--u)); color: var(--ink); font: var(--type-ui); }
+    h1, h2, p { margin: 0 0 calc(4 * var(--u)); font: inherit; }
+    h1, h2 { padding-top: calc(4 * var(--u)); text-transform: uppercase; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: calc(4 * var(--u)); margin-bottom: calc(6 * var(--u)); }
+    #tap-pad { width: calc(160 * var(--u)); height: calc(80 * var(--u)); touch-action: none; }
+  </style>
+</head>
+<body>
+  <h1>FES sound check</h1>
+  <p>Tap any key to start audio.</p>
+
+  <h2>Tone</h2>
+  <div class="row">
+    <button type="button" class="key key-go" data-hz="220">A3 220 Hz</button>
+    <button type="button" class="key key-go" data-hz="440">A4 440 Hz</button>
+    <button type="button" class="key key-go" data-hz="880">A5 880 Hz</button>
+    <button type="button" id="stop" class="key key-stop">Stop</button>
+  </div>
+  <div class="row">
+    <button type="button" class="key" data-duty="0" aria-pressed="false">Duty 12.5 %</button>
+    <button type="button" class="key" data-duty="1" aria-pressed="false">Duty 25 %</button>
+    <button type="button" class="key" data-duty="2" aria-pressed="true">Duty 50 %</button>
+    <button type="button" class="key" data-duty="3" aria-pressed="false">Duty 75 %</button>
+  </div>
+
+  <h2>Readouts</h2>
+  <p>State: <span id="state">—</span></p>
+  <p>Sample rate: <span id="sample-rate">—</span></p>
+  <p>Base latency: <span id="base-latency">—</span></p>
+  <p>Output latency: <span id="output-latency">—</span></p>
+
+  <h2>Tick check</h2>
+  <p>Posts the tone once per console frame for 10 seconds and times the worklet's answers.</p>
+  <div class="row">
+    <button type="button" id="tick-start" class="key key-go">Start</button>
+    <button type="button" id="busy-frames" class="key" aria-pressed="false">Busy frames</button>
+  </div>
+  <p id="tick-result" role="status"></p>
+
+  <h2>Tap check</h2>
+  <div class="row">
+    <button type="button" id="tap-pad" class="key">Tap and hold</button>
+  </div>
+  <p id="tap-result" role="status"></p>
+
+  <h2>Silent mode</h2>
+  <div class="row">
+    <button type="button" id="playback-session" class="key" aria-pressed="false">Play in silent mode</button>
+    <span id="playback-session-missing" hidden>Not in this browser</span>
+  </div>
+
+  <script type="module" src="sound-check.js"></script>
+</body>
+</html>
