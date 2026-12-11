@@ -73,7 +73,7 @@ test("the tick check fills in its numbers after ten seconds", async ({ page }) =
   );
 });
 
-test("answers to tone keys before and after the tick check don't count in it", async ({ page }) => {
+test("answers to tone keys before, during and after the tick check don't count in it", async ({ page }) => {
   test.setTimeout(30_000);
   await page.goto("/sound-check.html");
   await page.getByRole("button", { name: "A4 440 Hz" }).click();
@@ -82,6 +82,7 @@ test("answers to tone keys before and after the tick check don't count in it", a
   await page.getByRole("button", { name: "Stop" }).click();
 
   await page.getByRole("button", { name: "Start" }).click();
+  await page.getByRole("button", { name: "A5 880 Hz" }).click();
   const tickResult = page.locator("#tick-result");
   await expect(tickResult).toHaveText(/Posts (\d+), answers \1\. Gaps/, { timeout: 20_000 });
   const finalResult = await tickResult.textContent();
