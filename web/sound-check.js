@@ -7,11 +7,15 @@ const tickCheckMs = 10_000;
 const busyFrameMs = 8;
 const tapsShown = 10;
 
-export function pulseRegisters(hz, volume, duty) {
-  const registers = new Uint8Array(6);
-  new DataView(registers.buffer).setUint32(0, Math.round(hz * 65536), true);
-  registers[4] = volume;
-  registers[5] = duty;
+export function apuRegisters(channels, waveTable = []) {
+  const registers = new Uint8Array(56);
+  const view = new DataView(registers.buffer);
+  channels.forEach(({ hz, volume, tone }, channel) => {
+    view.setUint32(channel * 6, Math.round(hz * 65536), true);
+    registers[channel * 6 + 4] = volume;
+    registers[channel * 6 + 5] = tone;
+  });
+  registers.set(waveTable, 24);
   return registers;
 }
 
@@ -59,7 +63,7 @@ const tone = { hz: 440, volume: 0, duty: 2 };
 let tickCheckRunning = false;
 
 function playTone(onAnswer) {
-  send(pulseRegisters(tone.hz, tone.volume, tone.duty), onAnswer);
+  send(apuRegisters([{ hz: tone.hz, volume: tone.volume, tone: tone.duty }]), onAnswer);
 }
 
 for (const key of document.querySelectorAll("[data-hz]")) {
@@ -135,7 +139,7 @@ function runTickCheck() {
         const busyUntil = performance.now() + busyFrameMs;
         while (performance.now() < busyUntil) {}
       }
-      send(pulseRegisters(tone.hz, tone.volume, tone.duty), recordArrival);
+      send(apuRegisters([{ hz: tone.hz, volume: tone.volume, tone: tone.duty }]), recordArrival);
       posts += 1;
     }
     owedMs = framesDue > mostFramesPerCallback ? 0 : owedMs - framesDue * framePeriod;
