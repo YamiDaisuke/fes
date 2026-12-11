@@ -59,7 +59,7 @@ const tone = { hz: 440, volume: 0, duty: 2 };
 let tickCheckRunning = false;
 
 function playTone(onAnswer) {
-  if (!tickCheckRunning) send(pulseRegisters(tone.hz, tone.volume, tone.duty), onAnswer);
+  send(pulseRegisters(tone.hz, tone.volume, tone.duty), onAnswer);
 }
 
 for (const key of document.querySelectorAll("[data-hz]")) {
@@ -165,7 +165,6 @@ const tapPad = document.getElementById("tap-pad");
 const recentTapMs = [];
 
 tapPad.addEventListener("pointerdown", (event) => {
-  if (tickCheckRunning) return;
   tapPad.setPointerCapture(event.pointerId);
   tone.volume = 15;
   playTone(() => showTap(performance.now() - event.timeStamp));
