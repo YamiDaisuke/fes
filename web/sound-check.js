@@ -39,12 +39,14 @@ function formatMs(ms) {
 // Answers come back in write order, and unlock() replays just the last write made before the node existed (decision 071).
 const answerWaiters = [];
 let wroteBeforeNodeExisted = false;
+let listening = false;
 
 function send(registers, onAnswer = null) {
   if (!synthNode) {
     wroteBeforeNodeExisted = true;
   } else {
-    if (!synthNode.port.onmessage) {
+    if (!listening) {
+      listening = true;
       synthNode.port.onmessage = (event) => answerWaiters.shift()?.(event.data);
       if (wroteBeforeNodeExisted) answerWaiters.push(null);
     }
