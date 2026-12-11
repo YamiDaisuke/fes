@@ -46,16 +46,19 @@ test("after a click the audio context runs and the worklet answers in real time"
 
 test("tick statistics give median, 95th percentile, worst gap and delay needed", async ({ page }) => {
   await page.goto("/sound-check.html");
+  const gaps = [...Array.from({ length: 19 }, (_, k) => 800 + 10 * k), 2000];
+  const arrivals = [0];
+  for (const gap of gaps) arrivals.push(arrivals.at(-1) + gap);
 
-  const statistics = await page.evaluate(async () => {
+  const statistics = await page.evaluate(async (arrivals) => {
     const { tickStatistics } = await import("./sound-check.js");
-    return tickStatistics([0, 800, 1600, 2500, 3200], 48000);
-  });
+    return tickStatistics(arrivals, 48000);
+  }, arrivals);
 
-  expect(statistics.median).toBeCloseTo(16.667, 3);
-  expect(statistics.p95).toBeCloseTo(18.75, 3);
-  expect(statistics.worst).toBeCloseTo(18.75, 3);
-  expect(statistics.delayNeeded).toBeCloseTo(2.083, 3);
+  expect(statistics.median).toBeCloseTo(890 / 48, 6);
+  expect(statistics.p95).toBeCloseTo(980 / 48, 6);
+  expect(statistics.worst).toBeCloseTo(2000 / 48, 6);
+  expect(statistics.delayNeeded).toBeCloseTo((800 * 19 + 10 * 171 + 2000 - 800 * 20) / 48, 6);
 });
 
 test("the tick check fills in its numbers after ten seconds", async ({ page }) => {
