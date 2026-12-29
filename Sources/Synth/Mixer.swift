@@ -9,10 +9,10 @@ public struct Mixer {
 
     public init() {}
 
-    public mutating func render(_ registers: APURegisters, into samples: inout [Float], sampleRate: UInt32) {
+    public mutating func render(_ registers: APURegisters, into samples: inout [Float], range: Range<Int>, sampleRate: UInt32) {
         let channels = registers.channels
         let steps = channels.map { phaseStep(frequencyIn65536thsOfHz: $0.frequencyIn65536thsOfHz, sampleRate: sampleRate) }
-        for index in samples.indices {
+        for index in range {
             let level = pulse0.nextLevel(channels[0], phaseStep: steps[0])
                 + pulse1.nextLevel(channels[1], phaseStep: steps[1])
                 + wave.nextLevel(channels[2], table: registers.waveTable, phaseStep: steps[2])
