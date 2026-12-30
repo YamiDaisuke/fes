@@ -76,7 +76,7 @@ A small built-in version history, not git. Files are stored by content hash. A s
 | Blending | One global mode (half-transparent or additive) applied to chosen layers or sprites |
 | Palette tricks | Palette swap, palette cycling, per-scanline palette changes |
 | Raster | Optional per-scanline callback (scroll, palette changes) |
-| Audio | 4 channels: 2 pulse (duty, sweep), 1 wavetable (32 samples × 4 bits), 1 noise. Volume envelopes. Tracker effects: slide, vibrato, arpeggio, volume |
+| Audio | 4 channels: 2 pulse (duty), 1 wavetable (32 samples × 4 bits), 1 noise. Every step of a sound effect has a note, a tone, a volume and one effect, worked out 60 times a second: slide (the sweep), vibrato, arpeggio, fade in or fade out (the volume envelopes) |
 | Input | D-pad, A, B, Start, Select |
 | Assets | Made in the built-in editors. Sprite sheet images (PNG or JPEG) can be imported into tile memory (M3). No audio import |
 
