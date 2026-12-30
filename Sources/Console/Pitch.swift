@@ -11,7 +11,7 @@ func frequencyIn65536thsOfHz(pitch: Int) -> UInt32 {
     let clamped = min(max(pitch, 0), highestNote * pitchUnitsPerSemitone)
     let note = clamped / pitchUnitsPerSemitone
     let below = frequencyIn65536thsOfHz(note: note)
-    let above = frequencyIn65536thsOfHz(note: note + 1)
+    let above = frequencyIn65536thsOfHz(note: min(note + 1, highestNote))
     return below + (above - below) * UInt32(clamped % pitchUnitsPerSemitone) / UInt32(pitchUnitsPerSemitone)
 }
 
