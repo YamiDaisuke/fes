@@ -13,7 +13,7 @@ let package = Package(
         .package(url: "https://github.com/swiftwasm/JavaScriptKit", exact: "0.61.0"),
     ],
     targets: [
-        .target(name: "Console"),
+        .target(name: "Console", dependencies: ["Synth"]),
         .target(
             name: "CLua",
             cSettings: [
@@ -57,7 +57,7 @@ let package = Package(
         .target(name: "Storage", dependencies: ["Console"]),
         .target(name: "Editors", dependencies: ["Console", "Storage"]),
         .target(name: "GoldenImage", dependencies: ["Console", "Storage"], path: "Tests/GoldenImage"),
-        .testTarget(name: "ConsoleTests", dependencies: ["Console", "GoldenImage"], exclude: ["Golden"]),
+        .testTarget(name: "ConsoleTests", dependencies: ["Console", "GoldenImage", "Synth"], exclude: ["Golden"]),
         .testTarget(name: "RuntimeTests", dependencies: ["Runtime", "Console", "GoldenImage"], exclude: ["Golden"]),
         .testTarget(name: "StorageTests", dependencies: ["Storage", "Console"], exclude: ["Fixtures"]),
         .testTarget(name: "EditorsTests", dependencies: ["Editors", "Console", "Storage", "GoldenImage"], exclude: ["Golden"]),
