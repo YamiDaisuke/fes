@@ -873,7 +873,7 @@ function _update()
   y = math.min(y + speed, 68)
 end
 function _draw() cls() spr(0, 92, y, 7) end</code></pre>
-        <p>Press A: the player jumps, with sound effect 0. FES can't make sound effects yet. <kbd>Open in FES</kbd> gives the example the built-in demo's sound effects: 0 is a jump and 1 a coin (both pulse), and 2 is a drum (noise). A new cart's sound effects are all silent.</p>
+        <p>Press A: the player jumps, with sound effect 0. FES can't make sound effects yet. <kbd>Open in FES</kbd> gives the example the built-in demo's sound effects: 0 is a jump and 1 a coin (both pulse), and 2 is a drum (noise). A new cart's sound effects are all silent. <a href="#example-sound-test">Sound test</a> plays all the demo's sounds.</p>
         <h4>Common mistakes</h4>
         <ul>
           <li>Playing on <a href="#api-btn"><code>btn</code></a>. It stays true every frame the button is held, so the sound effect starts over 60 times a second and you hear only its first moment. Use <a href="#api-btnp"><code>btnp</code></a>.</li>
@@ -902,7 +902,7 @@ function _draw() cls() spr(0, 92, y, 7) end</code></pre>
 function _update()
   if btnp(4) then sfx(1) end
 end</code></pre>
-        <p>A song plays, and A plays a coin over it. FES can't make music yet. <kbd>Open in FES</kbd> gives the example the built-in demo's song, which starts at pattern 0 and goes round until you stop it. A new cart's patterns are all empty.</p>
+        <p>A song plays, and A plays a coin over it. FES can't make music yet. <kbd>Open in FES</kbd> gives the example the built-in demo's song, which starts at pattern 0 and goes round until you stop it. A new cart's patterns are all empty. <a href="#example-sound-test">Sound test</a> plays all the demo's sounds.</p>
         <h4>Common mistakes</h4>
         <ul>
           <li>Calling <code>music(0)</code> in <code>_update</code> or <code>_draw</code>. The song starts over every frame, so you hear only its first moment. Start it once, in <code>_init</code> or when something happens.</li>
