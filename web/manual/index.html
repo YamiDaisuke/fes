@@ -872,10 +872,10 @@ function _update()
   y = math.min(y + speed, 68)
 end
 function _draw() cls() spr(0, 92, y, 7) end</code></pre>
-        <p>Press A: the player jumps, with sound effect 0. FES can't make sound effects yet. <kbd>Open in FES</kbd> gives the example the built-in demo's: 0 is a jump, 1 a coin and 2 a drum. A new cart's sound effects are all silent.</p>
+        <p>Press A: the player jumps, with sound effect 0. FES can't make sound effects yet. <kbd>Open in FES</kbd> gives the example the built-in demo's sound effects: 0 is a jump and 1 a coin (both pulse), and 2 is a drum (noise). A new cart's sound effects are all silent.</p>
         <h4>Common mistakes</h4>
         <ul>
-          <li>Playing on <a href="#api-btn"><code>btn</code></a>. It is true every frame, so the sound effect starts over 60 times a second and you hear only its first moment. Use <a href="#api-btnp"><code>btnp</code></a>.</li>
+          <li>Playing on <a href="#api-btn"><code>btn</code></a>. It stays true every frame the button is held, so the sound effect starts over 60 times a second and you hear only its first moment. Use <a href="#api-btnp"><code>btnp</code></a>.</li>
           <li>Naming a channel of another kind. <code>sfx(0, 2)</code> stops the cart with <code>bad argument #2 to 'sfx' (channel 2 is the wave channel; sfx 0 is pulse)</code>. Leave the channel out and FES picks one that fits.</li>
         </ul>
       </section>

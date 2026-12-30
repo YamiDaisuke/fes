@@ -199,12 +199,7 @@ private enum Layer: Int {
 }
 
 private func checkLayer(_ state: OpaquePointer?, _ index: Int32) -> Layer {
-    let number = checkFiniteNumber(state, index)
-    guard let raw = Int(exactly: number), let layer = Layer(rawValue: raw) else {
-        luaL_argerror(state, index, cString("layer 0, 1 or 2 expected"))
-        return .back
-    }
-    return layer
+    Layer(rawValue: checkInteger(state, index, in: 0..<3, orRaise: cString("layer 0, 1 or 2 expected")))!
 }
 
 private func optionalLayer(_ state: OpaquePointer?, _ index: Int32) -> Layer {

@@ -31,6 +31,12 @@ private func volumesAfterOneFrame(_ cart: RunningCart) -> [UInt8] {
     #expect(volumesAfterOneFrame(soundCart("sfx(1, 1)")) == [0, 1, 0, 0])
 }
 
+@Test func sfxPlaysTheLastSoundEffect() {
+    var apu = APU()
+    apu.soundEffects[63].steps[0].volume = 1
+    #expect(volumesAfterOneFrame(RunningCart(mainLua: "sfx(63)", apu: apu)) == [1, 0, 0, 0])
+}
+
 @Test func sfxMinusOneStopsOneChannelOrAll() {
     #expect(volumesAfterOneFrame(soundCart("sfx(1) sfx(2) sfx(3) sfx(-1, 0)")) == [0, 0, 2, 3])
     #expect(volumesAfterOneFrame(soundCart("sfx(1) sfx(2) sfx(3) sfx(4) sfx(-1)")) == [0, 0, 0, 0])
