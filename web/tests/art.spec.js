@@ -4,6 +4,7 @@ import { typeCode } from "./code-editor.js";
 import { loadCartFromShelf, savedCartEntries } from "./shelf.js";
 import { answerQuestion } from "./ask.js";
 import { tokenColor } from "./pixels.js";
+import { expectSaveStatus } from "./save-status.js";
 
 async function openArtView(page) {
   await page.goto("/");
@@ -101,7 +102,7 @@ ephemeralTest("pressing Art from the keyboard moves focus to the tile slider", a
 test("Save works from the art view", async ({ page }) => {
   await openArtView(page);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
 });
 
 test("the art view shows a loaded cart in its own colors", async ({ page }) => {
@@ -110,7 +111,7 @@ test("the art view shows a loaded cart in its own colors", async ({ page }) => {
   await page.getByRole("button", { name: "Code" }).click();
   await page.locator("#cart-name").fill("Recolored");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Recolored.");
+  await expectSaveStatus(page, "Saved Recolored.");
   await page.evaluate(async () => {
     const [folder] = await fesStorage.listCartFolders();
     await fesStorage.writeCartFile(folder, "main-palette.hex", "123456\n".repeat(64));
@@ -315,7 +316,7 @@ test.describe("with a cart that draws sprite tile 2", () => {
     await page.getByRole("button", { name: "Code" }).click();
     await page.locator("#cart-name").fill("Painted");
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.locator("#cart-status")).toHaveText("Saved Painted.");
+    await expectSaveStatus(page, "Saved Painted.");
     await page.reload();
     await loadCartFromShelf(page, "Painted");
     await expect(page.locator("#cart-status")).toHaveText("Loaded Painted.");
@@ -330,7 +331,7 @@ test.describe("with a cart that draws sprite tile 2", () => {
     await page.getByRole("button", { name: "Code" }).click();
     await page.locator("#cart-name").fill("Mine");
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.locator("#cart-status")).toHaveText("Saved Mine.");
+    await expectSaveStatus(page, "Saved Mine.");
     await page.locator("#show-art").click();
     await page.getByRole("button", { name: "Color 3" }).click();
     await showTile(page, "Background", 5);
@@ -361,7 +362,7 @@ test.describe("with a cart that draws sprite tile 2", () => {
 
     await page.getByRole("button", { name: "Code" }).click();
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.locator("#cart-status")).toHaveText("Saved Mine.");
+    await expectSaveStatus(page, "Saved Mine.");
     await page.reload();
     await expect(savedCartEntries(page)).not.toHaveCount(0);
     await expect(page.locator("#ask")).toBeHidden();
@@ -371,7 +372,7 @@ test.describe("with a cart that draws sprite tile 2", () => {
 test("a stroke writes the recovery copy only when it ends, and a cancel back to the saved art leaves no copy", async ({ page }) => {
   await openArtView(page);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
   await showTile(page, "Background", 2);
   const readCopy = () => page.evaluate(() => fesStorage.readRecoveryCopy());
   const blankRow = await editRowColors(page, 2);
@@ -392,7 +393,7 @@ test("a stroke writes the recovery copy only when it ends, and a cancel back to 
 test("Run during a held stroke writes the recovery copy before the cart starts", async ({ page }) => {
   await openArtView(page);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
   await showTile(page, "Background", 2);
   const blankRow = await editRowColors(page, 2);
   await pressMouseOnPixel(page, 0, 2);
@@ -415,7 +416,7 @@ test("Run during a held stroke writes the recovery copy before the cart starts",
 test("a stroke cut short by opening the shelf, cancelled after a cart loads from there, leaves that cart's art alone", async ({ page }) => {
   await openArtView(page);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
   await showTile(page, "Background", 2);
   const savedTile = await editTileColors(page);
   await drag(page, [0, 0], [7, 0]);
@@ -645,7 +646,7 @@ ephemeralTest("Flip H and Flip V move a block's tiles along with their pixels", 
 test("a flip on a saved cart writes the recovery copy", async ({ page }) => {
   await openArtView(page);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
   await showTile(page, "Sprites", 0);
   const unflipped = await sheetTilePixels(page, 0);
 
@@ -658,7 +659,7 @@ test("a flip on a saved cart writes the recovery copy", async ({ page }) => {
 test("a copied block pastes into another cart, at the sheet's edge", async ({ page }) => {
   await openArtView(page);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
   await expect(page.getByRole("button", { name: "Paste" })).toBeDisabled();
   await showTile(page, "Background", 1);
   const copied = await sheetTilePixels(page, 1);
@@ -728,7 +729,7 @@ ephemeralTest("⌘Z in the code view undoes code and leaves the art alone", asyn
 test("undoing back to the saved art removes the recovery copy", async ({ page }) => {
   await openArtView(page);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
   await showTile(page, "Background", 2);
   const readCopy = () => page.evaluate(() => fesStorage.readRecoveryCopy());
   await drag(page, [0, 2], [7, 2]);

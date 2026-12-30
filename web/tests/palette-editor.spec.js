@@ -1,6 +1,7 @@
 import { test as ephemeralTest, expect } from "@playwright/test";
 import { test } from "./persistent-context.js";
 import { loadCartFromShelf } from "./shelf.js";
+import { expectSaveStatus } from "./save-status.js";
 
 async function openArtView(page) {
   await page.goto("/");
@@ -36,7 +37,7 @@ test.describe("with a cart that draws sprite tile 2", () => {
     await button(page, "Code").click();
     await page.locator("#cart-name").fill("Recolored");
     await button(page, "Save").click();
-    await expect(page.locator("#cart-status")).toHaveText("Saved Recolored.");
+    await expectSaveStatus(page, "Saved Recolored.");
     await page.reload();
     await loadCartFromShelf(page, "Recolored");
     await expect(page.locator("#cart-status")).toHaveText("Loaded Recolored.");

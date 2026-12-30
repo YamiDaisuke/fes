@@ -2,6 +2,7 @@ import { test, expect } from "./persistent-context.js";
 import { typeCode } from "./code-editor.js";
 import { storedZip } from "./stored-zip.js";
 import { loadCartFromShelf, openShelf, savedCartTitles, selectOnShelf } from "./shelf.js";
+import { expectSaveStatus } from "./save-status.js";
 
 const cartFileNames = ["cart.json", "main.lua", "palettes.pal", "background.tiles", "sprites.tiles", "main-palette.hex", "back.map", "front.map", "window.map", "sounds.sfx", "waves.hex", "music.song"];
 
@@ -22,7 +23,7 @@ test("an exported cart imports as a new cart with identical files, leaving the o
   await openBooted(page);
   await page.locator("#cart-name").fill("Ünï:a/b");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Ünï:a/b.");
+  await expectSaveStatus(page, "Saved Ünï:a/b.");
 
   const downloading = page.waitForEvent("download");
   await openShelf(page);
@@ -38,7 +39,7 @@ test("an exported cart imports as a new cart with identical files, leaving the o
   await typeCode(page, "-- unsaved");
 
   await page.locator("#cart-import-file").setInputFiles(exported);
-  await expect(page.locator("#cart-status")).toHaveText("Imported Ünï:a/b as a new cart.");
+  await expectSaveStatus(page, "Imported Ünï:a/b as a new cart.");
   await expect(savedCartTitles(page)).toHaveText(["Ünï:a/b", "Ünï:a/b"]);
 
   const [original, imported] = await page.evaluate(async (fileNames) => {
@@ -50,14 +51,14 @@ test("an exported cart imports as a new cart with identical files, leaving the o
   await expect(page.locator("#cart-name")).toHaveValue("Unsaved");
   await expect(page.locator(".cm-line")).toHaveText(["-- unsaved"]);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Unsaved.");
+  await expectSaveStatus(page, "Saved Unsaved.");
   expect(await savedFolders(page)).toHaveLength(2);
 });
 
 test("a cart with code files besides main.lua keeps every file through Import, Load, Save, reload, Load and Export", async ({ page }, testInfo) => {
   await openBooted(page);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
   const fixedFiles = await page.evaluate(async (fileNames) => {
     const [folder] = await fesStorage.listCartFolders();
     return Object.fromEntries(await Promise.all(fileNames.map(async (name) => [name, await fesStorage.readCartFile(folder, name)])));
@@ -68,7 +69,7 @@ test("a cart with code files besides main.lua keeps every file through Import, L
     mimeType: "application/zip",
     buffer: storedZip({ ...fixedFiles, "cart.json": '{"format": 6, "name": "Two files"}', ...codeFiles }),
   });
-  await expect(page.locator("#cart-status")).toHaveText("Imported Two files as a new cart.");
+  await expectSaveStatus(page, "Imported Two files as a new cart.");
 
   const loadTwoFiles = async () => {
     await loadCartFromShelf(page, "Two files");
@@ -76,7 +77,7 @@ test("a cart with code files besides main.lua keeps every file through Import, L
   };
   await loadTwoFiles();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Two files.");
+  await expectSaveStatus(page, "Saved Two files.");
   await openBooted(page);
   await loadTwoFiles();
   const downloading = page.waitForEvent("download");
@@ -86,7 +87,7 @@ test("a cart with code files besides main.lua keeps every file through Import, L
   const exported = testInfo.outputPath("exported.fes");
   await (await downloading).saveAs(exported);
   await page.locator("#cart-import-file").setInputFiles(exported);
-  await expect(page.locator("#cart-status")).toHaveText("Imported Two files as a new cart.");
+  await expectSaveStatus(page, "Imported Two files as a new cart.");
 
   const folderFiles = await page.evaluate(async () => {
     const folders = await fesStorage.listCartFolders();
@@ -136,7 +137,7 @@ test("a saved cart whose archive would be over 8 MiB is not exported", async ({ 
   page.on("download", () => downloads++);
   await openBooted(page);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
   await openShelf(page);
   await selectOnShelf(page, "Demo");
   await page.getByRole("button", { name: "Export" }).click();

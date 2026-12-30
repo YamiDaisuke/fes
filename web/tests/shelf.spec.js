@@ -3,6 +3,7 @@ import { test, expect } from "./persistent-context.js";
 import { typeCode } from "./code-editor.js";
 import { openShelf, selectOnShelf } from "./shelf.js";
 import { answerQuestion } from "./ask.js";
+import { expectSaveStatus } from "./save-status.js";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -21,7 +22,7 @@ async function saveCodeAs(page, name, code) {
   await typeCode(page, code);
   await page.locator("#cart-name").fill(name);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText(`Saved ${name}.`);
+  await expectSaveStatus(page, `Saved ${name}.`);
 }
 
 test("Play runs the selected saved cart in the game view", async ({ page }) => {
@@ -79,7 +80,7 @@ test("the built-in demo opens after asking about unsaved changes, and saves as a
   await expect(page.locator("#cart-name")).toHaveValue("Demo");
 
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
   expect(await page.evaluate(() => fesStorage.listCartFolders())).toHaveLength(2);
 });
 
@@ -152,7 +153,7 @@ test("the shelf entry with focus keeps it when a save finishes", async ({ page }
   await page.locator("#shelf-list").getByRole("button", { name: "Mine" }).focus();
 
   await page.locator("#cart-save").dispatchEvent("click");
-  await expect(page.locator("#cart-status")).toHaveText("Saved Renamed.");
+  await expectSaveStatus(page, "Saved Renamed.");
   await expect(page.locator("#shelf-list").getByRole("button", { name: "Renamed" })).toBeFocused();
 });
 
@@ -163,7 +164,7 @@ test("a save finishing while focus is outside the shelf list leaves focus where 
   await page.getByRole("button", { name: "Import" }).focus();
 
   await page.locator("#cart-save").dispatchEvent("click");
-  await expect(page.locator("#cart-status")).toHaveText("Saved Renamed.");
+  await expectSaveStatus(page, "Saved Renamed.");
   await expect(page.getByRole("button", { name: "Import" })).toBeFocused();
 });
 

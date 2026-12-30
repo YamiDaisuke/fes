@@ -2,6 +2,7 @@ import { test, expect } from "./persistent-context.js";
 import { loadCodeFiles, typeCode } from "./code-editor.js";
 import { openShelf, savedCartTitles, selectOnShelf } from "./shelf.js";
 import { answerQuestion } from "./ask.js";
+import { expectSaveStatus } from "./save-status.js";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -18,7 +19,7 @@ async function openBooted(page) {
 async function saveAs(page, name) {
   await page.locator("#cart-name").fill(name);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText(`Saved ${name}.`);
+  await expectSaveStatus(page, `Saved ${name}.`);
 }
 
 function button(page, name) {
@@ -28,7 +29,7 @@ function button(page, name) {
 async function refreshShelfByDuplicating(page, name) {
   await selectOnShelf(page, name);
   await button(page, "Duplicate").click();
-  await expect(page.locator("#cart-status")).toHaveText(`Duplicated ${name} as ${name} copy.`);
+  await expectSaveStatus(page, `Duplicated ${name} as ${name} copy.`);
 }
 
 function cartFiles(page) {
@@ -59,7 +60,7 @@ test("New cart asks before discarding unsaved changes, opens the template in the
 
   await typeCode(page, "-- typed");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved New cart.");
+  await expectSaveStatus(page, "Saved New cart.");
   await expect(savedCartTitles(page)).toHaveText(["New cart"]);
 });
 
@@ -71,7 +72,7 @@ test("Duplicate copies every file of the saved cart into a new folder, not the o
   await openShelf(page);
   await selectOnShelf(page, "Two files");
   await button(page, "Duplicate").click();
-  await expect(page.locator("#cart-status")).toHaveText("Duplicated Two files as Two files copy.");
+  await expectSaveStatus(page, "Duplicated Two files as Two files copy.");
   await expect(page.locator("#shelf-list").getByRole("button", { name: "Two files copy" })).toHaveAttribute("aria-pressed", "true");
 
   const carts = Object.values(await cartFiles(page));
@@ -130,7 +131,7 @@ test("a double-tapped Delete asks once and removes only the selected cart", asyn
   await expect(savedCartTitles(page)).toHaveText(["Kept"]);
   await page.getByRole("button", { name: "Code" }).click();
   await button(page, "Save").click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
   await expect(page.locator("#ask")).toBeHidden();
   await expect(savedCartTitles(page)).toHaveText(["Demo", "Kept"]);
 });
@@ -172,7 +173,7 @@ test("a failed delete keeps the open cart and its folder, so Save rewrites it", 
 
   await page.getByRole("button", { name: "Code" }).click();
   await button(page, "Save").click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Mine.");
+  await expectSaveStatus(page, "Saved Mine.");
   expect(await page.evaluate(() => fesStorage.listCartFolders())).toHaveLength(1);
 });
 
@@ -219,7 +220,7 @@ test("deleting the open cart's damaged folder warns about its unsaved changes", 
   await openShelf(page);
   await selectOnShelf(page, "Mine");
   await button(page, "Duplicate").click();
-  await expect(page.locator("#cart-status")).toHaveText("Duplicated Mine as Mine copy.");
+  await expectSaveStatus(page, "Duplicated Mine as Mine copy.");
   await page.evaluate(async () => {
     for (const folder of await fesStorage.listCartFolders()) {
       if ((await fesStorage.readCartFile(folder, "cart.json")).includes('"Mine"')) {

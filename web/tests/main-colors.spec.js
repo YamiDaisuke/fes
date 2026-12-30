@@ -2,6 +2,7 @@ import { test as ephemeralTest, expect } from "@playwright/test";
 import { test } from "./persistent-context.js";
 import { loadCartFromShelf } from "./shelf.js";
 import { answerQuestion } from "./ask.js";
+import { expectSaveStatus } from "./save-status.js";
 
 async function openPalettes(page) {
   await page.goto("/");
@@ -48,7 +49,7 @@ test("an edited main color recolors every entry using it, shows in Run, and is s
   await button(page, "Code").click();
   await page.locator("#cart-name").fill("Red");
   await button(page, "Save").click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Red.");
+  await expectSaveStatus(page, "Saved Red.");
   await page.reload();
   await loadCartFromShelf(page, "Red");
   await expect(page.locator("#cart-status")).toHaveText("Loaded Red.");

@@ -3,6 +3,7 @@ import { test as persistentTest } from "./persistent-context.js";
 import { tokenColor } from "./pixels.js";
 import { storedZip } from "./stored-zip.js";
 import { loadCartFromShelf } from "./shelf.js";
+import { expectSaveStatus } from "./save-status.js";
 
 const SIZES = [
   { width: 1194, height: 834 },
@@ -125,7 +126,7 @@ async function openWideMapAtZoom4(page) {
   await expect(page.locator("#cart-name")).toHaveValue("Demo");
   await page.getByRole("button", { name: "Code" }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
   const demoFiles = await page.evaluate(async () => {
     const [folder] = await fesStorage.listCartFolders();
     const names = await fesStorage.listCartFiles(folder);
@@ -138,7 +139,7 @@ async function openWideMapAtZoom4(page) {
     mimeType: "application/zip",
     buffer: storedZip({ ...demoFiles, "cart.json": '{"format": 6, "name": "Wide map"}', "back.map": backMap }),
   });
-  await expect(page.locator("#cart-status")).toHaveText("Imported Wide map as a new cart.");
+  await expectSaveStatus(page, "Imported Wide map as a new cart.");
   await loadCartFromShelf(page, "Wide map");
   await expect(page.locator("#cart-status")).toHaveText("Loaded Wide map.");
   await page.locator("#show-map").click();
