@@ -68,7 +68,7 @@ func badWaveShapeIsRefusedNamingItsLine(shape: String, reason: String) {
 @Test(arguments: [
     ("-- -- -- 0", "expected 5 fields (four sound effects and the flags), found 4"),
     ("40 -- -- -- 0", "channel 0: expected a sound effect 00–3f or --, found 40"),
-    ("-- - -- -- 0", "channel 1: expected a sound effect 00–3f or --, found -"),
+    ("-- 0 -- -- 0", "channel 1: expected a sound effect 00–3f or --, found 0"),
     ("-- 01 -- -- 0", "channel 1: sound effect 01 is wave; this channel plays pulse"),
     ("-- -- 02 -- 0", "channel 2: sound effect 02 is pulse; this channel plays wave"),
     ("-- -- -- 01 0", "channel 3: sound effect 01 is wave; this channel plays noise"),
