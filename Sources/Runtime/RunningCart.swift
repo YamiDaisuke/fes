@@ -1,5 +1,6 @@
 import CLua
 import Console
+import Synth
 
 private let messageHandlerIndex: Int32 = 1
 private let globalsIndex: Int32 = 2
@@ -7,6 +8,8 @@ private let globalsIndex: Int32 = 2
 public final class RunningCart {
     public private(set) var error: String?
     public internal(set) var ppu: PPU
+    public private(set) var apuRegisters = APURegisters()
+    var apu: APU
     var nextSpriteSlot = 0
     var cameraX = 0
     var cameraY = 0
@@ -15,8 +18,9 @@ public final class RunningCart {
     let modules: [String: String]
     private let state: OpaquePointer
 
-    public init(mainLua: String, modules: [String: String] = [:], ppu: PPU = PPU()) {
+    public init(mainLua: String, modules: [String: String] = [:], ppu: PPU = PPU(), apu: APU = APU()) {
         self.ppu = ppu
+        self.apu = apu
         self.modules = modules
         meter.initialize(to: BudgetMeter())
         state = newStateWithinBudget(meter: meter)
@@ -47,6 +51,7 @@ public final class RunningCart {
         meter.pointee.startPeriod()
         callGlobal("_update")
         callGlobal("_draw")
+        apuRegisters = error == nil ? apu.tick() : APURegisters()
     }
 
     private func callGlobal(_ name: String) {

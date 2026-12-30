@@ -30,7 +30,7 @@ let package = Package(
         ),
         .target(
             name: "Runtime",
-            dependencies: ["CLua", "Console"],
+            dependencies: ["CLua", "Console", "Synth"],
             swiftSettings: [.unsafeFlags(["-Xcc", luaUserHeader])]
         ),
         .executableTarget(
@@ -58,7 +58,7 @@ let package = Package(
         .target(name: "Editors", dependencies: ["Console", "Storage"]),
         .target(name: "GoldenImage", dependencies: ["Console", "Storage"], path: "Tests/GoldenImage"),
         .testTarget(name: "ConsoleTests", dependencies: ["Console", "GoldenImage", "Synth"], exclude: ["Golden"]),
-        .testTarget(name: "RuntimeTests", dependencies: ["Runtime", "Console", "GoldenImage"], exclude: ["Golden"]),
+        .testTarget(name: "RuntimeTests", dependencies: ["Runtime", "Console", "GoldenImage", "Synth"], exclude: ["Golden"]),
         .testTarget(name: "StorageTests", dependencies: ["Storage", "Console"], exclude: ["Fixtures"]),
         .testTarget(name: "EditorsTests", dependencies: ["Editors", "Console", "Storage", "GoldenImage"], exclude: ["Golden"]),
         .testTarget(name: "SynthTests", dependencies: ["Synth"], exclude: ["Golden"]),
