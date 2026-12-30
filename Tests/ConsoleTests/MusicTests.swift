@@ -10,10 +10,10 @@ private func sound(volume: UInt8, onSteps steps: [Int] = Array(0..<32)) -> Sound
 }
 
 private func pattern(
-    _ soundEffects: [Int?], startsLoop: Bool = false, loopsBack: Bool = false, stops: Bool = false
+    _ soundEffectNumbers: [Int?], startsLoop: Bool = false, loopsBack: Bool = false, stops: Bool = false
 ) -> MusicPattern {
     var pattern = MusicPattern()
-    pattern.soundEffects.replaceSubrange(0..<soundEffects.count, with: soundEffects)
+    pattern.soundEffectNumbers.replaceSubrange(0..<soundEffectNumbers.count, with: soundEffectNumbers)
     pattern.startsLoop = startsLoop
     pattern.loopsBack = loopsBack
     pattern.stops = stops

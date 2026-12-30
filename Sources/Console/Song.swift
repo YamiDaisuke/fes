@@ -1,14 +1,14 @@
 struct Song {
-    private let firstPattern: Int
+    private let firstPatternIndex: Int
     private let patternIndex: Int
     private var tick = 0
     private(set) var voices: [Voice?]
 
-    init?(startedAt firstPattern: Int, playing patternIndex: Int, of patterns: [MusicPattern]) {
+    init?(startedAt firstPatternIndex: Int, playing patternIndex: Int, of patterns: [MusicPattern]) {
         guard patternIndex < patterns.count, !patterns[patternIndex].isEmpty else { return nil }
-        self.firstPattern = firstPattern
+        self.firstPatternIndex = firstPatternIndex
         self.patternIndex = patternIndex
-        voices = patterns[patternIndex].soundEffects.map { $0.map(Voice.init) }
+        voices = patterns[patternIndex].soundEffectNumbers.map { $0.map(Voice.init) }
     }
 
     func next(in patterns: [MusicPattern], playing soundEffects: [SoundEffect]) -> Song? {
@@ -21,14 +21,14 @@ struct Song {
         }
         if pattern.stops { return nil }
         let nextIndex = pattern.loopsBack ? loopStart(in: patterns) : patternIndex + 1
-        return Song(startedAt: firstPattern, playing: nextIndex, of: patterns)
+        return Song(startedAt: firstPatternIndex, playing: nextIndex, of: patterns)
     }
 
     private func loopStart(in patterns: [MusicPattern]) -> Int {
         var index = patternIndex
         while !patterns[index].startsLoop {
             index -= 1
-            if index < 0 || patterns[index].endsSong { return firstPattern }
+            if index < 0 || patterns[index].endsSong { return firstPatternIndex }
         }
         return index
     }
