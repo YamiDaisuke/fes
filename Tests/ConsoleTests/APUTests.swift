@@ -82,6 +82,18 @@ private let risingVolumes = (0..<32).map { SoundEffect.Step(note: c4, volume: UI
     #expect(apu.tick().waveTable == apu.waveShapes[6].heights)
 }
 
+@Test func aNoteAndToneOutOfRangePlayTheHighestNoteAndTheLastShape() {
+    var apu = APU()
+    apu.soundEffects[0] = sound([SoundEffect.Step(note: 255, tone: 255, volume: 15)], ticksPerStep: 1)
+    apu.play(soundEffect: 0, on: 2)
+    apu.play(soundEffect: 0, on: 3)
+    let registers = apu.tick()
+    let b8 = frequency(ofNote: 95)
+    #expect(registers.channels[2].frequencyIn65536thsOfHz == b8)
+    #expect(registers.channels[3].frequencyIn65536thsOfHz == b8 * 8)
+    #expect(registers.waveTable == WaveShape.defaults[7].heights)
+}
+
 @Test func stoppingAChannelLeavesTheOthersPlaying() {
     var apu = APU()
     apu.soundEffects[0] = sound(risingVolumes, ticksPerStep: 1)

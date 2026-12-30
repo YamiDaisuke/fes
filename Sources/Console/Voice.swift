@@ -14,7 +14,7 @@ struct Voice {
     func registers(playing sound: SoundEffect) -> ChannelRegisters {
         let step = sound.steps[stepIndex]
         return ChannelRegisters(
-            frequencyIn65536thsOfHz: frequencyIn65536thsOfHz(note: step.note),
+            frequencyIn65536thsOfHz: frequencyIn65536thsOfHz(pitch: Int(step.note) * pitchUnitsPerSemitone),
             volume: step.volume,
             tone: step.tone
         )
