@@ -372,3 +372,12 @@ func formatSixCartWithoutASoundFileIsRefused(file: String) {
     files[file] = nil
     #expect(refusal(files) == "\(file): file is missing")
 }
+
+@Test(arguments: [
+    ("sounds.sfx", "x", "expected 36 fields (kind, speed, loop start, loop end and 32 steps), found 1"),
+    ("waves.hex", "0", "expected 32 hex digits, found 1"),
+    ("music.song", "-- -- -- -- 8", "expected flags 0–7, found 8"),
+])
+func damagedSoundFileIsRefusedNamingItAndTheLine(file: String, line: String, reason: String) {
+    #expect(refusal(changing: file, line: 3, to: line) == "\(file) line 3: \(reason)")
+}
