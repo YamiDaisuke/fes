@@ -11,6 +11,7 @@ private func apuWhereVolumeIsTheSoundEffectNumber() -> APU {
         apu.soundEffects[number].steps = Array(
             repeating: SoundEffect.Step(note: 45, volume: UInt8(number)), count: SoundEffect.stepCount)
     }
+    apu.musicPatterns[5].soundEffectNumbers = [1, 4, 2, 3]
     return apu
 }
 
@@ -31,15 +32,23 @@ private func volumesAfterOneFrame(_ cart: RunningCart) -> [UInt8] {
     #expect(volumesAfterOneFrame(soundCart("sfx(1, 1)")) == [0, 1, 0, 0])
 }
 
-@Test func sfxPlaysTheLastSoundEffect() {
+@Test func theLastSoundEffectAndTheLastPatternPlay() {
     var apu = APU()
     apu.soundEffects[63].steps[0].volume = 1
     #expect(volumesAfterOneFrame(RunningCart(mainLua: "sfx(63)", apu: apu)) == [1, 0, 0, 0])
+    apu.musicPatterns[63].soundEffectNumbers[1] = 63
+    #expect(volumesAfterOneFrame(RunningCart(mainLua: "music(63)", apu: apu)) == [0, 1, 0, 0])
 }
 
-@Test func sfxMinusOneStopsOneChannelOrAll() {
+@Test func sfxMinusOneStopsOneChannelOrAllAndLeavesMusic() {
     #expect(volumesAfterOneFrame(soundCart("sfx(1) sfx(2) sfx(3) sfx(-1, 0)")) == [0, 0, 2, 3])
     #expect(volumesAfterOneFrame(soundCart("sfx(1) sfx(2) sfx(3) sfx(4) sfx(-1)")) == [0, 0, 0, 0])
+    #expect(volumesAfterOneFrame(soundCart("music(5) sfx(4, 0) sfx(-1)")) == [1, 4, 2, 3])
+}
+
+@Test func musicPlaysItsPatternAndMinusOneStopsItButNotSoundEffects() {
+    #expect(volumesAfterOneFrame(soundCart("music(5)")) == [1, 4, 2, 3])
+    #expect(volumesAfterOneFrame(soundCart("music(5) sfx(4, 0) music(-1)")) == [4, 0, 0, 0])
 }
 
 @Test func aSoundNumberOutOfRangeRaisesAtTheCartLine() {
@@ -55,6 +64,9 @@ private func volumesAfterOneFrame(_ cart: RunningCart) -> [UInt8] {
           failure(function() sfx(3, 0) end),
           failure(function() sfx(0/0) end),
           failure(function() sfx("a") end),
+          failure(function() music(64) end),
+          failure(function() music(1/0) end),
+          failure(function() music() end),
         }, "|"), 0)
         """)
     #expect(firstErrorLine(cart)!.split(separator: "|") == [
@@ -67,16 +79,19 @@ private func volumesAfterOneFrame(_ cart: RunningCart) -> [UInt8] {
         "main.lua:9: bad argument #2 to 'sfx' (channel 0 is a pulse channel; sfx 3 is noise)",
         "main.lua:10: bad argument #1 to 'sfx' (finite number expected)",
         "main.lua:11: bad argument #1 to 'sfx' (number expected, got string)",
+        "main.lua:12: bad argument #1 to 'music' (pattern 0 to 63 expected, or -1 to stop)",
+        "main.lua:13: bad argument #1 to 'music' (finite number expected)",
+        "main.lua:14: bad argument #1 to 'music' (number expected, got no value)",
     ])
 }
 
 @Test func aCartThatStopsWithAnErrorGoesSilent() {
     let cart = soundCart("""
-        sfx(1)
+        music(5)
         frame = 0
         function _update() frame = frame + 1 if frame == 2 then error("stop") end end
         """)
-    #expect(volumesAfterOneFrame(cart) == [1, 0, 0, 0])
+    #expect(volumesAfterOneFrame(cart) == [1, 4, 2, 3])
     #expect(volumesAfterOneFrame(cart) == [0, 0, 0, 0])
     #expect(volumesAfterOneFrame(cart) == [0, 0, 0, 0])
 }
@@ -84,7 +99,7 @@ private func volumesAfterOneFrame(_ cart: RunningCart) -> [UInt8] {
 @Test func aCartWhoseSoundCallRaisedIsStillDeallocated() {
     weak var weakCart: RunningCart?
     do {
-        let cart = soundCart("pcall(sfx, 64) pcall(sfx, 1, 4) pcall(sfx, 1, 2)")
+        let cart = soundCart("pcall(sfx, 64) pcall(sfx, 1, 4) pcall(sfx, 1, 2) pcall(music, 64)")
         weakCart = cart
     }
     #expect(weakCart == nil)
