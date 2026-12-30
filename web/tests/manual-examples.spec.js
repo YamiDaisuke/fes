@@ -11,7 +11,7 @@ test("the manual has example carts to run", () => {
 });
 
 for (const name of exampleNames) {
-  test(`the manual's ${name} example runs 60 frames holding →, ↓ and A, then 60 holding ← and ↑, without an error`, async ({ page }) => {
+  test(`the manual's ${name} example runs 60 frames holding →, ↓, A and B, then 60 holding ← and ↑, without an error`, async ({ page }) => {
     await page.goto("/manual/");
     const files = await page.evaluate((name) => Object.fromEntries(
       [...document.querySelectorAll(`pre[data-example="${name}"]`)].map((pre) => [pre.dataset.file ?? "main.lua", pre.textContent]),
@@ -30,10 +30,12 @@ for (const name of exampleNames) {
     await page.keyboard.down("ArrowRight");
     await page.keyboard.down("ArrowDown");
     await page.keyboard.down("KeyZ");
+    await page.keyboard.down("KeyX");
     await runFrames(page, 60);
     await page.keyboard.up("ArrowRight");
     await page.keyboard.up("ArrowDown");
     await page.keyboard.up("KeyZ");
+    await page.keyboard.up("KeyX");
     await page.keyboard.down("ArrowLeft");
     await page.keyboard.down("ArrowUp");
     await runFrames(page, 60);

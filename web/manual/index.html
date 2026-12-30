@@ -529,6 +529,7 @@ end</code></pre>
         <li><a href="#api-map"><code>map</code></a> scrolls one layer or places the window.</li>
         <li><a href="#api-camera"><code>camera</code></a> scrolls the view.</li>
         <li><a href="#api-sfx"><code>sfx</code></a> plays or stops a sound effect.</li>
+        <li><a href="#api-music"><code>music</code></a> plays or stops a song.</li>
         <li><a href="#api-require"><code>require</code></a> runs another file of the cart.</li>
       </ul>
 
@@ -555,7 +556,7 @@ end</code></pre>
             </div>
           </li>
           <li>A layer is 0 (back), 1 (front) or 2 (window). It doesn't wrap: any other number, even <code>1.5</code>, stops the cart: <code>bad argument #1 to 'map' (layer 0, 1 or 2 expected)</code>.</li>
-          <li>Sound effect and channel numbers don't wrap either, because a wrapped number would play the wrong sound. A sound effect is 0 to 63, or -1 to stop. A channel is 0 or 1 (pulse), 2 (wave) or 3 (noise). Any other number, even <code>1.5</code>, stops the cart: <code>bad argument #1 to 'sfx' (sound effect 0 to 63 expected, or -1 to stop)</code>.</li>
+          <li>Sound effect, pattern and channel numbers don't wrap either, because a wrapped number would play the wrong sound. A sound effect or a pattern is 0 to 63, or -1 to stop. A channel is 0 or 1 (pulse), 2 (wave) or 3 (noise). Any other number, even <code>1.5</code>, stops the cart: <code>bad argument #1 to 'sfx' (sound effect 0 to 63 expected, or -1 to stop)</code>.</li>
           <li>Flips and <code>behind</code> take <code>true</code>, <code>false</code> or <code>nil</code>, and nothing else. In Lua <code>0</code> counts as true, so <code>spr(n, x, y, 0, 1)</code> stops the cart instead of flipping the sprite when you didn't mean it.</li>
           <li>An argument shown in [brackets] is optional: leave it out, or pass <code>nil</code> to skip it and give the next one. Extra arguments are ignored.</li>
           <li>A mistake in a call stops the cart like any Lua error, unless you catch it with <code>pcall</code>.</li>
@@ -877,6 +878,34 @@ function _draw() cls() spr(0, 92, y, 7) end</code></pre>
         <ul>
           <li>Playing on <a href="#api-btn"><code>btn</code></a>. It stays true every frame the button is held, so the sound effect starts over 60 times a second and you hear only its first moment. Use <a href="#api-btnp"><code>btnp</code></a>.</li>
           <li>Naming a channel of another kind. <code>sfx(0, 2)</code> stops the cart with <code>bad argument #2 to 'sfx' (channel 2 is the wave channel; sfx 0 is pulse)</code>. Leave the channel out and FES picks one that fits.</li>
+        </ul>
+      </section>
+
+      <section id="api-music">
+        <h3><code>music</code></h3>
+        <p><code>music(n)</code></p>
+        <p>Starts the song at pattern <code>n</code>, or stops the music.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="music's parameters">
+          <table>
+            <thead>
+              <tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Range</th><th scope="col">Default</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>n</code></td><td>The pattern to start from, or -1 to stop</td><td>0 to 63, or -1; anything else stops the cart</td><td>required</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Returns nothing. A <dfn>pattern</dfn> is a short stretch of music: up to four sound effects that play together, one on each channel. A song is one or more patterns in a row. When a pattern ends, FES plays the next one, until it reaches one that says to stop, one that says to loop back, or an empty one.</p>
+        <p>One song plays at a time, so starting one stops the one before. Starting at an empty pattern just stops the music.</p>
+        <p>Sound effects and music share the four channels. When <a href="#api-sfx"><code>sfx</code></a> plays on a channel the song is using, you hear the sound effect there instead of the music. The song keeps its place and is heard on that channel again when the sound effect ends. <code>music(-1)</code> doesn't stop sound effects, and <code>sfx(-1)</code> doesn't stop the music.</p>
+<pre tabindex="0" role="region" aria-label="music example" data-example="api-music"><code>function _init() music(0) end
+function _update()
+  if btnp(4) then sfx(1) end
+end</code></pre>
+        <p>A song plays, and A plays a coin over it. FES can't make music yet. <kbd>Open in FES</kbd> gives the example the built-in demo's song, which starts at pattern 0 and goes round until you stop it. A new cart's patterns are all empty.</p>
+        <h4>Common mistakes</h4>
+        <ul>
+          <li>Calling <code>music(0)</code> in <code>_update</code> or <code>_draw</code>. The song starts over every frame, so you hear only its first moment. Start it once, in <code>_init</code> or when something happens.</li>
         </ul>
       </section>
 
@@ -1228,6 +1257,57 @@ return player</code></pre>
           <li><code>require("player")</code> takes the file's name without <code>.lua</code>. It runs <code>player.lua</code> once and gives back what that file returns. More is in <a href="#api-require"><code>require</code></a>.</li>
           <li><code>x</code>, <code>y</code> and <code>facing_left</code> are <code>local</code> to <code>player.lua</code>: <code>main.lua</code> can't see or change them. Only the table <code>player</code>, which the file returns, is shared.</li>
           <li><code>player.update</code> and <code>player.draw</code> are functions stored in that table, so <code>main.lua</code> calls them through the name it gave the result of <code>require</code>.</li>
+        </ul>
+      </section>
+
+      <section id="example-sound-test">
+        <h3>Sound test</h3>
+        <p>A cart for listening to what the console can do. Press ← and → to move the player over one of seven blocks, A to play that block's sound effect, and B to start and stop a song. The blocks are sound effects 0 to 6, from left to right. <kbd>Open in FES</kbd> gives the cart the built-in demo's sounds.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="The demo's sound effects">
+          <table>
+            <thead>
+              <tr><th scope="col">Sound effect</th><th scope="col">What you hear</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td>A jump: a quick rising swoop</td></tr>
+              <tr><td>1</td><td>A coin: two bright notes</td></tr>
+              <tr><td>2</td><td>A drum: a short thump</td></tr>
+              <tr><td>3</td><td>The same tune in the four pulse tones: 12.5, 25, 50 and 75 %, the part of each wave that is high. The second and the last sound alike</td></tr>
+              <tr><td>4</td><td>A low and a high note in each of the eight wave shapes: triangle, saw, square, sine, soft saw, organ, reed and buzz</td></tr>
+              <tr><td>5</td><td>The two noise tones: four long ones from low to high, a hiss, then four short ones, which sound metallic</td></tr>
+              <tr><td>6</td><td>A plain note, then what an effect can do to one: slide (glides up from the note before), vibrato (wobbles), arpeggio (runs through three notes so fast that they sound like a chord), fade in twice and fade out twice</td></tr>
+            </tbody>
+          </table>
+        </div>
+<pre tabindex="0" role="region" aria-label="Example: sound test" data-example="sound-test"><code>local sound_count = 7
+local chosen = 0
+local song_is_on = false
+
+function _init()
+  for col = 0, 23 do
+    for row = 0, 17 do mset(col, row, 0, 2) end
+  end
+  for i = 0, sound_count - 1 do mset(3 * i + 2, 10, 1, 4) end
+end
+
+function _update()
+  if btnp(0) then chosen = (chosen - 1) % sound_count end
+  if btnp(1) then chosen = (chosen + 1) % sound_count end
+  if btnp(4) then sfx(chosen) end
+  if btnp(5) then
+    song_is_on = not song_is_on
+    music(song_is_on and 0 or -1)
+  end
+end
+
+function _draw()
+  cls()
+  spr(0, 24 * chosen + 16, 72, 7)
+end</code></pre>
+        <h4>Lines worth noticing</h4>
+        <ul>
+          <li><code>btnp</code> starts a sound effect once per press. With <code>btn</code> it would start over every frame the button is held.</li>
+          <li><code>music(song_is_on and 0 or -1)</code> starts the song at pattern 0 when <code>song_is_on</code> is true, and stops it otherwise.</li>
         </ul>
       </section>
     </section>
