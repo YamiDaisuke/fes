@@ -5,15 +5,25 @@ public enum ChannelKind: Sendable {
 public struct SoundEffect: Equatable, Sendable {
     public static let stepCount = 32
 
+    public enum Effect: UInt8, CaseIterable, Sendable {
+        case none, slide, vibrato, arpeggio, fadeIn, fadeOut
+    }
+
     public struct Step: Equatable, Sendable {
         public var note: UInt8
         public var tone: UInt8
         public var volume: UInt8
+        public var effect: Effect
+        public var parameter: UInt8
 
-        public init(note: UInt8 = 0, tone: UInt8 = 0, volume: UInt8 = 0) {
+        public init(
+            note: UInt8 = 0, tone: UInt8 = 0, volume: UInt8 = 0, effect: Effect = .none, parameter: UInt8 = 0
+        ) {
             self.note = note
             self.tone = tone
             self.volume = volume
+            self.effect = effect
+            self.parameter = parameter
         }
     }
 

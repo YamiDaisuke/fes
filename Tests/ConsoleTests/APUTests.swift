@@ -4,6 +4,7 @@ import Testing
 
 private let c4: UInt8 = 36
 private let a4: UInt8 = 45
+private let c5: UInt8 = 48
 
 private func sound(_ steps: [SoundEffect.Step], ticksPerStep: UInt8) -> SoundEffect {
     var sound = SoundEffect()
@@ -82,6 +83,18 @@ private let risingVolumes = (0..<32).map { SoundEffect.Step(note: c4, volume: UI
     #expect(apu.tick().waveTable == apu.waveShapes[6].heights)
 }
 
+@Test func aNoteAndToneOutOfRangePlayTheHighestNoteAndTheLastShape() {
+    var apu = APU()
+    apu.soundEffects[0] = sound([SoundEffect.Step(note: 255, tone: 255, volume: 15)], ticksPerStep: 1)
+    apu.play(soundEffect: 0, on: 2)
+    apu.play(soundEffect: 0, on: 3)
+    let registers = apu.tick()
+    let b8 = frequency(ofNote: 95)
+    #expect(registers.channels[2].frequencyIn65536thsOfHz == b8)
+    #expect(registers.channels[3].frequencyIn65536thsOfHz == b8 * 8)
+    #expect(registers.waveTable == WaveShape.defaults[7].heights)
+}
+
 @Test func stoppingAChannelLeavesTheOthersPlaying() {
     var apu = APU()
     apu.soundEffects[0] = sound(risingVolumes, ticksPerStep: 1)
@@ -106,5 +119,93 @@ private let risingVolumes = (0..<32).map { SoundEffect.Step(note: c4, volume: UI
     for shape in WaveShape.defaults {
         #expect(shape.heights.count == 32)
         #expect(shape.heights.reduce(0) { $0 + Int($1) } == 240)
+    }
+}
+
+@Test func anArpeggioPlaysItsThreeNotesInTurn() {
+    let arpeggio = SoundEffect.Step(note: c4, volume: 15, effect: .arpeggio, parameter: 0x47)
+    let played = play(sound([arpeggio], ticksPerStep: 4), ticks: 4)
+    #expect(played.map(\.frequencyIn65536thsOfHz) == [c4, c4 + 4, c4 + 7, c4].map(frequency))
+}
+
+@Test(arguments: [(c4, c5), (c5, c4)])
+func aSlideMovesOneWayAndArrivesOnTheStepsLastTick(from start: UInt8, to target: UInt8) {
+    let slide = sound([
+        SoundEffect.Step(note: start, volume: 15),
+        SoundEffect.Step(note: target, volume: 15, effect: .slide),
+    ], ticksPerStep: 8)
+    let glide = play(slide, ticks: 16)[7...].map(\.frequencyIn65536thsOfHz)
+    #expect(glide == (start < target ? glide.sorted() : glide.sorted(by: >)))
+    #expect(Set(glide).count == 9)
+    #expect(glide.last == frequency(ofNote: target))
+}
+
+@Test func aSlideShorterThanItsStepArrivesEarlyAndHolds() {
+    let slide = sound([
+        SoundEffect.Step(note: c4, volume: 15),
+        SoundEffect.Step(note: c5, volume: 15, effect: .slide, parameter: 3),
+    ], ticksPerStep: 6)
+    let glide = play(slide, ticks: 12)[6...].map(\.frequencyIn65536thsOfHz)
+    #expect(glide[1] < frequency(ofNote: c5))
+    #expect(glide[2...].allSatisfy { $0 == frequency(ofNote: c5) })
+}
+
+@Test func aSlideStartsFromTheLastNoteHeard() {
+    let slide = sound([
+        SoundEffect.Step(note: c4, volume: 15, effect: .slide),
+        SoundEffect.Step(note: 90),
+        SoundEffect.Step(note: c5, volume: 15, effect: .slide),
+    ], ticksPerStep: 2)
+    let played = play(slide, ticks: 6).map(\.frequencyIn65536thsOfHz)
+    let fSharp4 = c4 + 6
+    #expect(played[0...1] == [frequency(ofNote: c4), frequency(ofNote: c4)])
+    #expect(played[4...5] == [frequency(ofNote: fSharp4), frequency(ofNote: c5)])
+}
+
+@Test func aVibratoWobblesEvenlyAroundItsNoteAcrossSteps() {
+    let vibrato = SoundEffect.Step(note: a4, volume: 15, effect: .vibrato, parameter: 0x4F)
+    let played = play(sound([vibrato, vibrato, vibrato, vibrato], ticksPerStep: 2), ticks: 8)
+    let hertz = played.map { Double($0.frequencyIn65536thsOfHz) / 65536 }
+    #expect(hertz[0] == 440 && hertz[4] == 440)
+    #expect(hertz[1...3].allSatisfy { $0 > 440 })
+    #expect(hertz[5...7].allSatisfy { $0 < 440 })
+    #expect(abs(hertz.max()! * hertz.min()! / (440 * 440) - 1) < 0.001)
+}
+
+@Test func aVibratoStartsOnItsNoteAfterAnyOtherStep() {
+    let vibrato = SoundEffect.Step(note: a4, volume: 15, effect: .vibrato, parameter: 0x4F)
+    let plain = SoundEffect.Step(note: a4, volume: 15)
+    let played = play(sound([vibrato, plain, vibrato], ticksPerStep: 2), ticks: 6)
+    #expect(played[4].frequencyIn65536thsOfHz == frequency(ofNote: a4))
+}
+
+@Test(arguments: [
+    (SoundEffect.Effect.fadeOut, 0, [15, 12, 9, 6, 3, 0]),
+    (.fadeOut, 4, [15, 10, 5, 0, 0, 0]),
+    (.fadeOut, 7, [15, 12, 9, 6, 3, 0]),
+    (.fadeIn, 0, [0, 3, 6, 9, 12]),
+    (.fadeIn, 3, [0, 5, 10, 15, 15]),
+] as [(SoundEffect.Effect, UInt8, [UInt8])])
+func aFadeTakesItsParameterInTicksOrTheWholeStep(effect: SoundEffect.Effect, parameter: UInt8, volumes: [UInt8]) {
+    let fade = SoundEffect.Step(note: c4, volume: 15, effect: effect, parameter: parameter)
+    let played = play(sound([fade], ticksPerStep: UInt8(volumes.count)), ticks: volumes.count)
+    #expect(played.map(\.volume) == volumes)
+}
+
+@Test(arguments: SoundEffect.Effect.allCases)
+func aStepWithoutVolumeIsSilentWithEveryEffect(effect: SoundEffect.Effect) {
+    let silent = SoundEffect.Step(note: c4, effect: effect, parameter: 0x34)
+    #expect(play(sound([silent], ticksPerStep: 6), ticks: 6).allSatisfy { $0.volume == 0 })
+}
+
+@Test(arguments: SoundEffect.Effect.allCases, [0x00, 0x01, 0xFF] as [UInt8])
+func everyEffectStaysBetweenTheLowestAndHighestNote(effect: SoundEffect.Effect, parameter: UInt8) {
+    let steps = (0..<32).map {
+        SoundEffect.Step(note: $0 % 2 == 0 ? 0 : 95, volume: 15, effect: effect, parameter: parameter)
+    }
+    let range = frequency(ofNote: 0)...frequency(ofNote: 95)
+    for ticksPerStep in [1, 3] as [UInt8] {
+        let played = play(sound(steps, ticksPerStep: ticksPerStep), ticks: 32 * Int(ticksPerStep))
+        #expect(played.allSatisfy { range.contains($0.frequencyIn65536thsOfHz) })
     }
 }
