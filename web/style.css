@@ -90,7 +90,8 @@ body[data-crt="on"] #game-view[data-scanlines] #screen-crt {
     linear-gradient(transparent calc(100% - var(--crt-band)), var(--crt-scanline) 0) 0 0 / 100% var(--crt-pixel),
     linear-gradient(to right, var(--crt-red) var(--crt-band), var(--crt-green) 0 calc(100% - var(--crt-band)), var(--crt-blue) 0) 0 0 / var(--crt-pixel) 100%;
 }
-#bezel-strip { display: flex; align-items: center; gap: calc(4 * var(--u)); margin: 0; padding: calc(2 * var(--u)) 0; font: var(--type-ui); }
+/* fitCanvas measures the bezel around a 192 px canvas, so a wider strip would count as chrome and shrink the screen. */
+#bezel-strip { contain: inline-size; display: flex; align-items: center; gap: calc(4 * var(--u)); margin: 0; padding: calc(2 * var(--u)) 0; font: var(--type-ui); }
 #badge { margin-left: auto; padding: 0 calc(2 * var(--u)); color: var(--ink); background: var(--pink); }
 #cart-error {
   position: absolute; top: calc(4 * var(--u)); left: calc(4 * var(--u)); right: calc(4 * var(--u)); margin: 0;

@@ -28,6 +28,7 @@ func frame(heldButtons: UInt32) -> UnsafeRawPointer {
     } else if shownView == .shelf {
         respondToShelfButtons(input)
     }
+    postAudioFrame()
     // Valid until the next frame(): only frame() writes this private global, so its storage can't move before JS blits it.
     return framebuffer.rgba.withUnsafeBytes { $0.baseAddress! }
 }
