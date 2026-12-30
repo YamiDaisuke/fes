@@ -6,6 +6,7 @@ const mostFramesPerCallback = 4;
 const tickCheckMs = 10_000;
 const busyFrameMs = 8;
 const tapsShown = 10;
+const triangleWave = Array.from({ length: 32 }, (_, i) => Math.min(i, 31 - i));
 
 export function apuRegisters(channels, waveTable = []) {
   const registers = new Uint8Array(56);
@@ -59,11 +60,32 @@ function send(registers, onAnswer = null) {
   post(registers);
 }
 
+function isPressed(key) {
+  return key.getAttribute("aria-pressed") === "true";
+}
+
+function togglePressed(key) {
+  key.setAttribute("aria-pressed", String(!isPressed(key)));
+}
+
 const tone = { hz: 440, volume: 0, duty: 2 };
+const channelKeys = document.querySelectorAll("[data-channel]");
+const shortNoiseKey = document.getElementById("short-noise");
 let tickCheckRunning = false;
 
+function currentRegisters() {
+  const [pulse1Volume, pulse2Volume, waveVolume, noiseVolume] = Array.from(channelKeys, (key) => (isPressed(key) ? tone.volume : 0));
+  const channels = [
+    { hz: tone.hz, volume: pulse1Volume, tone: tone.duty },
+    { hz: tone.hz * 1.5, volume: pulse2Volume, tone: tone.duty },
+    { hz: tone.hz / 2, volume: waveVolume, tone: 0 },
+    { hz: tone.hz * 16, volume: noiseVolume, tone: isPressed(shortNoiseKey) ? 1 : 0 },
+  ];
+  return apuRegisters(channels, triangleWave);
+}
+
 function playTone(onAnswer) {
-  send(apuRegisters([{ hz: tone.hz, volume: tone.volume, tone: tone.duty }]), onAnswer);
+  send(currentRegisters(), onAnswer);
 }
 
 for (const key of document.querySelectorAll("[data-hz]")) {
@@ -85,6 +107,12 @@ for (const key of dutyKeys) {
     playTone();
   });
 }
+for (const key of [...channelKeys, shortNoiseKey]) {
+  key.addEventListener("click", () => {
+    togglePressed(key);
+    playTone();
+  });
+}
 
 function showReadouts() {
   if (!context) return;
@@ -101,9 +129,7 @@ async function synthReady() {
 }
 
 const busyFramesKey = document.getElementById("busy-frames");
-busyFramesKey.addEventListener("click", () => {
-  busyFramesKey.setAttribute("aria-pressed", String(busyFramesKey.getAttribute("aria-pressed") !== "true"));
-});
+busyFramesKey.addEventListener("click", () => togglePressed(busyFramesKey));
 
 const tickResult = document.getElementById("tick-result");
 document.getElementById("tick-start").addEventListener("click", async () => {
@@ -115,7 +141,7 @@ document.getElementById("tick-start").addEventListener("click", async () => {
 });
 
 function runTickCheck() {
-  const busyFrames = busyFramesKey.getAttribute("aria-pressed") === "true";
+  const busyFrames = isPressed(busyFramesKey);
   const arrivals = [];
   let posts = 0;
   let finished = false;
@@ -139,7 +165,7 @@ function runTickCheck() {
         const busyUntil = performance.now() + busyFrameMs;
         while (performance.now() < busyUntil) {}
       }
-      send(apuRegisters([{ hz: tone.hz, volume: tone.volume, tone: tone.duty }]), recordArrival);
+      send(currentRegisters(), recordArrival);
       posts += 1;
     }
     owedMs = framesDue > mostFramesPerCallback ? 0 : owedMs - framesDue * framePeriod;
