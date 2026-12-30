@@ -11,23 +11,15 @@ public enum Duty: UInt8 {
     }
 }
 
-// Four channels at ±15 (T68) must mix inside −1…1.
-let levelsPerUnit: Float = 64
+let maxAmplitude: Int32 = 15
 
-public struct PulseChannel {
-    public var frequencyIn65536thsOfHz: UInt32 = 0
-    public var volume: UInt8 = 0
-    public var duty: Duty = .half
+struct PulseChannel {
     private var phase: UInt32 = 0
 
-    public init() {}
-
-    public mutating func render(into samples: inout [Float], sampleRate: UInt32) {
-        let step = UInt32(truncatingIfNeeded: (UInt64(frequencyIn65536thsOfHz) << 16) / UInt64(sampleRate))
-        let high = Float(min(volume, 15)) / levelsPerUnit
-        for index in samples.indices {
-            samples[index] = phase < duty.highPhaseLimit ? high : -high
-            phase &+= step
-        }
+    mutating func nextLevel(_ registers: ChannelRegisters, phaseStep: UInt32) -> Int32 {
+        let duty = Duty(rawValue: registers.tone & 3)!
+        let amplitude = phase < duty.highPhaseLimit ? maxAmplitude : -maxAmplitude
+        phase &+= phaseStep
+        return amplitude * registers.clampedVolume
     }
 }

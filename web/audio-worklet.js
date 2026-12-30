@@ -1,5 +1,5 @@
-// The size of `registers` in Sources/SynthWasm/SynthWasm.swift, so an oversized write throws instead of overwriting the wasm heap.
-const registerByteCount = 6;
+// APURegisters.byteCount in Sources/Synth/APURegisters.swift, so an oversized write throws instead of overwriting the wasm heap.
+const registerByteCount = 56;
 
 class SynthProcessor extends AudioWorkletProcessor {
   constructor(options) {
