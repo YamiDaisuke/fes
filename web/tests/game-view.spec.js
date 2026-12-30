@@ -42,6 +42,7 @@ for (const { width, height, scale, installHint } of VIEWPORTS) {
         screen: box(document.getElementById("screen")),
         crtOverlay: box(document.getElementById("screen-crt")),
         crtKey: box(document.getElementById("crt-toggle")),
+        soundKey: box(document.getElementById("sound-toggle")),
         badge: box(document.getElementById("badge")),
         keys: [...document.querySelectorAll("#pad button[data-buttons]")].map((key) => ({ name: key.dataset.buttons, ...box(key) })),
         scrolls: document.scrollingElement.scrollHeight > innerHeight || document.scrollingElement.scrollWidth > innerWidth,
@@ -54,12 +55,14 @@ for (const { width, height, scale, installHint } of VIEWPORTS) {
     expect(boxes.scanlines).toBe(scale >= 3);
     expect(boxes.scrolls).toBe(false);
     expect(Math.min(boxes.crtKey.width, boxes.crtKey.height), "CRT key hit area").toBeGreaterThanOrEqual(44);
+    expect(Math.min(boxes.soundKey.width, boxes.soundKey.height), "Sound key hit area").toBeGreaterThanOrEqual(44);
     for (const key of boxes.keys) {
       expect(intersects(key, boxes.bezel), `${key.name} overlaps the bezel`).toBe(false);
       expect(intersects(key, boxes.crtKey), `${key.name} overlaps the CRT key`).toBe(false);
+      expect(intersects(key, boxes.soundKey), `${key.name} overlaps the Sound key`).toBe(false);
       expect(Math.min(key.width, key.height), `${key.name} hit area`).toBeGreaterThanOrEqual(44);
     }
-    for (const [name, box] of [["bezel", boxes.bezel], ["screen", boxes.screen], ["badge", boxes.badge], ["CRT key", boxes.crtKey], ...boxes.keys.map((key) => [key.name, key])]) {
+    for (const [name, box] of [["bezel", boxes.bezel], ["screen", boxes.screen], ["badge", boxes.badge], ["CRT key", boxes.crtKey], ["Sound key", boxes.soundKey], ...boxes.keys.map((key) => [key.name, key])]) {
       expect([box.x, box.y, box.width, box.height].every(Number.isInteger), `${name} sits on whole pixels: ${JSON.stringify(box)}`).toBe(true);
     }
   });

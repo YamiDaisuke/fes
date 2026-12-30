@@ -8,9 +8,11 @@ import { createCodeEditor } from "./code-editor.js";
 import { createArtView } from "./art-view.js";
 import { startPWA } from "./pwa.js";
 import { startCRTSwitch } from "./crt.js";
+import { startSoundKey } from "./sound-key.js";
 
 startPWA();
 startCRTSwitch();
+startSoundKey();
 
 const canvas = document.getElementById("screen");
 const bezel = document.getElementById("bezel");
