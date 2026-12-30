@@ -3,7 +3,7 @@ const synthModule = WebAssembly.compileStreaming(fetch(new URL("synth.wasm", imp
 export let context = null;
 export let synthNode = null;
 
-let isSoundOn = true;
+let soundGain = 1;
 let muteNode = null;
 
 export async function createSynthNode(audioContext, destination = audioContext.destination) {
@@ -18,12 +18,8 @@ export function post(frame, bytes, wantsAnswer = false) {
 }
 
 export function setSoundOn(on) {
-  isSoundOn = on;
-  if (muteNode) muteNode.gain.value = gainFor(on);
-}
-
-function gainFor(on) {
-  return on ? 1 : 0;
+  soundGain = on ? 1 : 0;
+  if (muteNode) muteNode.gain.value = soundGain;
 }
 
 // WebKit counts only these as user activation; a touch pointerdown isn't one.
@@ -36,7 +32,7 @@ async function unlock() {
   }
   context = new AudioContext();
   context.resume();
-  muteNode = new GainNode(context, { gain: gainFor(isSoundOn) });
+  muteNode = new GainNode(context, { gain: soundGain });
   muteNode.connect(context.destination);
   synthNode = await createSynthNode(context, muteNode);
 }
