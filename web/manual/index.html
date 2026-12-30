@@ -426,7 +426,7 @@ stack traceback:
       <p>Export your carts now and then, and keep the files in iCloud Drive or on another device.</p>
 
       <h3>What is in a <code>.fes</code></h3>
-      <p>A <code>.fes</code> file is a zip of text files, so you can unzip it and read them: <code>cart.json</code> with the cart's name, <code>main.lua</code> and the other code files, <code>background.tiles</code>, <code>sprites.tiles</code>, <code>palettes.pal</code>, <code>main-palette.hex</code>, <code>back.map</code>, <code>front.map</code> and <code>window.map</code> (the back layer, the front layer and the window), and <code>label.hex</code> when the cart has a label. FES doesn't read a zip made by Files' Compress: <code>… is compressed; FES reads .fes files it exported</code>.</p>
+      <p>A <code>.fes</code> file is a zip of text files, so you can unzip it and read them: <code>cart.json</code> with the cart's name, <code>main.lua</code> and the other code files, <code>background.tiles</code>, <code>sprites.tiles</code>, <code>palettes.pal</code>, <code>main-palette.hex</code>, <code>back.map</code>, <code>front.map</code> and <code>window.map</code> (the back layer, the front layer and the window), <code>sounds.sfx</code>, <code>waves.hex</code> and <code>music.song</code> (the sound effects, the wave shapes and the music), and <code>label.hex</code> when the cart has a label. FES doesn't read a zip made by Files' Compress: <code>… is compressed; FES reads .fes files it exported</code>.</p>
     </section>
 
     <section id="lua">
@@ -1219,7 +1219,7 @@ return player</code></pre>
       <ul>
         <li>A cart shown on the shelf as "Damaged cart" says, when you select it, <code>This cart's cart.json is missing or can't be read, so it can only be deleted.</code></li>
         <li>Any other broken file shows when you Play or Edit the cart, such as <code>Can't load: sprites.tiles line 3: expected 128 digits, found 2</code></li>
-        <li>Import refuses a broken file with <code>Can't import my-game.fes: …</code>, and a file from a newer FES with <code>Can't import my-game.fes: cart.json: This cart was made with a newer FES (format 9); this FES reads format 5.</code></li>
+        <li>Import refuses a broken file with <code>Can't import my-game.fes: …</code>, and a file from a newer FES with <code>Can't import my-game.fes: cart.json: This cart was made with a newer FES (format 9); this FES reads format 6.</code></li>
       </ul>
       <p>What to do: import your last export of the cart, then delete the damaged one.</p>
 

@@ -1,10 +1,11 @@
-private let formatVersion = 5
+private let formatVersion = 6
 private let firstFormatWithMainPalette = 2
 private let firstFormatWithLayers = 5
+private let firstFormatWithSounds = 6
 private let longestName = 64
 
 extension Cart {
-    public static let fixedFileNames = ["cart.json", "main.lua", "background.tiles", "sprites.tiles", "main-palette.hex", "palettes.pal", "back.map", "front.map", "window.map", "label.hex"]
+    public static let fixedFileNames = ["cart.json", "main.lua", "background.tiles", "sprites.tiles", "main-palette.hex", "palettes.pal", "back.map", "front.map", "window.map", "sounds.sfx", "waves.hex", "music.song", "label.hex"]
     public static let olderFormatFileNames = ["map.map"]
     public static let fixedFileNamesRead = fixedFileNames + olderFormatFileNames
 
@@ -27,6 +28,12 @@ extension Cart {
             }
         } else {
             backMap = try parseOlderFormatMap(fileText("map.map", in: files), file: "map.map")
+        }
+        if cartJSON.format >= firstFormatWithSounds {
+            soundEffects = try parseSoundEffects(fileText("sounds.sfx", in: files), file: "sounds.sfx")
+            waveShapes = try parseWaveShapes(fileText("waves.hex", in: files), file: "waves.hex")
+            musicPatterns = try parseMusicPatterns(
+                fileText("music.song", in: files), file: "music.song", soundEffects: soundEffects)
         }
         if let text = files["label.hex"] {
             label = try parseLabel(withoutByteOrderMark(text), file: "label.hex")
@@ -60,6 +67,9 @@ extension Cart {
             "back.map": mapText(backMap),
             "front.map": mapText(frontMap),
             "window.map": mapText(windowMap),
+            "sounds.sfx": soundEffectsText(soundEffects),
+            "waves.hex": waveShapesText(waveShapes),
+            "music.song": musicPatternsText(musicPatterns),
         ]
         if let label {
             files["label.hex"] = labelText(label)

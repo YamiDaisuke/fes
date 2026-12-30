@@ -17,6 +17,9 @@ func sampleCart() -> Cart {
     cart.frontMap[column: 3, row: 3] = Tilemap.Cell(
         tile: 4, palette: 4, isFlippedHorizontally: true, isFlippedVertically: true)
     cart.windowMap[column: 31, row: 0] = Tilemap.Cell(tile: 0x9c, palette: 6)
+    cart.soundEffects = sampleSoundEffects()
+    cart.waveShapes = sampleWaveShapes()
+    cart.musicPatterns = sampleMusicPatterns()
     return cart
 }
 
@@ -60,8 +63,26 @@ func threeFileCart() -> Cart {
     return try! Cart(files: sampleCart().files.merging(otherCodeFiles) { $1 })
 }
 
-func formatFourFiles(of cart: Cart) -> [String: String] {
+func formatFiveFiles(of cart: Cart) -> [String: String] {
     var files = cart.files
+    files["cart.json"] = files["cart.json"]!.replacing("\"format\" : 6", with: "\"format\" : 5")
+    files["sounds.sfx"] = nil
+    files["waves.hex"] = nil
+    files["music.song"] = nil
+    return files
+}
+
+func cartLoadedFromFormatFiveFiles(of cart: Cart) -> Cart {
+    let silent = Cart(name: "", mainLua: "")
+    var loaded = cart
+    loaded.soundEffects = silent.soundEffects
+    loaded.waveShapes = silent.waveShapes
+    loaded.musicPatterns = silent.musicPatterns
+    return loaded
+}
+
+func formatFourFiles(of cart: Cart) -> [String: String] {
+    var files = formatFiveFiles(of: cart)
     files["cart.json"] = files["cart.json"]!.replacing("\"format\" : 5", with: "\"format\" : 4")
     files["back.map"] = nil
     files["front.map"] = nil
@@ -73,7 +94,7 @@ func formatFourFiles(of cart: Cart) -> [String: String] {
 }
 
 func cartLoadedFromFormatFourFiles(of cart: Cart) -> Cart {
-    var loaded = cart
+    var loaded = cartLoadedFromFormatFiveFiles(of: cart)
     loaded.backMap = Tilemap()
     loaded.backMap[column: 31, row: 31] = Tilemap.Cell(tile: 255, palette: 7)
     loaded.frontMap = Tilemap()

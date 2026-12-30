@@ -136,7 +136,7 @@ async function openWideMapAtZoom4(page) {
   await page.locator("#cart-import-file").setInputFiles({
     name: "wide.fes",
     mimeType: "application/zip",
-    buffer: storedZip({ ...demoFiles, "cart.json": '{"format": 5, "name": "Wide map"}', "back.map": backMap }),
+    buffer: storedZip({ ...demoFiles, "cart.json": '{"format": 6, "name": "Wide map"}', "back.map": backMap }),
   });
   await expect(page.locator("#cart-status")).toHaveText("Imported Wide map as a new cart.");
   await loadCartFromShelf(page, "Wide map");

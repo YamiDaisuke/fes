@@ -67,9 +67,11 @@ private func refusal(cartJSON: String) -> String? {
 @Test func crlfAndUppercaseHexLoadTheSameAsLfAndLowercase() throws {
     let cart = sampleCart()
     var files = cart.files
-    for name in ["background.tiles", "sprites.tiles", "main-palette.hex", "palettes.pal", "back.map", "front.map", "window.map"] {
+    for name in ["background.tiles", "sprites.tiles", "main-palette.hex", "palettes.pal", "back.map", "front.map", "window.map", "waves.hex", "music.song"] {
         files[name] = files[name]!.uppercased().replacing("\n", with: "\r\n")
     }
+    files["sounds.sfx"] = files["sounds.sfx"]!.uppercased().replacing("\n", with: "\r\n")
+        .replacing("P", with: "p").replacing("W", with: "w").replacing("N", with: "n")
     files["cart.json"] = cart.files["cart.json"]!.replacing("\n", with: "\r\n")
     #expect(try Cart(files: files) == cart)
 }
@@ -176,11 +178,11 @@ private func refusal(cartJSON: String) -> String? {
 @Test func badCartJSONIsRefused() {
     #expect(refusal(cartJSON: "{\"format\": 1, \"name\": ") == "cart.json: not valid JSON")
     #expect(
-        refusal(cartJSON: "{\"format\": 6, \"name\": \"Room\"}")
-            == "cart.json: This cart was made with a newer FES (format 6); this FES reads format 5.")
+        refusal(cartJSON: "{\"format\": 7, \"name\": \"Room\"}")
+            == "cart.json: This cart was made with a newer FES (format 7); this FES reads format 6.")
     #expect(
-        refusal(cartJSON: "{\"format\": 6, \"title\": \"Room\"}")
-            == "cart.json: This cart was made with a newer FES (format 6); this FES reads format 5.")
+        refusal(cartJSON: "{\"format\": 7, \"title\": \"Room\"}")
+            == "cart.json: This cart was made with a newer FES (format 7); this FES reads format 6.")
     #expect(refusal(cartJSON: "{\"format\": 1, \"name\": \" \\t \"}") == "cart.json: the name is empty")
     #expect(refusal(cartJSON: "{\"format\": 1, \"name\": \"\\u200b\\u200b\"}") == "cart.json: the name is empty")
 }
@@ -238,12 +240,12 @@ private func refusal(cartJSON: String) -> String? {
 
 @Test func cartJSONNameWithAControlCharacterIsWrittenEscaped() {
     let cart = Cart(name: "a\tb\u{1f}c", mainLua: "")
-    #expect(cart.files["cart.json"] == "{\n  \"format\" : 5,\n  \"name\" : \"a\\tb\\u001fc\"\n}\n")
+    #expect(cart.files["cart.json"] == "{\n  \"format\" : 6,\n  \"name\" : \"a\\tb\\u001fc\"\n}\n")
 }
 
 @Test func cartJSONNameEscapesQuotesBackslashesAndShortFormControlsButNotNonASCII() {
     let cart = Cart(name: "\u{8}\u{c}\"\\é🎮", mainLua: "")
-    #expect(cart.files["cart.json"] == "{\n  \"format\" : 5,\n  \"name\" : \"\\b\\f\\\"\\\\é🎮\"\n}\n")
+    #expect(cart.files["cart.json"] == "{\n  \"format\" : 6,\n  \"name\" : \"\\b\\f\\\"\\\\é🎮\"\n}\n")
 }
 
 @Test func invalidStringsInCartJSONAreRefused() {
@@ -277,8 +279,8 @@ private func refusal(cartJSON: String) -> String? {
     let extra = "\"palette\": [[1, -2.5e-3], {\"a\": null, \"b\": false}, true, \"\\u0041\"]"
     #expect(try parseCartJSON("{\"format\": 1, \(extra), \"name\": \"Room\"}").name == "Room")
     #expect(
-        refusal(cartJSON: "{\(extra), \"format\": 6}")
-            == "cart.json: This cart was made with a newer FES (format 6); this FES reads format 5.")
+        refusal(cartJSON: "{\(extra), \"format\": 7}")
+            == "cart.json: This cart was made with a newer FES (format 7); this FES reads format 6.")
 }
 
 @Test func deeplyNestedCartJSONIsRefusedWithoutCrashing() {
@@ -325,24 +327,39 @@ private func formatOneFiles(of cart: Cart) -> [String: String] {
     #expect(refusal(files) == "main-palette.hex: file is missing")
 }
 
-@Test func formatOneCartLoadsWithTheDefaultMainPaletteAndIsWrittenAsFormatFive() throws {
+@Test func formatOneCartLoadsWithTheDefaultMainPaletteAndIsWrittenAsFormatSix() throws {
     var cart = sampleCart()
     cart.mainPalette = MainPalette()
     let loaded = try Cart(files: formatOneFiles(of: cart))
     #expect(loaded == cartLoadedFromFormatFourFiles(of: cart))
-    #expect(loaded.files["cart.json"]!.contains("\"format\" : 5"))
+    #expect(loaded.files["cart.json"]!.contains("\"format\" : 6"))
 }
 
-@Test func formatFourCartLoadsItsMapAsTheBackLayerAndIsWrittenAsFormatFive() throws {
+@Test func formatFourCartLoadsItsMapAsTheBackLayerAndIsWrittenAsFormatSix() throws {
     let loaded = try Cart(files: formatFourFiles(of: sampleCart()))
     #expect(loaded == cartLoadedFromFormatFourFiles(of: sampleCart()))
     #expect(!loaded.fileNames.contains("map.map"))
     #expect(loaded.files["map.map"] == nil)
-    #expect(loaded.files["cart.json"]!.contains("\"format\" : 5"))
+    #expect(loaded.files["cart.json"]!.contains("\"format\" : 6"))
 }
 
 @Test func formatOneCartIgnoresAMainPaletteFile() throws {
     var files = formatOneFiles(of: sampleCart())
     files["main-palette.hex"] = "not a palette"
     #expect(try Cart(files: files).mainPalette == MainPalette())
+}
+
+@Test func formatFiveCartLoadsSilentEvenWithSoundFilesAndIsWrittenAsFormatSix() throws {
+    var files = formatFiveFiles(of: sampleCart())
+    files["sounds.sfx"] = "left by a save that was cut off"
+    let loaded = try Cart(files: files)
+    #expect(loaded == cartLoadedFromFormatFiveFiles(of: sampleCart()))
+    #expect(loaded.files["cart.json"]!.contains("\"format\" : 6"))
+}
+
+@Test(arguments: ["sounds.sfx", "waves.hex", "music.song"])
+func formatSixCartWithoutASoundFileIsRefused(file: String) {
+    var files = sampleCart().files
+    files[file] = nil
+    #expect(refusal(files) == "\(file): file is missing")
 }

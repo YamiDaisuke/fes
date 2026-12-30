@@ -50,13 +50,13 @@ private func names(_ cart: Cart) -> [String] {
     #expect(try Cart(files: files).codeFiles[1].text == "a = 1\nb = 2\nc = 3\n")
 }
 
-@Test func formatTwoCartLoadsTheSameAndIsWrittenAsFormatFive() throws {
+@Test func formatTwoCartLoadsTheSameAndIsWrittenAsFormatSix() throws {
     let cart = sampleCart()
     var files = formatFourFiles(of: cart)
     files["cart.json"] = files["cart.json"]!.replacing("\"format\" : 4", with: "\"format\" : 2")
     let loaded = try Cart(files: files)
     #expect(loaded == cartLoadedFromFormatFourFiles(of: cart))
-    #expect(loaded.files["cart.json"]!.contains("\"format\" : 5"))
+    #expect(loaded.files["cart.json"]!.contains("\"format\" : 6"))
 }
 
 @Test func fileEndingInLuaWithABadNameIsRefusedNotIgnored() {

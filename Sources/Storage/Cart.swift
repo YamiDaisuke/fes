@@ -11,6 +11,9 @@ public struct Cart: Equatable {
     public var backMap = Tilemap()
     public var frontMap = Tilemap()
     public var windowMap = Tilemap()
+    public var soundEffects = [SoundEffect](repeating: SoundEffect(), count: APU.soundEffectCount)
+    public var waveShapes = WaveShape.defaults
+    public var musicPatterns = [MusicPattern](repeating: MusicPattern(), count: APU.musicPatternCount)
     public var label: CartLabel?
 
     public init(name: String, mainLua: String) {
