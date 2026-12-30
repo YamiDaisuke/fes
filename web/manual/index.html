@@ -895,7 +895,7 @@ function _draw() cls() spr(0, 92, y, 7) end</code></pre>
             </tbody>
           </table>
         </div>
-        <p>Returns nothing. A <dfn>pattern</dfn> is a short stretch of music: up to four sound effects that play together, one on each channel. A song is one or more patterns in a row. When a pattern ends, FES plays the next one, until it reaches one that says to stop, one that says to loop back, or an empty one.</p>
+        <p>Returns nothing. A <dfn>pattern</dfn> is a short stretch of music: up to four sound effects that play together, one on each channel. A song is one or more patterns in a row. When a pattern ends, FES plays the next one. The song stops after a pattern marked as its last, or when the next one is empty. A pattern can also send the song back to an earlier one, so that it loops.</p>
         <p>One song plays at a time, so starting one stops the one before. Starting at an empty pattern just stops the music.</p>
         <p>Sound effects and music share the four channels. When <a href="#api-sfx"><code>sfx</code></a> plays on a channel the song is using, you hear the sound effect there instead of the music. The song keeps its place and is heard on that channel again when the sound effect ends. <code>music(-1)</code> doesn't stop sound effects, and <code>sfx(-1)</code> doesn't stop the music.</p>
 <pre tabindex="0" role="region" aria-label="music example" data-example="api-music"><code>function _init() music(0) end
@@ -1262,7 +1262,7 @@ return player</code></pre>
 
       <section id="example-sound-test">
         <h3>Sound test</h3>
-        <p>A cart for listening to what the console can do. Press ← and → to move the player over one of seven blocks, A to play that block's sound effect, and B to start and stop a song. The blocks are sound effects 0 to 6, from left to right. <kbd>Open in FES</kbd> gives the cart the built-in demo's sounds.</p>
+        <p>A cart for listening to what the console can do. Press ← and → to move the player from block to block, A to play that block's sound effect, and B to start and stop a song. The blocks are sound effects 0 to 6, from left to right. <kbd>Open in FES</kbd> gives the cart the built-in demo's sounds.</p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="The demo's sound effects">
           <table>
             <thead>
@@ -1274,12 +1274,12 @@ return player</code></pre>
               <tr><td>2</td><td>A drum: a short thump</td></tr>
               <tr><td>3</td><td>The same tune in the four pulse tones: 12.5, 25, 50 and 75 %, the part of each wave that is high. The second and the last sound alike</td></tr>
               <tr><td>4</td><td>A low and a high note in each of the eight wave shapes: triangle, saw, square, sine, soft saw, organ, reed and buzz</td></tr>
-              <tr><td>5</td><td>The two noise tones: four long ones from low to high, a hiss, then four short ones, which sound metallic</td></tr>
+              <tr><td>5</td><td>The two noise tones: long noise, a hiss, four times from low to high, then short noise, which sounds metallic, the same way</td></tr>
               <tr><td>6</td><td>A plain note, then what an effect can do to one: slide (glides up from the note before), vibrato (wobbles), arpeggio (runs through three notes so fast that they sound like a chord), fade in twice and fade out twice</td></tr>
             </tbody>
           </table>
         </div>
-<pre tabindex="0" role="region" aria-label="Example: sound test" data-example="sound-test"><code>local sound_count = 7
+<pre tabindex="0" role="region" aria-label="Example: sound test" data-example="sound-test"><code>local count = 7
 local chosen = 0
 local song_is_on = false
 
@@ -1287,12 +1287,14 @@ function _init()
   for col = 0, 23 do
     for row = 0, 17 do mset(col, row, 0, 2) end
   end
-  for i = 0, sound_count - 1 do mset(3 * i + 2, 10, 1, 4) end
+  for i = 0, count - 1 do
+    mset(3 * i + 2, 10, 1, 4)
+  end
 end
 
 function _update()
-  if btnp(0) then chosen = (chosen - 1) % sound_count end
-  if btnp(1) then chosen = (chosen + 1) % sound_count end
+  if btnp(0) then chosen = (chosen - 1) % count end
+  if btnp(1) then chosen = (chosen + 1) % count end
   if btnp(4) then sfx(chosen) end
   if btnp(5) then
     song_is_on = not song_is_on
