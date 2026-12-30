@@ -106,6 +106,15 @@ private func refusal(cartJSON: String) -> String? {
     #expect(refusal(files) == "sprites.tiles line 128: expected 128 lines, found 127")
 }
 
+@Test func refusalShowsOnlyTheStartOfAVeryLongBadValue() {
+    let marks = String(repeating: "\u{301}", count: 1000)
+    let line = "8" + marks + String(repeating: "0", count: 127)
+    let reason = "column 1: expected a color 0–7, found 8" + marks
+    #expect(
+        refusal(changing: "background.tiles", line: 1, to: line)
+            == "background.tiles line 1: " + String(reason.unicodeScalars.prefix(200)) + "…")
+}
+
 @Test func malformedMapFilesAreRefusedNamingTheFileAndLine() {
     let emptyRow = String(repeating: "0000 ", count: 127) + "0000"
     var files = sampleCart().files
