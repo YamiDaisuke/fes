@@ -171,6 +171,13 @@ func loopBackWithoutALoopStartReturnsToWhereTheSongBeganNotIntoTheSongBefore(end
     #expect(heard() == [6, 5])
 }
 
+@Test func aDrumDoesNotChangeWhichPulseSoundEffectIsReplacedNext() {
+    var apu = apuWhereVolumeIsTheSoundEffectNumber()
+    apu.soundEffects[4].kind = .noise
+    for soundEffect in [1, 2, 4, 3] { apu.play(soundEffect: soundEffect) }
+    #expect(apu.tick().channels.map(\.volume) == [3, 2, 0, 4])
+}
+
 @Test func aPulseSoundEffectAvoidsTheChannelMusicIsUsingWhenItCan() {
     var apu = apuWhereVolumeIsTheSoundEffectNumber([0: pattern([1])])
     apu.startMusic(at: 0)
