@@ -179,6 +179,17 @@ func loopBackWithoutALoopStartReturnsToWhereTheSongBeganNotIntoTheSongBefore(end
     #expect(apu.tick().channels.map(\.volume) == [9, 8, 0, 0])
 }
 
+@Test func aPulseSoundEffectCoversMusicRatherThanCuttingOffAnOlderSoundEffect() {
+    var apu = apuWhereVolumeIsTheSoundEffectNumber([0: pattern([1, 2])])
+    apu.soundEffects[8] = sound(volume: 8, onSteps: [0])
+    apu.startMusic(at: 0)
+    apu.play(soundEffect: 7, on: 0)
+    apu.play(soundEffect: 8, on: 1)
+    #expect(apu.tick().channels.map(\.volume) == [7, 8, 0, 0])
+    apu.play(soundEffect: 9)
+    #expect(apu.tick().channels.map(\.volume) == [7, 9, 0, 0])
+}
+
 @Test(arguments: [(ChannelKind.wave, 2), (.noise, 3)])
 func waveAndNoiseSoundEffectsTakeTheirOwnChannel(kind: ChannelKind, channel: Int) {
     var apu = apuWhereVolumeIsTheSoundEffectNumber()
