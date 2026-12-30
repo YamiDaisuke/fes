@@ -2,7 +2,6 @@ const synthModule = WebAssembly.compileStreaming(fetch(new URL("synth.wasm", imp
 
 export let context = null;
 export let synthNode = null;
-let latestBytes = null;
 
 export async function createSynthNode(audioContext) {
   await audioContext.audioWorklet.addModule(new URL("audio-worklet.js", import.meta.url));
@@ -11,9 +10,8 @@ export async function createSynthNode(audioContext) {
   return node;
 }
 
-export function post(bytes) {
-  latestBytes = bytes;
-  synthNode?.port.postMessage(bytes);
+export function post(frame, bytes, wantsAnswer = false) {
+  synthNode?.port.postMessage({ frame, bytes, wantsAnswer });
 }
 
 // WebKit counts only these as user activation; a touch pointerdown isn't one.
@@ -27,5 +25,4 @@ async function unlock() {
   context = new AudioContext();
   context.resume();
   synthNode = await createSynthNode(context);
-  if (latestBytes) synthNode.port.postMessage(latestBytes);
 }

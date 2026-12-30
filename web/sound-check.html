@@ -40,6 +40,7 @@
     <button type="button" class="key" data-channel="2" aria-pressed="false">Wave</button>
     <button type="button" class="key" data-channel="3" aria-pressed="false">Noise</button>
     <button type="button" id="short-noise" class="key" aria-pressed="false">Short noise</button>
+    <button type="button" id="arpeggio" class="key" aria-pressed="false">Arpeggio</button>
   </div>
 
   <h2>Readouts</h2>
@@ -49,7 +50,7 @@
   <p>Output latency: <span id="output-latency">—</span></p>
 
   <h2>Tick check</h2>
-  <p>Posts the tone once per console frame for 10 seconds and times the worklet's answers.</p>
+  <p>Times the next 600 console frames, about 10 seconds, and counts the ones that reach the synth late.</p>
   <div class="row">
     <button type="button" id="tick-start" class="key key-go">Start</button>
     <button type="button" id="busy-frames" class="key" aria-pressed="false">Busy frames</button>

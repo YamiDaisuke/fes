@@ -13,9 +13,10 @@ class SynthProcessor extends AudioWorkletProcessor {
       };
     }
     this.synth = new WebAssembly.Instance(module, wasi).exports;
-    this.port.onmessage = (event) => {
-      new Uint8Array(this.synth.memory.buffer, this.synth.registers(), registerByteCount).set(event.data);
-      this.port.postMessage(currentFrame);
+    this.port.onmessage = ({ data: { frame, bytes, wantsAnswer } }) => {
+      new Uint8Array(this.synth.memory.buffer, this.synth.registers(), registerByteCount).set(bytes);
+      const samplesEarly = this.synth.receive(frame, sampleRate);
+      if (wantsAnswer) this.port.postMessage({ frame, arrival: currentFrame, samplesEarly });
     };
   }
 

@@ -32,9 +32,9 @@ test("the sound check renders a tone with the network off", async ({ page, conte
   await reloadOffline(page, context);
   await page.goto("/sound-check.html");
 
-  const { afterWrite } = await renderInWorklet(page, await apuRegisters(page, [{ hz: 440, volume: 15, tone: 2 }]), 4800);
+  const { afterFrame } = await renderInWorklet(page, await apuRegisters(page, [{ hz: 440, volume: 15, tone: 2 }]), 4800);
 
-  expect(Math.max(...afterWrite)).toBe(225 / 1024);
+  expect(Math.max(...afterFrame)).toBe(225 / 1024);
 });
 
 test("the service worker precaches every built file", async ({ page }) => {
