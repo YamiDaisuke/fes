@@ -82,6 +82,7 @@ end</code></pre>
             <tr><td>Palettes</td><td>8 background palettes and 8 sprite palettes, each 8 colors picked from the main palette. A tile is drawn in one of them. In a sprite, color 0 is see-through.</td></tr>
             <tr><td>Background</td><td>Two layers, back and front, each 32, 64 or 128 tiles wide and high. Each scrolls on its own and repeats at its edges. On top of them, a window of 32 by 32 tiles stays put on the screen, for scores and menus.</td></tr>
             <tr><td>Sprites</td><td>Up to 64 sprites on screen. Each can be flipped sideways or upside down, and drawn behind the layers. A <dfn>scanline</dfn> is one row of pixels on the screen, and at most 16 sprites show on any one of them.</td></tr>
+            <tr><td>Sound</td><td>Four <dfn>channels</dfn>, each playing one note at a time: channels 0 and 1 are pulse (beeps), channel 2 is wave (softer tones, good for bass) and channel 3 is noise (drums and explosions). A cart holds 64 sound effects and 64 patterns of music. The Sound key beside the screen turns all sound off and on.</td></tr>
             <tr><td>Buttons</td><td>A D-pad, A, B, Start and Select.</td></tr>
           </tbody>
         </table>
@@ -516,7 +517,7 @@ end</code></pre>
 
     <section id="api">
       <h2>API reference</h2>
-      <p>The API is the set of functions your cart calls to work the console: to place sprites, read the buttons, change the map and move the camera. It works the other way too: FES calls your cart's <code>_init</code> once when the cart starts, then <code>_update</code> and <code>_draw</code> every frame.</p>
+      <p>The API is the set of functions your cart calls to work the console: to place sprites, read the buttons, change the map, move the camera and play sounds. It works the other way too: FES calls your cart's <code>_init</code> once when the cart starts, then <code>_update</code> and <code>_draw</code> every frame.</p>
       <p>The examples show sprite tile 0 and background tiles 0 and 1. A new cart's tiles are empty, so draw on those three first, as in <a href="#first-cart">Your first cart</a>: sprite tile 0 under <kbd data-control>Art</kbd>, <kbd data-control>Sprites</kbd>, and background tiles 0 and 1 under <kbd data-control>Art</kbd>, <kbd data-control>Background</kbd>.</p>
       <ul>
         <li><a href="#api-cls"><code>cls</code></a> takes away the sprites.</li>
@@ -527,6 +528,7 @@ end</code></pre>
         <li><a href="#api-mget"><code>mget</code></a> reads a tile from a layer.</li>
         <li><a href="#api-map"><code>map</code></a> scrolls one layer or places the window.</li>
         <li><a href="#api-camera"><code>camera</code></a> scrolls the view.</li>
+        <li><a href="#api-sfx"><code>sfx</code></a> plays or stops a sound effect.</li>
         <li><a href="#api-require"><code>require</code></a> runs another file of the cart.</li>
       </ul>
 
@@ -552,7 +554,8 @@ end</code></pre>
               </table>
             </div>
           </li>
-          <li>A layer is 0 (back), 1 (front) or 2 (window). It is the one number that doesn't wrap: any other number, even <code>1.5</code>, stops the cart: <code>bad argument #1 to 'map' (layer 0, 1 or 2 expected)</code>.</li>
+          <li>A layer is 0 (back), 1 (front) or 2 (window). It doesn't wrap: any other number, even <code>1.5</code>, stops the cart: <code>bad argument #1 to 'map' (layer 0, 1 or 2 expected)</code>.</li>
+          <li>Sound effect and channel numbers don't wrap either, because a wrapped number would play the wrong sound. A sound effect is 0 to 63, or -1 to stop. A channel is 0 or 1 (pulse), 2 (wave) or 3 (noise). Any other number, even <code>1.5</code>, stops the cart: <code>bad argument #1 to 'sfx' (sound effect 0 to 63 expected, or -1 to stop)</code>.</li>
           <li>Flips and <code>behind</code> take <code>true</code>, <code>false</code> or <code>nil</code>, and nothing else. In Lua <code>0</code> counts as true, so <code>spr(n, x, y, 0, 1)</code> stops the cart instead of flipping the sprite when you didn't mean it.</li>
           <li>An argument shown in [brackets] is optional: leave it out, or pass <code>nil</code> to skip it and give the next one. Extra arguments are ignored.</li>
           <li>A mistake in a call stops the cart like any Lua error, unless you catch it with <code>pcall</code>.</li>
@@ -840,6 +843,40 @@ end</code></pre>
         <ul>
           <li>Calling <code>map(0, …)</code> before <code>camera</code>. <code>camera</code> sets both layers, so call <a href="#api-map"><code>map</code></a> after it.</li>
           <li>Calling <code>camera</code> after <code>spr</code>. Only the sprites placed after it are shifted.</li>
+        </ul>
+      </section>
+
+      <section id="api-sfx">
+        <h3><code>sfx</code></h3>
+        <p><code>sfx(n, [channel])</code></p>
+        <p>Plays sound effect <code>n</code>, or stops sound effects.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="sfx's parameters">
+          <table>
+            <thead>
+              <tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Range</th><th scope="col">Default</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>n</code></td><td>Which sound effect to play, or -1 to stop</td><td>0 to 63, or -1; anything else stops the cart</td><td>required</td></tr>
+              <tr><td><code>channel</code></td><td>Where to play it, or which channel to stop: 0 or 1 for pulse, 2 for wave, 3 for noise</td><td>0 to 3; anything else stops the cart</td><td>FES picks one; with -1, all four</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Returns nothing. Each sound effect is made for one kind of channel: pulse, wave or noise. Without a <code>channel</code>, a pulse sound effect takes a free pulse channel, or replaces the one that started first. A wave or noise sound effect takes its only channel and replaces what was there.</p>
+<pre tabindex="0" role="region" aria-label="sfx example" data-example="api-sfx"><code>local y, speed = 68, 0
+function _update()
+  if btnp(4) and y == 68 then
+    speed = -3
+    sfx(0)
+  end
+  speed = speed + 0.2
+  y = math.min(y + speed, 68)
+end
+function _draw() cls() spr(0, 92, y, 7) end</code></pre>
+        <p>Press A: the player jumps, with sound effect 0. FES can't make sound effects yet. <kbd>Open in FES</kbd> gives the example the built-in demo's: 0 is a jump, 1 a coin and 2 a drum. A new cart's sound effects are all silent.</p>
+        <h4>Common mistakes</h4>
+        <ul>
+          <li>Playing on <a href="#api-btn"><code>btn</code></a>. It is true every frame, so the sound effect starts over 60 times a second and you hear only its first moment. Use <a href="#api-btnp"><code>btnp</code></a>.</li>
+          <li>Naming a channel of another kind. <code>sfx(0, 2)</code> stops the cart with <code>bad argument #2 to 'sfx' (channel 2 is the wave channel; sfx 0 is pulse)</code>. Leave the channel out and FES picks one that fits.</li>
         </ul>
       </section>
 
@@ -1229,7 +1266,7 @@ return player</code></pre>
 
     <section id="coming">
       <h2>What's coming</h2>
-      <p>FES is still growing. Sound will bring effects and music. History will keep snapshots of a cart, so you can go back to an earlier one and compare what changed.</p>
+      <p>FES is still growing. A Sound view will let you make your own sound effects and music. History will keep snapshots of a cart, so you can go back to an earlier one and compare what changed.</p>
     </section>
   </main>
 </body>
