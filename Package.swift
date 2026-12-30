@@ -40,6 +40,7 @@ let package = Package(
                 "Editors",
                 "Runtime",
                 "Storage",
+                "Synth",
                 .product(name: "JavaScriptKit", package: "JavaScriptKit"),
                 .product(name: "JavaScriptEventLoop", package: "JavaScriptKit"),
             ],

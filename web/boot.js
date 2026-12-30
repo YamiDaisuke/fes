@@ -3,6 +3,7 @@ import { defaultBrowserSetup } from "../.build/js/platforms/browser.js";
 import { listenForInput, buttonsForFrame, showHeldButtons } from "./input.js";
 import * as storage from "./storage.js";
 import * as files from "./files.js";
+import * as audio from "./audio.js";
 import { createCodeEditor } from "./code-editor.js";
 import { createArtView } from "./art-view.js";
 import { startPWA } from "./pwa.js";
@@ -30,6 +31,7 @@ function fitCanvas() {
 
 globalThis.fesStorage = storage;
 globalThis.fesFiles = files;
+globalThis.fesAudio = audio;
 globalThis.fesCodeEditor = createCodeEditor(document.getElementById("code-editor"));
 let wasmMemory;
 globalThis.fesArtView = createArtView(() => wasmMemory.buffer);
