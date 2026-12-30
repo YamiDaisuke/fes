@@ -2,10 +2,11 @@ import Synth
 
 public struct APU {
     public static let channelKinds: [ChannelKind] = [.pulse, .pulse, .wave, .noise]
+    public static let soundEffectCount = 64
     // The largest power of two that keeps B8's clock inside the frequency register.
     private static let noiseClocksPerCycle: UInt32 = 8
 
-    public var soundEffects = [SoundEffect](repeating: SoundEffect(), count: 64)
+    public var soundEffects = [SoundEffect](repeating: SoundEffect(), count: soundEffectCount)
     public var waveShapes = WaveShape.defaults
     public var musicPatterns = [MusicPattern](repeating: MusicPattern(), count: 64)
     private var voices = [Voice?](repeating: nil, count: channelKinds.count)

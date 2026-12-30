@@ -1,5 +1,5 @@
 let pitchUnitsPerSemitone = 16
-private let highestNote = 95
+public let highestNote = 95
 
 // C8 to B8 in 1/65,536 Hz, equal temperament with A4 = 440 Hz; each octave down halves them.
 private let topOctave: [UInt32] = [
