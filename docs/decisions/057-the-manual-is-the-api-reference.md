@@ -5,3 +5,4 @@ Decision: The API reference is the api section of web/manual/index.html, and doc
 Amends: 011 (the reference lives in the manual, not docs/API.md).
 Alternatives: keep docs/API.md and generate the manual from it (a Markdown build step for one page); keep both by hand (they drift); have the cart place one sprite per name for the spec to read (a name-to-position table on both sides and pixel reads); inject the documented list into the cart and compare in Lua (a mismatch shows as a Lua string instead of Playwright's diff); untested fragments as examples (an example with a wrong argument would ship).
 Later: amended by decision 058 (examples with several files carry data-file and are tested too; the spec also holds ↓ and ↑).
+Later: amended by decision 077 (examples can use the demo's sounds; from T73b the examples spec also holds B).
