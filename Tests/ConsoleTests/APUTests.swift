@@ -172,6 +172,13 @@ func aSlideMovesOneWayAndArrivesOnTheStepsLastTick(from start: UInt8, to target:
     #expect(abs(hertz.max()! * hertz.min()! / (440 * 440) - 1) < 0.001)
 }
 
+@Test func aVibratoStartsOnItsNoteAfterAnyOtherStep() {
+    let vibrato = SoundEffect.Step(note: a4, volume: 15, effect: .vibrato, parameter: 0x4F)
+    let plain = SoundEffect.Step(note: a4, volume: 15)
+    let played = play(sound([vibrato, plain, vibrato], ticksPerStep: 2), ticks: 6)
+    #expect(played[4].frequencyIn65536thsOfHz == frequency(ofNote: a4))
+}
+
 @Test(arguments: [
     (SoundEffect.Effect.fadeOut, 0, [15, 12, 9, 6, 3, 0]),
     (.fadeOut, 4, [15, 10, 5, 0, 0, 0]),
