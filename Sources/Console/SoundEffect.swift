@@ -1,0 +1,29 @@
+public enum ChannelKind: Sendable {
+    case pulse, wave, noise
+}
+
+public struct SoundEffect: Equatable, Sendable {
+    public static let stepCount = 32
+
+    public struct Step: Equatable, Sendable {
+        public var note: UInt8
+        public var tone: UInt8
+        public var volume: UInt8
+
+        public init(note: UInt8 = 0, tone: UInt8 = 0, volume: UInt8 = 0) {
+            self.note = note
+            self.tone = tone
+            self.volume = volume
+        }
+    }
+
+    public var kind = ChannelKind.pulse
+    public var ticksPerStep: UInt8 = 8
+    public var loopStart: UInt8 = 0
+    public var loopEnd: UInt8 = 0
+    public var steps = [Step](repeating: Step(), count: stepCount)
+
+    public init() {}
+
+    public var loops: Bool { loopEnd > loopStart }
+}
