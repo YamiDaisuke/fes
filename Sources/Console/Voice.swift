@@ -1,6 +1,7 @@
 import Synth
 
 private let vibratoCycle = 32
+private let vibratoPeak = vibratoCycle / 4
 
 struct Voice {
     let soundEffect: Int
@@ -48,7 +49,7 @@ struct Voice {
             let start = Int(lastHeardNote ?? step.note) * pitchUnitsPerSemitone
             return start + (pitch - start) * min(tick + 1, effectTicks) / effectTicks
         case .vibrato:
-            return pitch + secondDigit * triangle(at: vibratoPosition) / 8
+            return pitch + secondDigit * triangle(at: vibratoPosition) / vibratoPeak
         case .arpeggio:
             return pitch + [0, firstDigit, secondDigit][tick % 3] * pitchUnitsPerSemitone
         case .none, .fadeIn, .fadeOut:
@@ -70,8 +71,8 @@ struct Voice {
 
     private func triangle(at position: Int) -> Int {
         switch position {
-        case ..<8: position
-        case ..<24: 16 - position
+        case ..<vibratoPeak: position
+        case ..<(3 * vibratoPeak): 2 * vibratoPeak - position
         default: position - vibratoCycle
         }
     }
