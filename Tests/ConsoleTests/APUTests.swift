@@ -175,6 +175,7 @@ func aSlideMovesOneWayAndArrivesOnTheStepsLastTick(from start: UInt8, to target:
 @Test(arguments: [
     (SoundEffect.Effect.fadeOut, 0, [15, 12, 9, 6, 3, 0]),
     (.fadeOut, 4, [15, 10, 5, 0, 0, 0]),
+    (.fadeOut, 7, [15, 12, 9, 6, 3, 0]),
     (.fadeIn, 0, [0, 3, 6, 9, 12]),
     (.fadeIn, 3, [0, 5, 10, 15, 15]),
 ] as [(SoundEffect.Effect, UInt8, [UInt8])])
