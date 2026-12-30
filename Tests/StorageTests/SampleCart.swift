@@ -38,6 +38,23 @@ func sampleSoundEffects() -> [SoundEffect] {
     return soundEffects
 }
 
+func sampleWaveShapes() -> [WaveShape] {
+    var shapes = WaveShape.defaults
+    shapes[7] = WaveShape(heights: (0..<32).map { UInt8($0 / 2) })
+    return shapes
+}
+
+func sampleMusicPatterns() -> [MusicPattern] {
+    var patterns = APU().musicPatterns
+    for flags in 0..<8 {
+        patterns[flags].startsLoop = flags & 1 != 0
+        patterns[flags].loopsBack = flags & 2 != 0
+        patterns[flags].stops = flags & 4 != 0
+    }
+    patterns[63].soundEffectNumbers = [0, 2, 1, 63]
+    return patterns
+}
+
 func threeFileCart() -> Cart {
     let otherCodeFiles = ["player.lua": "return {x = 1}\n", "enemy_2.lua": "-- 🎮 \"q\" \\\n\treturn true\n"]
     return try! Cart(files: sampleCart().files.merging(otherCodeFiles) { $1 })
