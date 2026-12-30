@@ -20,6 +20,24 @@ func sampleCart() -> Cart {
     return cart
 }
 
+func sampleSoundEffects() -> [SoundEffect] {
+    var soundEffects = APU().soundEffects
+    for effect in SoundEffect.Effect.allCases {
+        soundEffects[0].steps[Int(effect.rawValue)] = SoundEffect.Step(
+            note: 26, tone: 3, volume: 12, effect: effect, parameter: 0x47)
+    }
+    soundEffects[1].kind = .wave
+    soundEffects[1].ticksPerStep = 255
+    soundEffects[1].loopStart = 31
+    soundEffects[1].loopEnd = 32
+    soundEffects[1].steps[0] = SoundEffect.Step(note: 95, tone: 7, volume: 15, effect: .slide, parameter: 255)
+    soundEffects[2].loopStart = 31
+    soundEffects[2].loopEnd = 5
+    soundEffects[63].kind = .noise
+    soundEffects[63].steps[31] = SoundEffect.Step(note: 1, tone: 1, volume: 1)
+    return soundEffects
+}
+
 func threeFileCart() -> Cart {
     let otherCodeFiles = ["player.lua": "return {x = 1}\n", "enemy_2.lua": "-- 🎮 \"q\" \\\n\treturn true\n"]
     return try! Cart(files: sampleCart().files.merging(otherCodeFiles) { $1 })
