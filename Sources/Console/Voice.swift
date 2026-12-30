@@ -14,8 +14,6 @@ struct Voice {
         self.soundEffect = soundEffect
     }
 
-    var isFinished: Bool { stepIndex == SoundEffect.stepCount }
-
     func registers(playing sound: SoundEffect) -> ChannelRegisters {
         let step = sound.steps[stepIndex]
         let wholeStep = Int(sound.ticksPerStep)
@@ -27,7 +25,20 @@ struct Voice {
         )
     }
 
-    mutating func advance(in sound: SoundEffect) {
+    func next(in soundEffects: [SoundEffect]) -> Voice? {
+        let sound = soundEffects[soundEffect]
+        var next = self
+        next.advance(in: sound)
+        return next.isFinished(in: sound) ? nil : next
+    }
+
+    private func isFinished(in sound: SoundEffect) -> Bool {
+        let isPastLastStep = stepIndex == SoundEffect.stepCount
+        let isSilentFromHere = sound.steps[stepIndex...].allSatisfy { $0.volume == 0 }
+        return isPastLastStep || (isSilentFromHere && !sound.loops)
+    }
+
+    private mutating func advance(in sound: SoundEffect) {
         let step = sound.steps[stepIndex]
         vibratoPosition = step.effect == .vibrato
             ? (vibratoPosition + Int(step.parameter >> 4)) % vibratoCycle
