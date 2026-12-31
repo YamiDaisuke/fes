@@ -28,6 +28,15 @@ private func archive(of cart: Cart, changing changes: [String: [UInt8]?] = [:]) 
     #expect(try Cart(fesArchive: cart.fesArchive) == cart)
 }
 
+@Test func formatFiveArchiveMadeByInfoZipLoadsSilent() throws {
+    // Made with: zip -0 -X -D format-5-made-by-zip.fes * in a folder holding T71's format 5 Cart(name: "Fixture", mainLua: "print(1)").files, with these three map cells.
+    var expected = Cart(name: "Fixture", mainLua: "print(1)")
+    expected.backMap[column: 3, row: 1] = Tilemap.Cell(tile: 26, palette: 3, isFlippedHorizontally: true)
+    expected.frontMap[column: 0, row: 2] = Tilemap.Cell(tile: 1, palette: 1)
+    expected.windowMap[column: 31, row: 31] = Tilemap.Cell(tile: 255, palette: 7)
+    #expect(try Cart(fesArchive: fixture("format-5-made-by-zip.fes")) == expected)
+}
+
 @Test func formatFourArchiveMadeByInfoZipLoadsItsMapAsTheBackLayerAndIsWrittenWithoutMapMap() throws {
     // Made with: zip -0 -X -D format-4-made-by-zip.fes * in a folder holding T58's format 4 Cart(name: "Fixture", mainLua: "print(1)").files, with map cells (3, 1) = 1a3 and (31, 31) = ff7.
     let cart = try Cart(fesArchive: fixture("format-4-made-by-zip.fes"))

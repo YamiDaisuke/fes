@@ -248,7 +248,7 @@ test("loading a cart with a damaged map names the file and line and keeps the cu
   await expect(page.locator("#cart-name")).toHaveValue("Renamed but unsaved");
 });
 
-test("a format 1 cart in storage loads with the default main palette and its map as the back layer, and saves as format 5 without map.map", async ({ page }) => {
+test("a format 1 cart in storage loads with the default main palette and its map as the back layer, and saves as format 6 with silent sounds and without map.map", async ({ page }) => {
   await openBooted(page);
   await saveAs(page, "Old");
   await page.evaluate(async () => {
@@ -258,7 +258,7 @@ test("a format 1 cart in storage loads with the default main palette and its map
     await fesStorage.writeCartFile(folder, "map.map", oldMapRow("013") + oldMapRow("000").repeat(31));
     const carts = await (await navigator.storage.getDirectory()).getDirectoryHandle("carts");
     const cartFolder = await carts.getDirectoryHandle(folder);
-    for (const name of ["main-palette.hex", "back.map", "front.map", "window.map"]) await cartFolder.removeEntry(name);
+    for (const name of ["main-palette.hex", "back.map", "front.map", "window.map", "sounds.sfx", "waves.hex", "music.song"]) await cartFolder.removeEntry(name);
   });
   await openBooted(page);
 
@@ -274,7 +274,7 @@ test("a format 1 cart in storage loads with the default main palette and its map
       files: await fesStorage.listCartFiles(folder),
     };
   });
-  expect(saved.cartJSON).toContain('"format" : 5');
+  expect(saved.cartJSON).toContain('"format" : 6');
   expect(saved.backMap).toMatch(/^0130 /);
   expect(saved.files).not.toContain("map.map");
   const colors = saved.mainPalette.trimEnd().split("\n");
@@ -300,7 +300,7 @@ test("Save removes a code file the cart no longer has from its folder and leaves
       const [folder] = await fesStorage.listCartFolders();
       return (await fesStorage.listCartFiles(folder)).sort();
     });
-  await expect.poll(listFolder).toEqual(["back.map", "background.tiles", "cart.json", "front.map", "main-palette.hex", "main.lua", "notes.txt", "palettes.pal", "sprites.tiles", "window.map"]);
+  await expect.poll(listFolder).toEqual(["back.map", "background.tiles", "cart.json", "front.map", "main-palette.hex", "main.lua", "music.song", "notes.txt", "palettes.pal", "sounds.sfx", "sprites.tiles", "waves.hex", "window.map"]);
 });
 
 test("a code file that can't be removed stops the save before anything is written", async ({ page }) => {
