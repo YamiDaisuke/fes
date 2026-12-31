@@ -175,3 +175,13 @@ test("a note drawn while the sound effect plays is heard in its place, without a
   expect(afterDrawing[4].pitch).not.toBe(firstStep.pitch);
   expect(volumes(afterDrawing.slice(4))).toEqual(Array(8).fill(12));
 });
+
+test("Play pressed during a stroke plays the whole sound effect, with what is drawn next in it", async ({ page }) => {
+  await openRecordingSound(page);
+  await press(page, 0, C4_ROW);
+  await dragTo(page, 3, C4_ROW);
+  await page.locator("#sound-play").evaluate((key) => key.click());
+  await dragTo(page, 4, C4_ROW);
+
+  expect(volumes(await pulseFrames(page, 42))).toEqual([...Array(40).fill(12), 0, 0]);
+});

@@ -116,7 +116,7 @@ func redrawSoundGraph() {
     let area = flooredSize(of: graphArea)
     let layout = SoundGraphLayout(fittingWidth: area.width, height: area.height)
     let soundEffect = cart.soundEffects[soundSelection.soundEffect]
-    let image = soundEffectGraphImage(of: soundEffect, showing: soundSelection.shownNotes, playingStep: playingStep, layout: layout)
+    let image = soundEffectGraphImage(of: soundEffect, showing: soundSelection.shownNotes, playingStep: ringedStep, layout: layout)
     blit(image, into: graphCanvas)
     shownSoundLayout = layout
 }
