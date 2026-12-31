@@ -52,3 +52,13 @@ test("the readout shows both of its lines in full, for a sound effect with notes
   await expect(readout).toContainText("Silent");
   expect(await hiddenHeight()).toBe(0);
 });
+
+test("the Sound effect fader says when a sound effect is silent, and only then", async ({ page }) => {
+  await openSoundView(page, SIZES[0]);
+  const fader = page.getByRole("slider", { name: "Sound effect" });
+
+  await fader.fill("4");
+  await expect(fader).toHaveAttribute("aria-valuetext", /^4, wave, speed \d+$/);
+  await fader.fill("12");
+  await expect(fader).toHaveAttribute("aria-valuetext", /^12, pulse, speed \d+, silent$/);
+});

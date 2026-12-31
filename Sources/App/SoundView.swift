@@ -62,7 +62,7 @@ private func redrawSoundView() {
     let kindAndSpeed = "\(name(of: soundEffect.kind)), speed \(soundEffect.ticksPerStep)"
     let isSilent = soundEffect.steps.allSatisfy { $0.volume == 0 }
     soundEffectSlider.value = .string(number)
-    _ = soundEffectSlider.setAttribute("aria-valuetext", "\(number), \(kindAndSpeed.lowercased())")
+    _ = soundEffectSlider.setAttribute("aria-valuetext", "\(number), \(kindAndSpeed.lowercased())\(isSilent ? ", silent" : "")")
     soundEffectNumber.textContent = .string(number)
     soundEffectSummary.textContent = .string("\(kindAndSpeed)\n\(isSilent ? "Silent: it has no notes" : "Lower speed is faster")")
 
