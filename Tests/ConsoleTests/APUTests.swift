@@ -66,6 +66,12 @@ private let risingVolumes = (0..<32).map { SoundEffect.Step(note: c4, volume: UI
     #expect((0..<5).map { _ in apu.tick().channels[0].volume } == [11, 1, 2, 3, 4])
 }
 
+@Test func aLoopEndPastTheLastStepNeverLoops() {
+    var looping = sound(risingVolumes, ticksPerStep: 1)
+    looping.loopEnd = 33
+    #expect(play(looping, ticks: 33).map(\.volume).suffix(2) == [2, 0])
+}
+
 @Test func aNoiseStepClocksEightTimesPerCycleAndToneOneIsShort() {
     let registers = play(sound([SoundEffect.Step(note: a4, tone: 1, volume: 9)], ticksPerStep: 1), on: 3, ticks: 1)[0]
     #expect(registers == ChannelRegisters(frequencyIn65536thsOfHz: 3520 << 16, volume: 9, tone: 1))
