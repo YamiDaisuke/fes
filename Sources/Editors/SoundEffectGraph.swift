@@ -1,6 +1,6 @@
 import Console
 
-let loudestVolume = 15
+public let loudestVolume = 15
 private let volumeStripLines = 2
 private let stepsPerBeat = 4
 private let outsideMarkHeight = 2
@@ -26,15 +26,15 @@ public struct SoundGraphLayout: Sendable {
 }
 
 public func soundEffectGraphImage(
-    of sound: SoundEffect, showing notes: Range<Int>, playingStep: Int?, layout: SoundGraphLayout
+    of sound: SoundEffect, showing notes: Range<Int>, ringedStep: Int?, layout: SoundGraphLayout
 ) -> RGBAImage {
     var image = RGBAImage(width: layout.width, height: layout.height, color: graphBackgroundColor)
     image.drawGraphLines(notes: notes, layout: layout)
     for (index, step) in sound.steps.enumerated() where step.volume > 0 {
         image.drawStep(step, left: index * layout.columnWidth + 1, notes: notes, layout: layout)
     }
-    if let playingStep {
-        image.ringSelection(left: playingStep * layout.columnWidth, top: 0, width: layout.columnWidth + 1, height: layout.height)
+    if let ringedStep {
+        image.ringSelection(left: ringedStep * layout.columnWidth, top: 0, width: layout.columnWidth + 1, height: layout.height)
     }
     return image
 }

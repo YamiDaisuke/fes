@@ -254,6 +254,7 @@
       <p>There is no music editor yet. A cart can already play the music it has with music(n).</p>
     </section>
     <section id="sound-controls" class="plate" aria-label="Sound controls">
+      <!-- Without a step attribute, a VoiceOver swipe in Safari moves a fader by 5 % of its range and skips numbers. -->
       <div id="sound-editor" class="switches" role="group" aria-label="Sound editor">
         <button type="button" class="key" data-editor="sound-effects">Sound effects</button>
         <button type="button" class="key" data-editor="music">Music</button>
@@ -264,12 +265,27 @@
       </div>
       <div id="sound-effect-control">
         <label for="sound-effect">Sound effect <span id="sound-effect-number" aria-hidden="true">0</span></label>
-        <input type="range" class="fader" id="sound-effect" min="0" max="63" value="0">
+        <input type="range" class="fader" id="sound-effect" min="0" max="63" step="1" value="0">
       </div>
       <p id="sound-effect-summary" class="readout"></p>
       <div id="sound-shown-notes-control">
         <label for="sound-shown-notes">Notes shown <span id="sound-shown-notes-range" aria-hidden="true"></span></label>
-        <input type="range" class="fader" id="sound-shown-notes" min="0" max="60" value="24">
+        <input type="range" class="fader" id="sound-shown-notes" min="0" max="60" step="1" value="24">
+      </div>
+      <div id="sound-step-group" role="group" aria-label="Step">
+        <div class="half-fader">
+          <label for="sound-step">Step <span id="sound-step-number" aria-hidden="true">0</span></label>
+          <input type="range" class="fader" id="sound-step" min="0" max="31" step="1" value="0">
+        </div>
+        <div class="half-fader">
+          <label for="sound-note">Note <span id="sound-note-name" aria-hidden="true">C4</span></label>
+          <input type="range" class="fader" id="sound-note" min="0" max="95" step="1" value="36">
+        </div>
+        <div class="half-fader">
+          <label for="sound-volume">Volume <span id="sound-volume-number" aria-hidden="true">12</span></label>
+          <input type="range" class="fader" id="sound-volume" min="1" max="15" step="1" value="12">
+        </div>
+        <button type="button" class="key" id="sound-step-set">Set note</button>
       </div>
     </section>
   </div>

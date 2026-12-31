@@ -77,6 +77,7 @@ func startSoundView() {
     _ = toolGroup.addEventListener("click", toolClicked)
     _ = JSObject.global.fesArtView.onStroke(graphCanvas, soundStroked)
     startSoundPlayback()
+    startStepControls()
     _ = soundEffectSlider.addEventListener("input", soundEffectChanged)
     _ = shownNotesSlider.addEventListener("input", shownNotesChanged)
     let resizeObserver = JSObject.global.ResizeObserver.function!.new(soundResized)
@@ -110,6 +111,8 @@ func redrawSoundView() {
     shownNotesSlider.value = .string(String(notes.lowerBound))
     _ = shownNotesSlider.setAttribute("aria-valuetext", shownNotes)
     shownNotesRange.textContent = .string(shownNotes)
+
+    redrawStepControls(of: soundEffect)
 }
 
 func redrawSoundGraph() {
@@ -117,7 +120,8 @@ func redrawSoundGraph() {
     let area = flooredSize(of: graphArea)
     let layout = SoundGraphLayout(fittingWidth: area.width, height: area.height)
     let soundEffect = cart.soundEffects[soundSelection.soundEffect]
-    let image = soundEffectGraphImage(of: soundEffect, showing: soundSelection.shownNotes, playingStep: ringedStep, layout: layout)
+    let ringedStep = ringedPlayingStep ?? (isStepCursorShown ? soundSelection.step : nil)
+    let image = soundEffectGraphImage(of: soundEffect, showing: soundSelection.shownNotes, ringedStep: ringedStep, layout: layout)
     blit(image, into: graphCanvas)
     shownSoundLayout = layout
 }

@@ -16,6 +16,7 @@ nonisolated(unsafe) let soundStroked = JSClosure { arguments in
     switch string(from: arguments[0]) {
     case "start":
         if shownView == .sound, let layout = shownSoundLayout, let position = strokePositions(arguments[1])?.first {
+            leaveStepControls()
             startStroke(at: position, in: layout)
         }
     case "move":
@@ -36,6 +37,9 @@ func dropSoundStroke() {
     guard let ended = stroke else { return }
     if let drawnPoint = ended.lastDrawnPoint {
         soundSelection.step = drawnPoint.x
+        if ended.tool == .drawNotes {
+            soundSelection.brush.note = UInt8(drawnPoint.y)
+        }
     }
     stroke = nil
     soundEffectEdited()
@@ -48,7 +52,7 @@ private func cancelStroke() {
     soundEffectEdited()
 }
 
-private func soundEffectEdited() {
+func soundEffectEdited() {
     keepRecoveryCopy()
     updatePlayingSoundEffect()
     redrawSoundView()
