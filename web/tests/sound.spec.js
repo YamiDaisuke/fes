@@ -130,13 +130,30 @@ test("the ring follows the playing step on screen until Stop, and the controls a
   expect(await page.evaluate(() => window.controlChanges)).toBe(0);
 });
 
-test("Play while sound is off says where to turn it on, all of it readable where the deck's readout is narrowest", async ({ page }) => {
-  await page.setViewportSize({ width: 1133, height: 744 });
+async function playInSoundViewWhileSoundIsOff(page) {
   await page.addInitScript(() => localStorage.setItem("fes-sound", "off"));
-  await openCartRecordingSound(page, "");
+  await openPaused(page);
   await playCoinInSoundView(page);
+  await expect(page.locator("#cart-status")).toHaveText("Sound is off: turn it on in Game.");
+}
 
+test("Play while sound is off says where to turn it on, all of it readable where the deck's readout is narrowest", async ({ page }) => {
+  await page.setViewportSize({ width: 984, height: 744 });
+  await playInSoundViewWhileSoundIsOff(page);
+
+  expect(await page.locator("#cart-status").evaluate((element) => element.scrollHeight - element.clientHeight)).toBe(0);
+});
+
+test("turning sound on clears the message that it is off, but no newer message", async ({ page }) => {
   const readout = page.locator("#cart-status");
-  await expect(readout).toHaveText("Sound is off. In Game, press Sound under the screen.");
-  expect(await readout.evaluate((element) => element.scrollHeight - element.clientHeight)).toBe(0);
+  const soundKey = page.getByRole("button", { name: "Sound on", exact: true });
+  await playInSoundViewWhileSoundIsOff(page);
+  await page.getByRole("button", { name: "Game", exact: true }).click();
+  await soundKey.click();
+  await expect(readout).toBeEmpty();
+
+  await soundKey.click();
+  await page.getByRole("button", { name: "Set label", exact: true }).click();
+  await soundKey.click();
+  await expect(readout).toHaveText("Label set. Save to keep it.");
 });
