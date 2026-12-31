@@ -36,11 +36,13 @@ func notesOutsideTheWindowMarkItsNearestEdge(window: Range<Int>, golden: String)
     try expectGraph(of: sound(.noise, notes: everyThirdNote, toneCount: 2), showing: window, matchesGolden: golden)
 }
 
-@Test(arguments: [(705, 445), (736, 445), (798, 486), (860, 750), (826, 886)])
+@Test(arguments: [(705, 445), (705, 457), (736, 445), (798, 486), (860, 750), (826, 886)])
 func theGraphFitsItsAreaAndLeavesNoRoomForWiderStepsOrTallerNotes(width: Int, height: Int) {
     let layout = SoundGraphLayout(fittingWidth: width, height: height)
-    #expect((width - 31...width).contains(layout.width))
-    #expect((height - 51...height).contains(layout.height))
+    let growthOfWiderSteps = SoundEffect.stepCount
+    let growthOfTallerNotesAndVolumes = shownNoteCount + loudestVolume
+    #expect((0..<growthOfWiderSteps).contains(width - layout.width))
+    #expect((0..<growthOfTallerNotesAndVolumes).contains(height - layout.height))
 }
 
 @Test(arguments: [

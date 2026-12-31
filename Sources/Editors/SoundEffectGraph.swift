@@ -1,6 +1,7 @@
 import Console
 
-private let loudestVolume = 15
+let loudestVolume = 15
+private let volumeStripLines = 2
 private let stepsPerBeat = 4
 private let outsideMarkHeight = 2
 private let effectMarkZoom = 2
@@ -13,15 +14,15 @@ public struct SoundGraphLayout: Sendable {
 
     public init(fittingWidth width: Int, height: Int) {
         columnWidth = max(2, (width - 1) / SoundEffect.stepCount)
-        let halfNotes = 2 * shownNoteCount + loudestVolume
-        noteHeight = max(2, (height - effectRowHeight - 2) * 2 / halfNotes)
+        let heightInHalfNotes = shownNoteCount * 2 + loudestVolume
+        noteHeight = max(2, (height - effectRowHeight - volumeStripLines) * 2 / heightInHalfNotes)
     }
 
     var volumeLevelHeight: Int { noteHeight / 2 }
     var effectsTop: Int { shownNoteCount * noteHeight }
     var volumesTop: Int { effectsTop + effectRowHeight }
     var width: Int { SoundEffect.stepCount * columnWidth + 1 }
-    var height: Int { volumesTop + 1 + loudestVolume * volumeLevelHeight + 1 }
+    var height: Int { volumesTop + volumeStripLines + loudestVolume * volumeLevelHeight }
 }
 
 public func soundEffectGraphImage(of sound: SoundEffect, showing notes: Range<Int>, layout: SoundGraphLayout) -> RGBAImage {
