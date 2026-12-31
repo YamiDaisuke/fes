@@ -78,6 +78,7 @@ func startSoundView() {
     _ = JSObject.global.fesArtView.onStroke(graphCanvas, soundStroked)
     startSoundPlayback()
     startStepControls()
+    startBrushControls()
     _ = soundEffectSlider.addEventListener("input", soundEffectChanged)
     _ = shownNotesSlider.addEventListener("input", shownNotesChanged)
     let resizeObserver = JSObject.global.ResizeObserver.function!.new(soundResized)
@@ -113,6 +114,7 @@ func redrawSoundView() {
     shownNotesRange.textContent = .string(shownNotes)
 
     redrawStepControls(of: soundEffect)
+    redrawBrushControls(for: soundEffect)
 }
 
 func redrawSoundGraph() {
