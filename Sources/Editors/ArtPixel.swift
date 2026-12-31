@@ -10,6 +10,10 @@ let selectionInsideColor = Color(rgb: 0xffe9a8)
 let checkerLightColor = Color(rgb: 0xece7f5)
 let checkerDarkColor = Color(rgb: 0xa79bc4)
 let voidColor = Color(rgb: 0x2a2438)
+let graphBackgroundColor = Color(rgb: 0x1c1a26)
+let graphLineColor = Color(rgb: 0x3a3350)
+let effectMarkColor = Color(rgb: 0xece7f5)
+let toneColors = [0xa8e6cf, 0xa9d8f5, 0xf7b7d8, 0xffb3a7, 0xffe9a8, 0xcfc6e0, 0x6dba9b, 0x74a8cc].map(Color.init(rgb:))
 
 extension RGBAImage {
     mutating func fillArtPixel(x: Int, y: Int, zoom: Int, color: Color?) {

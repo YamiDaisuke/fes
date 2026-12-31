@@ -1,0 +1,33 @@
+import Console
+
+let shownNoteCount = 36
+let notesPerOctave = 12
+private let c3 = 2 * notesPerOctave
+private let noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+
+public struct SoundSelection: Equatable {
+    public static let lowestShownNoteRange = 0...(highestNote + 1 - shownNoteCount)
+
+    public private(set) var soundEffect = 0
+    public var lowestShownNote = c3
+
+    public init() {}
+
+    public var shownNotes: Range<Int> { lowestShownNote..<(lowestShownNote + shownNoteCount) }
+
+    public mutating func select(_ number: Int, in soundEffects: [SoundEffect]) {
+        soundEffect = number
+        let heardNotes = soundEffects[number].steps.filter { $0.volume > 0 }.map { Int($0.note) }
+        guard let lowest = heardNotes.min(), let highest = heardNotes.max() else {
+            lowestShownNote = c3
+            return
+        }
+        let centered = (lowest + highest + 1 - shownNoteCount) / 2
+        let range = Self.lowestShownNoteRange
+        lowestShownNote = min(max(centered, range.lowerBound), range.upperBound)
+    }
+}
+
+public func noteName(_ note: Int) -> String {
+    "\(noteNames[note % notesPerOctave])\(note / notesPerOctave + 1)"
+}
