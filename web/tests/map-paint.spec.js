@@ -3,6 +3,7 @@ import { test as persistentTest } from "./persistent-context.js";
 import { typeCode } from "./code-editor.js";
 import { loadCartFromShelf } from "./shelf.js";
 import { answerQuestion } from "./ask.js";
+import { expectSaveStatus } from "./save-status.js";
 
 async function openMapView(page) {
   await page.setViewportSize({ width: 1133, height: 744 });
@@ -257,7 +258,7 @@ persistentTest("a grown front layer keeps its size through Save, a reload and Lo
   await page.getByRole("button", { name: "Code" }).click();
   await page.locator("#cart-name").fill("Tall");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Tall.");
+  await expectSaveStatus(page, "Saved Tall.");
 
   await page.reload();
   await expect(page.locator("#cart-name")).toHaveValue("Demo");
@@ -280,7 +281,7 @@ persistentTest.describe("painted cells", () => {
     await page.getByRole("button", { name: "Code" }).click();
     await page.locator("#cart-name").fill("Painted");
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.locator("#cart-status")).toHaveText("Saved Painted.");
+    await expectSaveStatus(page, "Saved Painted.");
 
     await page.reload();
     await expect(page.locator("#cart-name")).toHaveValue("Demo");
@@ -304,7 +305,7 @@ persistentTest.describe("painted cells", () => {
     await page.getByRole("button", { name: "Code" }).click();
     await page.locator("#cart-name").fill("Painted");
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.locator("#cart-status")).toHaveText("Saved Painted.");
+    await expectSaveStatus(page, "Saved Painted.");
 
     await loadCartFromShelf(page, "Painted");
     await expect(page.locator("#cart-status")).toHaveText("Loaded Painted.");

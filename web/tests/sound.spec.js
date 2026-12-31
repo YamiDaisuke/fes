@@ -51,3 +51,11 @@ test("a sound effect is silent outside the Game view and goes on from the same t
 
   expect([...before, ...after]).toEqual(uninterrupted);
 });
+
+test("the demo's song starts with its melody, bass and drums", async ({ page }) => {
+  await openCartRecordingSound(page, "function _init() music(0) end");
+  const [chords, melody, bass, drums] = volumes((await soundOfFrames(page, 1))[0]);
+
+  expect(chords).toBe(0);
+  for (const volume of [melody, bass, drums]) expect(volume).toBeGreaterThan(0);
+});

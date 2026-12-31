@@ -2,6 +2,7 @@ import { test, expect } from "./persistent-context.js";
 import { loadCodeFiles } from "./code-editor.js";
 import { openShelf, selectOnShelf } from "./shelf.js";
 import { answerQuestion } from "./ask.js";
+import { expectSaveStatus } from "./save-status.js";
 
 async function openCodeView(page) {
   await page.goto("/");
@@ -67,7 +68,7 @@ test("console keys pressed while a question is open don't play or move the shelf
   await openCodeView(page);
   await page.locator("#cart-name").fill("Mine");
   await button(page, "Save").click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Mine.");
+  await expectSaveStatus(page, "Saved Mine.");
   await openShelf(page);
   await selectOnShelf(page, "Mine");
   await button(page, "Delete").click();
@@ -83,7 +84,7 @@ test("console keys pressed while a question is open don't play or move the shelf
   await waitTwoAnimationFrames(page);
   await answerQuestion(page, "Cancel");
   await button(page, "Duplicate").click();
-  await expect(page.locator("#cart-status")).toHaveText("Duplicated Mine as Mine copy.");
+  await expectSaveStatus(page, "Duplicated Mine as Mine copy.");
 
   await expect(page.locator("body")).toHaveAttribute("data-view", "shelf");
   await expect(page.locator("#ask")).toBeHidden();
@@ -123,7 +124,7 @@ test("a long name with no spaces wraps inside the question", async ({ page }) =>
   const longName = "W".repeat(64);
   await page.locator("#cart-name").fill(longName);
   await button(page, "Save").click();
-  await expect(page.locator("#cart-status")).toHaveText(`Saved ${longName}.`);
+  await expectSaveStatus(page, `Saved ${longName}.`);
   await openShelf(page);
   await selectOnShelf(page, longName);
   await button(page, "Delete").click();

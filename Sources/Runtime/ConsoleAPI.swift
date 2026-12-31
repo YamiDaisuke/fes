@@ -13,6 +13,7 @@ func registerConsoleAPI(_ state: OpaquePointer, cart: RunningCart) {
         ("map", map),
         ("camera", camera),
         ("sfx", sfx),
+        ("music", music),
     ]
     for (name, function) in bindings {
         lua_pushlightuserdata(state, Unmanaged.passUnretained(cart).toOpaque())
@@ -161,6 +162,17 @@ private func sfx(_ state: OpaquePointer?) -> Int32 {
     return 0
 }
 
+private func music(_ state: OpaquePointer?) -> Int32 {
+    let pattern = checkPattern(state, 1)
+    let cart = runningCart(state)
+    if pattern == numberThatStops {
+        cart.apu.stopMusic()
+    } else {
+        cart.apu.startMusic(at: pattern)
+    }
+    return 0
+}
+
 private func checkFiniteNumber(_ state: OpaquePointer?, _ index: Int32) -> Double {
     let number = luaL_checknumber(state, index)
     guard number.isFinite else {
@@ -199,12 +211,7 @@ private enum Layer: Int {
 }
 
 private func checkLayer(_ state: OpaquePointer?, _ index: Int32) -> Layer {
-    let number = checkFiniteNumber(state, index)
-    guard let raw = Int(exactly: number), let layer = Layer(rawValue: raw) else {
-        luaL_argerror(state, index, cString("layer 0, 1 or 2 expected"))
-        return .back
-    }
-    return layer
+    Layer(rawValue: checkInteger(state, index, in: 0..<3, orRaise: cString("layer 0, 1 or 2 expected")))!
 }
 
 private func optionalLayer(_ state: OpaquePointer?, _ index: Int32) -> Layer {
@@ -215,6 +222,12 @@ private func checkSoundEffect(_ state: OpaquePointer?, _ index: Int32) -> Int {
     checkInteger(
         state, index, in: numberThatStops..<APU.soundEffectCount,
         orRaise: cString("sound effect 0 to 63 expected, or -1 to stop"))
+}
+
+private func checkPattern(_ state: OpaquePointer?, _ index: Int32) -> Int {
+    checkInteger(
+        state, index, in: numberThatStops..<APU.musicPatternCount,
+        orRaise: cString("pattern 0 to 63 expected, or -1 to stop"))
 }
 
 private func optionalChannel(_ state: OpaquePointer?, _ index: Int32) -> Int? {

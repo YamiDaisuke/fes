@@ -3,6 +3,7 @@ import { test, expect } from "./persistent-context.js";
 import { typeCode, loadCodeFiles } from "./code-editor.js";
 import { loadCartFromShelf } from "./shelf.js";
 import { answerQuestion } from "./ask.js";
+import { expectSaveStatus } from "./save-status.js";
 
 const twoFiles = {
   "main.lua": 'local player = require("player")',
@@ -112,7 +113,7 @@ test("Save, reload and Load keep every file and its tab", async ({ page }) => {
   await tab(page, "player.lua").click();
   await typeAtEnd(page, " -- saved");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Two files.");
+  await expectSaveStatus(page, "Saved Two files.");
 
   await page.reload();
   await expect(page.locator("#cart-name")).toHaveValue("Demo");
@@ -129,7 +130,7 @@ test("loading a cart forgets the undo history of the code it replaces", async ({
   await typeAtEnd(page, " -- typed");
   await tab(page, "player.lua").click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Two files.");
+  await expectSaveStatus(page, "Saved Two files.");
 
   await loadCartFromShelf(page, "Two files");
   await expect(page.locator("#cart-status")).toHaveText("Loaded Two files.");
@@ -199,7 +200,7 @@ test("deleting a file shows main.lua, and Save removes the file from the folder"
   await expect(deleteButton).toBeDisabled();
   await expect(page.getByRole("button", { name: "Rename" })).toBeDisabled();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Two files.");
+  await expectSaveStatus(page, "Saved Two files.");
   const codeFilesInTwoFilesFolder = await page.evaluate(async () => {
     for (const folder of await fesStorage.listCartFolders()) {
       const cartJSON = JSON.parse(await fesStorage.readCartFile(folder, "cart.json"));
@@ -241,7 +242,7 @@ test("a code file that can't be removed doesn't lock a full cart out of loading 
   await clickAndAnswer(page, "Delete", "Delete");
   await clickAndAnswer(page, "New file", "Add", "extra");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText(/^Can't save: can't remove m31\.lua, which the cart no longer has: /);
+  await expectSaveStatus(page, /^Can't save: can't remove m31\.lua, which the cart no longer has: /);
 
   await loadCartFromShelf(page, "Full");
   await answerQuestion(page, "Discard");

@@ -1,5 +1,6 @@
 import { test, expect } from "./persistent-context.js";
 import { openShelf, savedCartEntries, selectOnShelf } from "./shelf.js";
+import { expectSaveStatus } from "./save-status.js";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -13,7 +14,7 @@ test("Set label saves the frame on screen as main palette indices in label.hex",
   await page.getByRole("button", { name: "Set label" }).click();
   await expect(page.locator("#cart-status")).toHaveText("Label set. Save to keep it.");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
 
   const { screen, labelAsScreen } = await page.evaluate(async () => {
     const [folder] = await fesStorage.listCartFolders();
@@ -42,7 +43,7 @@ test("a saved label shows on the shelf with the game's colors", async ({ page })
   const gameCenter = await screenCenter();
   await page.getByRole("button", { name: "Set label" }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
 
   await openShelf(page);
   const labelCenter = () =>
@@ -60,7 +61,7 @@ test("a malformed label leaves the entry named, with its name in place of the pi
   await page.goto("/");
   await expect(page.locator("#cart-name")).toHaveValue("Demo");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
   await page.evaluate(async () => {
     const [folder] = await fesStorage.listCartFolders();
     await fesStorage.writeCartFile(folder, "label.hex", "zz\n");

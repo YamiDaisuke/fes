@@ -3,6 +3,7 @@ import { test, expect } from "./persistent-context.js";
 import { typeCode } from "./code-editor.js";
 import { loadCartFromShelf, openShelf, savedCartEntries, savedCartTitles, selectOnShelf } from "./shelf.js";
 import { answerQuestion } from "./ask.js";
+import { expectSaveStatus } from "./save-status.js";
 
 async function openBooted(page) {
   await page.goto("/");
@@ -13,7 +14,7 @@ async function openBooted(page) {
 async function saveAs(page, name) {
   await page.locator("#cart-name").fill(name);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText(`Saved ${name}.`);
+  await expectSaveStatus(page, `Saved ${name}.`);
 }
 
 async function cancelLoadAfterQuestion(page, name, question) {
@@ -69,7 +70,7 @@ test("Enter on the focused Save button saves", async ({ page }) => {
   await openBooted(page);
   await page.getByRole("button", { name: "Save", exact: true }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
 });
 
 test("loading over unsaved code asks first, and cancelling keeps the edit", async ({ page }) => {
@@ -114,7 +115,7 @@ test("code typed while a save is running stays unsaved", async ({ page }) => {
   await page.locator("#cart-name").fill("Mine");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await typeCode(page, "-- typed during the save");
-  await expect(page.locator("#cart-status")).toHaveText("Saved Mine.");
+  await expectSaveStatus(page, "Saved Mine.");
   await cancelLoadAfterQuestion(page, "Mine", "Discard unsaved changes to Mine?");
 });
 
@@ -142,7 +143,7 @@ test("a second Save tapped while the first is still writing is the one that stay
   await page.locator("#cart-name").fill("Second");
   await save.click();
   await page.waitForFunction(() => window.firstCartJSONWritten);
-  await expect(page.locator("#cart-status")).toHaveText("Saved Second.");
+  await expectSaveStatus(page, "Saved Second.");
   await expect(savedCartTitles(page)).toHaveText(["Second"]);
 
   await openBooted(page);
@@ -169,7 +170,7 @@ test("a cart tapped while a save is running loads after the save, without asking
 
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await loadCartFromShelf(page, "Other");
-  await expect(page.locator("#cart-status")).toHaveText("Loaded Other.");
+  await expectSaveStatus(page, "Loaded Other.");
   await expect(page.locator("#cart-name")).toHaveValue("Other");
 
   await loadCartFromShelf(page, "Mine");
@@ -190,7 +191,7 @@ test("Save still saves when the request for persistent storage never answers", a
 test("a cart whose cart.json can't be read is listed as damaged, and selecting it says it can only be deleted", async ({ page }) => {
   await openBooted(page);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Demo.");
+  await expectSaveStatus(page, "Saved Demo.");
   await page.evaluate(async () => {
     const [folder] = await fesStorage.listCartFolders();
     await fesStorage.writeCartFile(folder, "cart.json", "{");
@@ -319,7 +320,7 @@ test("a code file that can't be removed stops the save before anything is writte
 
   await typeCode(page, "x = 1");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText(/^Can't save: can't remove old\.lua, which the cart no longer has: /);
+  await expectSaveStatus(page, /^Can't save: can't remove old\.lua, which the cart no longer has: /);
   expect(await readSaved()).toEqual(earlierSave);
   await cancelLoadAfterQuestion(page, "Demo", "Discard unsaved changes to Demo?");
 });

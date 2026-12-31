@@ -3,6 +3,7 @@ import { test, expect } from "./persistent-context.js";
 import { typeCode } from "./code-editor.js";
 import { savedCartEntries } from "./shelf.js";
 import { answerQuestion } from "./ask.js";
+import { expectSaveStatus } from "./save-status.js";
 
 async function openBooted(page) {
   await page.goto("/");
@@ -13,7 +14,7 @@ async function openBooted(page) {
 async function saveAs(page, name) {
   await page.locator("#cart-name").fill(name);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText(`Saved ${name}.`);
+  await expectSaveStatus(page, `Saved ${name}.`);
 }
 
 async function reloadUntilCartsListed(page) {

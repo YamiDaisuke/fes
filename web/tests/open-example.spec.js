@@ -3,6 +3,7 @@ import { openPaused, runFrames } from "./frames.js";
 import { typeCode } from "./code-editor.js";
 import { answerQuestion } from "./ask.js";
 import { openShelf, savedCartTitles } from "./shelf.js";
+import { expectSaveStatus } from "./save-status.js";
 
 const manual = (page) => page.frameLocator("#help-frame");
 
@@ -155,11 +156,11 @@ test("saving an opened example makes a new cart and leaves the saved carts alone
   await page.getByRole("button", { name: "Code" }).click();
   await page.locator("#cart-name").fill("Mine");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Mine.");
+  await expectSaveStatus(page, "Saved Mine.");
 
   await openExample(page, "Move a sprite");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator("#cart-status")).toHaveText("Saved Move a sprite.");
+  await expectSaveStatus(page, "Saved Move a sprite.");
 
   await openShelf(page);
   await expect(savedCartTitles(page)).toHaveText(["Mine", "Move a sprite"]);

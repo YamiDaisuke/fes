@@ -42,6 +42,8 @@ func demoCart() -> Cart {
     let demoPPU = DemoCart.ppuWithTiles()
     cart.backgroundTiles = demoPPU.backgroundTiles
     cart.spriteTiles = demoPPU.spriteTiles
-    cart.soundEffects = DemoCart.apuWithSounds().soundEffects
+    let demoAPU = DemoCart.apuWithSounds()
+    cart.soundEffects = demoAPU.soundEffects
+    cart.musicPatterns = demoAPU.musicPatterns
     return cart
 }
