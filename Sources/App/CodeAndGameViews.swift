@@ -52,6 +52,7 @@ func startCodeAndGameViews() {
 func runCart() {
     dropArtStroke()
     dropMapStroke()
+    dropSoundStroke()
     checkSyntaxNow()
     runningCart = RunningCart(
         mainLua: cart.codeFiles[0].text,

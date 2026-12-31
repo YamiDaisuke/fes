@@ -57,7 +57,7 @@ test("the readout shows both of its lines in full, for a sound effect with notes
   const readout = page.locator("#sound-effect-summary");
   const hiddenHeight = () => readout.evaluate((summary) => summary.scrollHeight - summary.clientHeight);
 
-  await expect(readout).toContainText("Lower speed is faster");
+  await expect(readout).toContainText("Step 0: ");
   expect(await hiddenHeight()).toBe(0);
 
   await page.getByRole("slider", { name: "Sound effect" }).fill("63");

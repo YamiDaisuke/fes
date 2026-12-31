@@ -6,17 +6,17 @@ import Synth
 nonisolated(unsafe) private let document = JSObject.global.document
 nonisolated(unsafe) private let soundToggle = document.getElementById("sound-toggle")
 nonisolated(unsafe) private let cartStatus = document.getElementById("cart-status")
+private let previewTicks: UInt8 = 8
 private let soundOffMessage = "Sound is off: turn it on in Game."
 
 nonisolated(unsafe) private var apu = APU()
 nonisolated(unsafe) private var playingChannel = 0
 nonisolated(unsafe) private(set) var playingStep: Int?
+nonisolated(unsafe) private var isPreviewing = false
 
 nonisolated(unsafe) private let playClicked = JSClosure { _ in
-    let number = soundSelection.soundEffect
-    playingChannel = APU.channelKinds.firstIndex(of: cart.soundEffects[number].kind)!
-    apu = cart.apu
-    apu.play(soundEffect: number, on: playingChannel)
+    isPreviewing = false
+    start(soundSelection.soundEffect, on: cart.apu)
     if string(from: soundToggle.getAttribute("aria-pressed")) == "false" {
         showStatus(soundOffMessage)
     }
@@ -47,8 +47,33 @@ func stopSoundEffect() {
     playingStep = nil
 }
 
+func updatePlayingSoundEffect() {
+    if playingStep != nil {
+        apu.soundEffects = cart.soundEffects
+    }
+}
+
+func previewStep(_ step: Int, of number: Int) {
+    guard playingStep == nil else { return }
+    let soundEffect = cart.soundEffects[number]
+    var preview = SoundEffect()
+    preview.kind = soundEffect.kind
+    preview.ticksPerStep = previewTicks
+    preview.steps[0] = soundEffect.steps[step]
+    var previewAPU = cart.apu
+    previewAPU.soundEffects[number] = preview
+    isPreviewing = true
+    start(number, on: previewAPU)
+}
+
+private func start(_ number: Int, on newAPU: APU) {
+    apu = newAPU
+    playingChannel = APU.channelKinds.firstIndex(of: apu.soundEffects[number].kind)!
+    apu.play(soundEffect: number, on: playingChannel)
+}
+
 func tickSoundView() -> APURegisters {
-    let step = apu.playingStep(on: playingChannel)
+    let step = isPreviewing ? nil : apu.playingStep(on: playingChannel)
     if step != playingStep {
         playingStep = step
         scheduleEditorRedraw()
