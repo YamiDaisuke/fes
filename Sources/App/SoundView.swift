@@ -72,12 +72,9 @@ func redrawSoundView() {
         setPressed(editorGroup.querySelector("[data-editor='\(editor.rawValue)']"), editor == soundSelection.editor)
     }
 
-    let area = flooredSize(of: graphArea)
-    let layout = SoundGraphLayout(fittingWidth: area.width, height: area.height)
-    let soundEffect = cart.soundEffects[soundSelection.soundEffect]
-    let notes = soundSelection.shownNotes
-    blit(soundEffectGraphImage(of: soundEffect, showing: notes, playingStep: playingStep, layout: layout), into: graphCanvas)
+    redrawSoundGraph()
 
+    let soundEffect = cart.soundEffects[soundSelection.soundEffect]
     let number = String(soundSelection.soundEffect)
     let kindAndSpeed = "\(name(of: soundEffect.kind)), speed \(soundEffect.ticksPerStep)"
     let isSilent = soundEffect.steps.allSatisfy { $0.volume == 0 }
@@ -86,10 +83,20 @@ func redrawSoundView() {
     soundEffectNumber.textContent = .string(number)
     soundEffectSummary.textContent = .string("\(kindAndSpeed)\n\(isSilent ? "Silent: it has no notes" : "Lower speed is faster")")
 
+    let notes = soundSelection.shownNotes
     let shownNotes = "\(noteName(notes.lowerBound)) to \(noteName(notes.upperBound - 1))"
     shownNotesSlider.value = .string(String(notes.lowerBound))
     _ = shownNotesSlider.setAttribute("aria-valuetext", shownNotes)
     shownNotesRange.textContent = .string(shownNotes)
+}
+
+func redrawSoundGraph() {
+    guard shownView == .sound else { return }
+    let area = flooredSize(of: graphArea)
+    let layout = SoundGraphLayout(fittingWidth: area.width, height: area.height)
+    let soundEffect = cart.soundEffects[soundSelection.soundEffect]
+    let image = soundEffectGraphImage(of: soundEffect, showing: soundSelection.shownNotes, playingStep: playingStep, layout: layout)
+    blit(image, into: graphCanvas)
 }
 
 private func name(of kind: ChannelKind) -> String {

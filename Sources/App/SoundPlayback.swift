@@ -23,7 +23,7 @@ nonisolated(unsafe) private let playClicked = JSClosure { _ in
 
 nonisolated(unsafe) private let stopClicked = JSClosure { _ in
     stopSoundEffect()
-    redrawSoundView()
+    redrawSoundGraph()
     return .undefined
 }
 

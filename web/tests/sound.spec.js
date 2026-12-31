@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { openPaused, runFrames } from "./frames.js";
+import { canvasPixel, tokenColor } from "./pixels.js";
 
 const volumeOffsets = [4, 10, 16, 22];
 const volumes = (frame) => volumeOffsets.map((offset) => frame[offset]);
@@ -99,6 +100,35 @@ for (const [way, stop] of Object.entries(waysToStop)) {
     expect((await soundOfFrames(page, 2)).map(volumes)).toEqual(Array(2).fill([0, 0, 0, 0]));
   });
 }
+
+test("the ring follows the playing step on screen until Stop, and the controls aren't redrawn", async ({ page }) => {
+  await openPaused(page);
+  await page.getByRole("button", { name: "Sound", exact: true }).click();
+  await page.getByRole("slider", { name: "Sound effect" }).fill("1");
+  const columnWidth = await page.evaluate(() => (document.getElementById("sound-graph").width - 1) / 32);
+  const topOfFirstTwoSteps = () => Promise.all([0, 1].map((step) => canvasPixel(page, "sound-graph", step * columnWidth + 1, 1)));
+  const [background] = await topOfFirstTwoSteps();
+  const ring = await tokenColor(page, "--butter");
+  await page.evaluate(() => {
+    window.controlChanges = 0;
+    new MutationObserver((changes) => (window.controlChanges += changes.length)).observe(
+      document.getElementById("sound-controls"),
+      { subtree: true, childList: true, attributes: true, characterData: true },
+    );
+  });
+
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await runFrames(page, 2);
+  expect(await topOfFirstTwoSteps()).toEqual([ring, background]);
+
+  const coinTicksPerStep = 5;
+  await runFrames(page, coinTicksPerStep);
+  expect(await topOfFirstTwoSteps()).toEqual([background, ring]);
+
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  expect(await topOfFirstTwoSteps()).toEqual([background, background]);
+  expect(await page.evaluate(() => window.controlChanges)).toBe(0);
+});
 
 test("Play while sound is off says where to turn it on, all of it readable where the deck's readout is narrowest", async ({ page }) => {
   await page.setViewportSize({ width: 1133, height: 744 });
