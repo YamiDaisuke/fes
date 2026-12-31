@@ -101,6 +101,8 @@ const waysToEndAStroke = {
   "pressing Sound": (page) => page.locator("#show-sound").evaluate((key) => key.click()),
   "choosing other notes to show": (page) => page.locator("#sound-shown-notes").fill("30"),
   "switching to Music": (page) => page.locator("#sound-editor [data-editor='music']").evaluate((key) => key.click()),
+  "moving the Note fader": (page) => page.locator("#sound-note").fill("60"),
+  "pressing Set note": (page) => page.locator("#sound-step-set").evaluate((key) => key.click()),
 };
 
 for (const [way, end] of Object.entries(waysToEndAStroke)) {
@@ -165,6 +167,13 @@ test("a note drawn a semitone off is corrected with the Note fader and Set note"
   await key(page, "Set note").click();
 
   expect((await unsavedSteps(page))[5]).toBe(C4_AT_VOLUME_12);
+});
+
+test("the notes shown follow the Note fader to the highest note", async ({ page }) => {
+  await openSoundView(page);
+  await fader(page, "Note").focus();
+  await pressKey(page, "End");
+  await expect(fader(page, "Notes shown")).toHaveAttribute("aria-valuetext", "C6 to B8");
 });
 
 test("the step's column is ringed while the step's controls have focus, until a press on the graph", async ({ page }) => {
