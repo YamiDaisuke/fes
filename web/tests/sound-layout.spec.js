@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { press } from "./sound-graph.js";
 
 const SIZES = [
   { width: 1194, height: 834 },
@@ -6,6 +7,7 @@ const SIZES = [
   { width: 834, height: 1194 },
   { width: 744, height: 1133 },
 ];
+const C_SHARP_4_ROW = 22;
 
 async function openSoundView(page, size) {
   await page.setViewportSize(size);
@@ -52,16 +54,18 @@ for (const size of SIZES) {
   });
 }
 
-test("the readout shows both of its lines in full, for a sound effect with notes and a silent one", async ({ page }) => {
+test("the readout shows both of its lines in full, for a silent sound effect and for the longest step", async ({ page }) => {
   await openSoundView(page, SIZES[0]);
   const readout = page.locator("#sound-effect-summary");
   const hiddenHeight = () => readout.evaluate((summary) => summary.scrollHeight - summary.clientHeight);
 
-  await expect(readout).toContainText("Step 0: ");
-  expect(await hiddenHeight()).toBe(0);
-
   await page.getByRole("slider", { name: "Sound effect" }).fill("63");
   await expect(readout).toContainText("Silent");
+  expect(await hiddenHeight()).toBe(0);
+
+  await press(page, 20, C_SHARP_4_ROW);
+  await page.mouse.up();
+  await expect(readout).toContainText("Step 20: C#4, ");
   expect(await hiddenHeight()).toBe(0);
 });
 

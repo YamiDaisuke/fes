@@ -130,7 +130,7 @@ func hint(for tool: SoundTool) -> String {
 }
 
 private func description(of step: SoundEffect.Step) -> String {
-    step.volume == 0 ? "silent" : "\(noteName(Int(step.note))), volume \(step.volume)"
+    step.volume == 0 ? "silent" : "\(noteName(Int(step.note))), vol. \(step.volume)"
 }
 
 private func name(of kind: ChannelKind) -> String {
