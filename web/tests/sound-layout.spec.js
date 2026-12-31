@@ -7,6 +7,7 @@ const SIZES = [
   { width: 834, height: 1194 },
   { width: 744, height: 1133 },
 ];
+const SPLIT_VIEW = { width: 639, height: 1024 };
 const C_SHARP_4_ROW = 22;
 
 async function openSoundView(page, size) {
@@ -51,6 +52,24 @@ for (const size of SIZES) {
     expect(music.scrolling).toEqual([]);
     expect(music.controls.map((control) => control.name)).toEqual(["Sound effects", "Music"]);
     expect(music.controls.filter(isTooSmallOrBlurry)).toEqual([]);
+  });
+}
+
+const boxesBesideTheTools = (page) =>
+  page.locator("#sound-graph-area, #sound-controls, #sound-controls :is(button, input)").evaluateAll((elements) =>
+    elements.map((element) => ({ id: element.id, ...element.getBoundingClientRect().toJSON() })));
+
+for (const size of [...SIZES, SPLIT_VIEW]) {
+  test(`at ${size.width}×${size.height} choosing a tool moves and resizes neither the graph nor the controls`, async ({ page }) => {
+    await openSoundView(page, SIZES[0]);
+    await page.setViewportSize(size);
+    const boxes = await boxesBesideTheTools(page);
+
+    for (const [tool, setLabel] of [["Draw volume", "Set volume"], ["Erase", "Erase step"]]) {
+      await page.getByRole("button", { name: tool, exact: true }).click();
+      await expect(page.locator("#sound-step-set")).toHaveText(setLabel);
+      expect(await boxesBesideTheTools(page)).toEqual(boxes);
+    }
   });
 }
 
