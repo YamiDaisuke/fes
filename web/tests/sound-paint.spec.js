@@ -63,6 +63,11 @@ persistentTest("a fast drag draws every step between; Save keeps it, and Restore
   expect(await unsavedSteps(page)).toEqual([risingNotes[0], ...erasedNotes, ...Array(22).fill(SILENT_STEP)]);
 });
 
+test("a drag on the graph never scrolls the page on an iPad", async ({ page }) => {
+  await openSoundView(page);
+  await expect(page.locator("#sound-graph")).toHaveCSS("touch-action", "none");
+});
+
 test("a tap on the volume bars changes nothing with Draw notes and says where to draw", async ({ page }) => {
   await openSoundView(page, COIN);
   await tapVolumeBar(page, 0);
