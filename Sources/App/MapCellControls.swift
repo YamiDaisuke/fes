@@ -83,10 +83,7 @@ func redrawCellControls(map: Tilemap) {
     case .picker: "Pick cell"
     case .eraser: "Erase cell"
     }
-    // WebKit sends no click if the pressed text is replaced before mouseup, and the focusin redraw runs in between.
-    if string(from: applyButton.textContent) != applyLabel {
-        applyButton.textContent = .string(applyLabel)
-    }
+    setKeyText(applyButton, applyLabel)
     _ = applyButton.setAttribute("aria-disabled", mapSelection.tool == .move ? "true" : "false")
 }
 
