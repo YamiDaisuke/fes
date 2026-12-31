@@ -19,6 +19,7 @@
       <button type="button" id="show-code" class="key key-nav" aria-pressed="false">Code</button>
       <button type="button" id="show-art" class="key key-nav" aria-pressed="false">Art</button>
       <button type="button" id="show-map" class="key key-nav" aria-pressed="false">Map</button>
+      <button type="button" id="show-sound" class="key key-nav" aria-pressed="false">Sound</button>
       <button type="button" id="show-game" class="key key-nav" aria-pressed="false">Game</button>
       <button type="button" id="show-help" class="key key-nav" aria-pressed="false">Help</button>
     </div>
@@ -240,6 +241,20 @@
       </div>
     </section>
   </div>
+  <div id="sound-view">
+    <div id="sound-graph-area"><canvas id="sound-graph" aria-hidden="true"></canvas></div>
+    <section id="sound-controls" class="plate" aria-label="Sound controls">
+      <div id="sound-effect-control">
+        <label for="sound-effect">Sound effect <span id="sound-effect-number" aria-hidden="true">0</span></label>
+        <input type="range" class="fader" id="sound-effect" min="0" max="63" value="0">
+      </div>
+      <p id="sound-effect-summary" class="readout"></p>
+      <div id="sound-shown-notes-control">
+        <label for="sound-shown-notes">Notes shown <span id="sound-shown-notes-range" aria-hidden="true"></span></label>
+        <input type="range" class="fader" id="sound-shown-notes" min="0" max="60" value="24">
+      </div>
+    </section>
+  </div>
   <div id="game-view">
     <div id="screen-slot">
       <div id="bezel" class="plate">
@@ -248,7 +263,7 @@
           <div id="screen-crt" aria-hidden="true"></div>
         </div>
         <pre id="cart-error" class="plate" role="alert"></pre>
-        <p id="bezel-strip"><span class="led power-led" aria-hidden="true"></span><button type="button" id="crt-toggle" class="key" aria-pressed="false" aria-label="CRT filter">CRT</button><button type="button" id="sound-toggle" class="key" aria-pressed="true">Sound</button><span id="badge" aria-hidden="true">FES</span></p>
+        <p id="bezel-strip"><span class="led power-led" aria-hidden="true"></span><button type="button" id="crt-toggle" class="key" aria-pressed="false" aria-label="CRT filter">CRT</button><button type="button" id="sound-toggle" class="key" aria-pressed="true" aria-label="Sound on">Sound</button><span id="badge" aria-hidden="true">FES</span></p>
       </div>
     </div>
     <div id="pad" role="group" aria-label="Controller">
