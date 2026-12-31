@@ -8,6 +8,7 @@ nonisolated(unsafe) private let editorRedrawFrame = JSClosure { _ in
     isEditorRedrawScheduled = false
     redrawArtView()
     redrawMapView()
+    redrawSoundView()
     return .undefined
 }
 

@@ -19,7 +19,7 @@ body[data-view="shelf"] #cart-save { display: none; }
   flex: 1 0 calc(120 * var(--u)); margin: 0; box-sizing: border-box; height: calc(24 * var(--u));
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
 }
-#toolbar .key:focus-visible, .tape .key:focus-visible, #code-view .key:focus-visible, #code-files .tab:focus-visible, #art-view .key:focus-visible, #map-view .key:focus-visible, #shelf-view .key:focus-visible, #game-view .key:focus-visible { --key-ring: 0 0 0 calc(2 * var(--u)) var(--ink); }
+#toolbar .key:focus-visible, .tape .key:focus-visible, #code-view .key:focus-visible, #code-files .tab:focus-visible, #art-view .key:focus-visible, #map-view .key:focus-visible, #sound-view .key:focus-visible, #shelf-view .key:focus-visible, #game-view .key:focus-visible { --key-ring: 0 0 0 calc(2 * var(--u)) var(--ink); }
 body[data-led="on"] .power-led { background: var(--led-on); }
 body[data-led="error"] .power-led { background: var(--led-error); }
 #notices p {
@@ -340,11 +340,16 @@ body[data-crt="on"] #game-view[data-scanlines] #screen-crt {
 @media (orientation: portrait), (max-width: 743px) {
   #sound-view { grid-template: "graph" minmax(0, 1fr) "controls" auto / minmax(0, 1fr); }
 }
-#sound-graph-area { grid-area: graph; min-width: 0; min-height: 0; overflow: hidden; }
+#sound-graph-area, #sound-music-area { grid-area: graph; min-width: 0; min-height: 0; overflow: hidden; }
 #sound-controls { grid-area: controls; display: flex; flex-wrap: wrap; align-content: start; align-items: end; gap: calc(4 * var(--u)); min-width: 0; min-height: 0; overflow: auto; }
 #sound-effect-control, #sound-shown-notes-control { display: flex; flex-direction: column; align-items: start; gap: var(--u); width: calc(149 * var(--u)); }
 #sound-controls .fader { width: 100%; }
 #sound-effect-summary { box-sizing: border-box; width: calc(149 * var(--u)); height: calc(24 * var(--u)); margin: 0; white-space: pre-line; }
+#sound-playback { display: flex; gap: calc(2 * var(--u)); }
+#sound-music-area p { margin: 0; }
+#sound-view:not([data-editor="music"]) #sound-music-area,
+#sound-view[data-editor="music"] #sound-graph-area,
+#sound-view[data-editor="music"] #sound-controls > :not(#sound-editor) { display: none; }
 
 :root {
   --u: 2px;

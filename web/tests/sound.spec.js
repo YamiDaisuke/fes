@@ -59,3 +59,54 @@ test("the demo's song starts with its melody, bass and drums", async ({ page }) 
   expect(chords).toBe(0);
   for (const volume of [melody, bass, drums]) expect(volume).toBeGreaterThan(0);
 });
+
+async function playCoinInSoundView(page) {
+  await page.getByRole("button", { name: "Sound", exact: true }).click();
+  await page.getByRole("slider", { name: "Sound effect" }).fill("1");
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+}
+
+test("Play in the Sound view sends the chosen sound effect step by step", async ({ page }) => {
+  await openCartRecordingSound(page, "");
+  await playCoinInSoundView(page);
+
+  const coin = await soundOfFrames(page, 6);
+  const pitches = coin.map((frame) => frame.slice(0, 4).join());
+
+  expect(coin.map(volumes)).toEqual(Array(6).fill([10, 0, 0, 0]));
+  expect(new Set(pitches.slice(0, 5)).size).toBe(1);
+  expect(pitches[5]).not.toBe(pitches[0]);
+});
+
+const waysToStop = {
+  "pressing Stop": (page) => page.getByRole("button", { name: "Stop", exact: true }).click(),
+  "choosing another sound effect": (page) => page.getByRole("slider", { name: "Sound effect" }).fill("2"),
+  "switching to Music": (page) => page.getByRole("button", { name: "Music", exact: true }).click(),
+  "leaving the view and coming back": async (page) => {
+    await page.getByRole("button", { name: "Code", exact: true }).click();
+    await page.getByRole("button", { name: "Sound", exact: true }).click();
+  },
+};
+
+for (const [way, stop] of Object.entries(waysToStop)) {
+  test(`${way} stops the sound effect playing in the Sound view`, async ({ page }) => {
+    await openCartRecordingSound(page, "");
+    await playCoinInSoundView(page);
+    expect(volumes((await soundOfFrames(page, 1))[0])).toEqual([10, 0, 0, 0]);
+
+    await stop(page);
+
+    expect((await soundOfFrames(page, 2)).map(volumes)).toEqual(Array(2).fill([0, 0, 0, 0]));
+  });
+}
+
+test("Play while sound is off says where to turn it on, all of it readable where the deck's readout is narrowest", async ({ page }) => {
+  await page.setViewportSize({ width: 1133, height: 744 });
+  await page.addInitScript(() => localStorage.setItem("fes-sound", "off"));
+  await openCartRecordingSound(page, "");
+  await playCoinInSoundView(page);
+
+  const readout = page.locator("#cart-status");
+  await expect(readout).toHaveText("Sound is off. In Game, press Sound under the screen.");
+  expect(await readout.evaluate((element) => element.scrollHeight - element.clientHeight)).toBe(0);
+});
