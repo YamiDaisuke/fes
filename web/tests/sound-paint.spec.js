@@ -94,6 +94,9 @@ const waysToEndAStroke = {
   "leaving the view": (page) => page.locator("#show-code").evaluate((key) => key.click()),
   "running the cart": (page) => page.locator("#run").evaluate((key) => key.click()),
   "choosing another sound effect": (page) => page.locator("#sound-effect").fill(String(SILENT + 1)),
+  "pressing Sound": (page) => page.locator("#show-sound").evaluate((key) => key.click()),
+  "choosing other notes to show": (page) => page.locator("#sound-shown-notes").fill("30"),
+  "switching to Music": (page) => page.locator("#sound-editor [data-editor='music']").evaluate((key) => key.click()),
 };
 
 for (const [way, end] of Object.entries(waysToEndAStroke)) {

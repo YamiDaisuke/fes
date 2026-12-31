@@ -18,6 +18,7 @@ nonisolated(unsafe) var soundSelection = SoundSelection()
 nonisolated(unsafe) private(set) var shownSoundLayout: SoundGraphLayout?
 
 nonisolated(unsafe) private let soundClicked = JSClosure { _ in
+    dropSoundStroke()
     soundSelection.select(soundSelection.soundEffect, in: cart.soundEffects)
     show(.sound)
     redrawSoundView()
