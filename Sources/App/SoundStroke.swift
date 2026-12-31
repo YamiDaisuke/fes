@@ -25,10 +25,7 @@ nonisolated(unsafe) let soundStroked = JSClosure { arguments in
     case "end":
         dropSoundStroke()
     case "cancel":
-        if let stroke {
-            cart.soundEffects[stroke.number] = stroke.soundEffectBefore
-        }
-        dropSoundStroke()
+        cancelStroke()
     default:
         break
     }
@@ -36,7 +33,17 @@ nonisolated(unsafe) let soundStroked = JSClosure { arguments in
 }
 
 func dropSoundStroke() {
-    guard stroke != nil else { return }
+    guard let ended = stroke else { return }
+    if let drawnPoint = ended.lastDrawnPoint {
+        soundSelection.step = drawnPoint.x
+    }
+    stroke = nil
+    soundEffectEdited()
+}
+
+private func cancelStroke() {
+    guard let canceled = stroke else { return }
+    cart.soundEffects[canceled.number] = canceled.soundEffectBefore
     stroke = nil
     soundEffectEdited()
 }
@@ -77,10 +84,7 @@ private func continueStroke(to positions: [(x: Int, y: Int)]) {
         updatePlayingSoundEffect()
         scheduleEditorRedraw()
     }
-    if let drawnPoint = current.lastDrawnPoint, drawnPoint != drawnPointBefore {
-        soundSelection.step = drawnPoint.x
-        if current.tool == .drawNotes {
-            previewStep(drawnPoint.x, of: current.number)
-        }
+    if current.tool == .drawNotes, let drawnPoint = current.lastDrawnPoint, drawnPoint != drawnPointBefore {
+        previewStep(drawnPoint.x, of: current.number)
     }
 }

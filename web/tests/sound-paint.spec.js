@@ -71,14 +71,13 @@ test("a tap on the volume bars changes nothing with Draw notes and says where to
   expect(await page.evaluate(() => fesStorage.readRecoveryCopy())).toBeNull();
 });
 
-test("a canceled stroke puts the notes back and leaves the cart without unsaved changes", async ({ page }) => {
-  await openSoundView(page);
+test("a canceled stroke puts the notes and the readout back and leaves the cart without unsaved changes", async ({ page }) => {
+  await openSoundView(page, COIN);
   await page.evaluate(() => {
     document.getElementById("sound-graph").addEventListener("pointerdown", (event) => (window.strokePointer = event.pointerId));
   });
   await press(page, 0, C4_ROW);
   await dragTo(page, 3, C4_ROW);
-  await expect(page.locator("#sound-effect-summary")).toContainText("Silent");
   await page.evaluate(() => {
     const canceled = new PointerEvent("pointercancel", { pointerId: window.strokePointer });
     document.getElementById("sound-graph").dispatchEvent(canceled);
@@ -86,7 +85,7 @@ test("a canceled stroke puts the notes back and leaves the cart without unsaved 
   await dragTo(page, 6, C4_ROW);
   await page.mouse.up();
 
-  await expect(page.locator("#sound-effect-summary")).toContainText("Silent");
+  await expect(page.locator("#sound-effect-summary")).toContainText("Step 0: B5, vol. 10");
   expect(await page.evaluate(() => fesStorage.readRecoveryCopy())).toBeNull();
 });
 
