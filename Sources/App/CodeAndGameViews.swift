@@ -56,7 +56,8 @@ func runCart() {
     runningCart = RunningCart(
         mainLua: cart.codeFiles[0].text,
         modules: Dictionary(uniqueKeysWithValues: cart.codeFiles.dropFirst().map { ($0.name, $0.text) }),
-        ppu: cart.ppu
+        ppu: cart.ppu,
+        apu: cart.apu
     )
     runningCartIsOpenedCart = true
     isErrorShown = false

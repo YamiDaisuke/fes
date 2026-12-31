@@ -12,6 +12,7 @@ func registerConsoleAPI(_ state: OpaquePointer, cart: RunningCart) {
         ("mget", mget),
         ("map", map),
         ("camera", camera),
+        ("sfx", sfx),
     ]
     for (name, function) in bindings {
         lua_pushlightuserdata(state, Unmanaged.passUnretained(cart).toOpaque())
@@ -142,6 +143,24 @@ private func camera(_ state: OpaquePointer?) -> Int32 {
     return 0
 }
 
+private let numberThatStops = -1
+
+private func sfx(_ state: OpaquePointer?) -> Int32 {
+    let soundEffect = checkSoundEffect(state, 1)
+    let channel = optionalChannel(state, 2)
+    if let channel, soundEffect != numberThatStops {
+        checkKind(state, ofSoundEffect: soundEffect, fitsChannel: channel)
+    }
+    let cart = runningCart(state)
+    switch (soundEffect, channel) {
+    case (numberThatStops, let channel?): cart.apu.stop(channel: channel)
+    case (numberThatStops, nil): APU.channelKinds.indices.forEach { cart.apu.stop(channel: $0) }
+    case (_, let channel?): cart.apu.play(soundEffect: soundEffect, on: channel)
+    case (_, nil): cart.apu.play(soundEffect: soundEffect)
+    }
+    return 0
+}
+
 private func checkFiniteNumber(_ state: OpaquePointer?, _ index: Int32) -> Double {
     let number = luaL_checknumber(state, index)
     guard number.isFinite else {
@@ -190,6 +209,57 @@ private func checkLayer(_ state: OpaquePointer?, _ index: Int32) -> Layer {
 
 private func optionalLayer(_ state: OpaquePointer?, _ index: Int32) -> Layer {
     isAbsent(state, index) ? .back : checkLayer(state, index)
+}
+
+private func checkSoundEffect(_ state: OpaquePointer?, _ index: Int32) -> Int {
+    checkInteger(
+        state, index, in: numberThatStops..<APU.soundEffectCount,
+        orRaise: cString("sound effect 0 to 63 expected, or -1 to stop"))
+}
+
+private func optionalChannel(_ state: OpaquePointer?, _ index: Int32) -> Int? {
+    if isAbsent(state, index) { return nil }
+    return checkInteger(state, index, in: APU.channelKinds.indices, orRaise: cString("channel 0, 1, 2 or 3 expected"))
+}
+
+private func checkInteger(
+    _ state: OpaquePointer?, _ index: Int32, in allowed: Range<Int>, orRaise message: UnsafePointer<CChar>
+) -> Int {
+    let number = checkFiniteNumber(state, index)
+    guard let integer = Int(exactly: number), allowed.contains(integer) else {
+        luaL_argerror(state, index, message)
+        return 0
+    }
+    return integer
+}
+
+private func checkKind(_ state: OpaquePointer?, ofSoundEffect soundEffect: Int, fitsChannel channel: Int) {
+    let kind = kindOfSoundEffect(state, soundEffect)
+    let channelKind = APU.channelKinds[channel]
+    guard kind != channelKind else { return }
+    lua_pushstring(state, cString("channel "))
+    lua_pushinteger(state, lua_Integer(channel))
+    lua_pushstring(state, cString(channelKind == .pulse ? " is a " : " is the "))
+    lua_pushstring(state, name(of: channelKind))
+    lua_pushstring(state, cString(" channel; sfx "))
+    lua_pushinteger(state, lua_Integer(soundEffect))
+    lua_pushstring(state, cString(" is "))
+    lua_pushstring(state, name(of: kind))
+    lua_concat(state, 8)
+    luaL_argerror(state, 2, lua_tolstring(state, -1, nil))
+}
+
+// Fetches the cart in its own frame, so nothing is left to release when checkKind raises.
+private func kindOfSoundEffect(_ state: OpaquePointer?, _ soundEffect: Int) -> ChannelKind {
+    runningCart(state).apu.soundEffects[soundEffect].kind
+}
+
+private func name(of kind: ChannelKind) -> UnsafePointer<CChar> {
+    switch kind {
+    case .pulse: cString("pulse")
+    case .wave: cString("wave")
+    case .noise: cString("noise")
+    }
 }
 
 // An implicit String-to-C conversion allocates at -Onone, and the longjmp skips its release.
