@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { canvasPixel, pixelColors, tokenColor } from "./pixels.js";
+import { canvasPixel, pixelColors, rgb, tokenColor } from "./pixels.js";
 
 const TONE_TOKENS = ["--mint", "--sky", "--pink", "--coral", "--butter", "--shell", "--mint-dark", "--sky-dark"];
 const STEPS_PER_TONE = 4;
@@ -30,6 +30,14 @@ test("the graph draws its eight tones, background and lines in the look's token 
   expect(await volumeBarOf(silentStep), "background").toBe(await tokenColor(page, "--screen-off"));
   expect(await lineLeftOf(silentStep), "thin line").toBe(await tokenColor(page, "--well"));
   expect(await lineLeftOf(0), "beat line").toBe(await tokenColor(page, "--shell-deep"));
+});
+
+test("each tone key carries the colour its notes have on the graph", async ({ page }) => {
+  const barColors = await page.locator("#sound-brush-tone [data-tones='wave'] [data-tone]").evaluateAll((keys) =>
+    keys.map((key) => getComputedStyle(key, "::before").backgroundColor));
+  const graphColors = await Promise.all(TONE_TOKENS.map((token) => tokenColor(page, token)));
+
+  expect(barColors.map((color) => rgb(color).join())).toEqual(graphColors);
 });
 
 test("the graph draws its effect marks in the look's token colour", async ({ page }) => {
