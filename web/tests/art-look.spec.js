@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { pixelColors, rgb, tokenColor } from "./pixels.js";
+import { canvasPixel, pixelColors, rgb, tokenColor } from "./pixels.js";
 import { contrastRatio } from "./contrast.js";
 
 test.beforeEach(async ({ page }) => {
@@ -10,13 +10,6 @@ test.beforeEach(async ({ page }) => {
   await page.locator("#show-art").click();
   await page.evaluate(() => document.fonts.ready);
 });
-
-function canvasPixel(page, canvasId, x, y) {
-  return page.evaluate(
-    ([canvasId, x, y]) => [...document.getElementById(canvasId).getContext("2d").getImageData(x, y, 1, 1).data.slice(0, 3)].join(),
-    [canvasId, x, y],
-  );
-}
 
 test("the sheet and edit area draw grid, tile border, selection ring and checker in the look's token colours", async ({ page }) => {
   await page.getByRole("button", { name: "Sprites" }).click();

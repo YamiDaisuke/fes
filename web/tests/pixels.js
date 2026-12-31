@@ -2,6 +2,13 @@ export function rgb(cssColor) {
   return cssColor.match(/\d+/g).slice(0, 3).map(Number);
 }
 
+export function canvasPixel(page, canvasId, x, y) {
+  return page.evaluate(
+    ([canvasId, x, y]) => [...document.getElementById(canvasId).getContext("2d").getImageData(x, y, 1, 1).data.slice(0, 3)].join(),
+    [canvasId, x, y],
+  );
+}
+
 export async function pixelColors(page, png) {
   return page.evaluate(async (base64) => {
     const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
