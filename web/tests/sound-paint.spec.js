@@ -187,6 +187,9 @@ test("Draw notes and Set note write the brush's tone and effect, held to what th
   await press(page, 5, C4_ROW);
   await page.mouse.up();
   expect((await unsavedSteps(page, DRUM))[5]).toBe("241c500");
+  await fader(page, "Step").fill("6");
+  await key(page, "Set note").click();
+  expect((await unsavedSteps(page, DRUM))[6]).toBe("241c500");
 
   await showSound(page, EIGHT_WAVES);
   await expect(key(page, "Wave 6")).toHaveAttribute("aria-pressed", "true");
