@@ -376,6 +376,10 @@ body[data-crt="on"] #game-view[data-scanlines] #screen-crt {
 .tone-key[data-tone="6"] { --tone: var(--mint-dark); }
 .tone-key[data-tone="7"] { --tone: var(--sky-dark); }
 #sound-controls { grid-area: controls; display: flex; flex-wrap: wrap; align-content: start; align-items: end; gap: calc(4 * var(--u)); min-width: 0; min-height: 0; overflow: auto; }
+@media (orientation: landscape) and (min-width: 744px) {
+  /* Without this, WebKit lays out and paints the whole view again when the readout's text changes. */
+  #sound-controls { contain: strict; }
+}
 #sound-effect-control, #sound-shown-notes-control, .half-fader { display: flex; flex-direction: column; align-items: start; gap: var(--u); width: calc(149 * var(--u)); }
 #sound-step-group { display: flex; flex-wrap: wrap; align-items: end; gap: calc(4 * var(--u)) calc(5 * var(--u)); }
 .half-fader, #sound-step-set { width: calc(72 * var(--u)); }
