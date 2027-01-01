@@ -10,7 +10,7 @@ extension SoundEffect {
 }
 
 extension SoundEffect.Effect {
-    public var hasLength: Bool {
+    var hasLength: Bool {
         switch self {
         case .slide, .fadeIn, .fadeOut: true
         case .none, .vibrato, .arpeggio: false
