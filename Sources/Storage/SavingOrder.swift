@@ -6,9 +6,9 @@ extension Cart {
         let savedSoundEffects = savedText.flatMap { try? parseSoundEffects($0, file: "sounds.sfx") } ?? []
         let musicForOldAndNewSounds = musicPatterns.map { $0.keepingSlots(thatFit: savedSoundEffects) }
         let files = files
-        let otherFileNames = fileNames.filter { $0 != "sounds.sfx" && $0 != "cart.json" }
+        let otherFileNames = fileNames.filter { !["sounds.sfx", "music.song", "cart.json"].contains($0) }
         return [("music.song", musicPatternsText(musicForOldAndNewSounds))]
-            + (["sounds.sfx"] + otherFileNames + ["cart.json"]).map { ($0, files[$0]!) }
+            + (["sounds.sfx", "music.song"] + otherFileNames + ["cart.json"]).map { ($0, files[$0]!) }
     }
 }
 

@@ -40,8 +40,8 @@ func aCutOffSaveAndASecondOneOverItLeaveACartThatOpensWithTheSlotsThatDidNotChan
     }
 }
 
-@Test func soundsAreWrittenBeforeTheWholeSongAndCartJSONLast() {
+@Test func theWholeSongIsWrittenRightAfterTheSoundsAndCartJSONLast() {
     let names = threeFileCart().filesInSavingOrder(overSoundEffects: nil).map(\.name)
-    #expect(names.prefix(2) == ["music.song", "sounds.sfx"])
+    #expect(names.prefix(3) == ["music.song", "sounds.sfx", "music.song"])
     #expect(names.last == "cart.json")
 }
