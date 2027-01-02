@@ -42,7 +42,7 @@ test("a sound effect is silent outside the Game view and goes on from the same t
   await page.reload();
   await expect.poll(() => page.evaluate(() => window.isOneGameFrameQueued())).toBe(true);
   const before = await soundOfFrames(page, 10);
-  for (const view of ["Code", "Art", "Map", "Help", "Carts"]) {
+  for (const view of ["Code", "Art", "Map", "Sound", "Help", "Carts"]) {
     await page.getByRole("button", { name: view, exact: true }).click();
     expect((await soundOfFrames(page, 5)).map(volumes), `${view} view`).toEqual(Array(5).fill([0, 0, 0, 0]));
   }

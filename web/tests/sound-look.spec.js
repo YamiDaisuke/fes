@@ -1,0 +1,42 @@
+import { test, expect } from "@playwright/test";
+import { canvasPixel, pixelColors, tokenColor } from "./pixels.js";
+
+const TONE_TOKENS = ["--mint", "--sky", "--pink", "--coral", "--butter", "--shell", "--mint-dark", "--sky-dark"];
+const STEPS_PER_TONE = 4;
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("fes-install-hint-dismissed", String(Date.now())));
+  await page.goto("/");
+  await expect(page.locator("#cart-name")).toHaveValue("Demo");
+  await page.getByRole("button", { name: "Sound", exact: true }).click();
+});
+
+test("the graph draws its eight tones, background and lines in the look's token colours", async ({ page }) => {
+  await page.getByRole("slider", { name: "Sound effect" }).fill("4");
+  await expect(page.locator("#sound-effect-summary")).toContainText("Wave");
+  const { width, height } = await page.evaluate(() => {
+    const { width, height } = document.getElementById("sound-graph");
+    return { width, height };
+  });
+  const columnWidth = (width - 1) / 32;
+  const bottomOfVolumeBars = height - 2;
+  const lineLeftOf = (step) => canvasPixel(page, "sound-graph", step * columnWidth, bottomOfVolumeBars);
+  const volumeBarOf = (step) => canvasPixel(page, "sound-graph", step * columnWidth + 1, bottomOfVolumeBars);
+
+  for (const [tone, token] of TONE_TOKENS.entries()) {
+    expect(await volumeBarOf(tone * STEPS_PER_TONE), `tone ${tone} is ${token}`).toBe(await tokenColor(page, token));
+  }
+  const silentStep = 3;
+  expect(await volumeBarOf(silentStep), "background").toBe(await tokenColor(page, "--screen-off"));
+  expect(await lineLeftOf(silentStep), "thin line").toBe(await tokenColor(page, "--well"));
+  expect(await lineLeftOf(0), "beat line").toBe(await tokenColor(page, "--shell-deep"));
+});
+
+test("the graph draws its effect marks in the look's token colour", async ({ page }) => {
+  await page.getByRole("slider", { name: "Sound effect" }).fill("6");
+  await expect(page.locator("#sound-effect-summary")).toContainText("Pulse, speed 15");
+
+  const colors = new Set(await pixelColors(page, await page.locator("#sound-graph").screenshot()));
+
+  expect([...colors]).toContain(await tokenColor(page, "--shell-light"));
+});

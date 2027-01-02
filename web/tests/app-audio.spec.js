@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { openPaused, runFrames } from "./frames.js";
 
-const VIEWS = ["Carts", "Code", "Art", "Map", "Game", "Help"];
+const VIEWS = ["Carts", "Code", "Art", "Map", "Sound", "Game", "Help"];
 
 test("in every view the app posts one register frame per console frame, numbered in order", async ({ page }) => {
   await page.addInitScript(() => {
@@ -35,7 +35,7 @@ test("the Sound key is on at first, mutes and unmutes, and stays off after a rel
   });
   await openPaused(page);
   await page.getByRole("button", { name: "Game", exact: true }).click();
-  const soundKey = page.getByRole("button", { name: "Sound", exact: true });
+  const soundKey = page.getByRole("button", { name: "Sound on", exact: true });
   const gain = () => page.evaluate(() => window.muteNode?.gain.value);
 
   await expect(soundKey).toHaveAttribute("aria-pressed", "true");
