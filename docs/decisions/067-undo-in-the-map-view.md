@@ -5,3 +5,4 @@ Decision: ArtHistory becomes Editors/EditHistory.swift, EditHistory<Snapshot: Eq
 Amends: 030 (the history type is generic and has a second user; ⌘Z belongs to whichever of Art and Map is shown).
 Alternatives: one history for both views (an Undo in Map that changes tiles you can't see); a MapHistory copied from ArtHistory (two copies of 030's rules to keep in step); snapshots of only the edited layer (a second step shape, and T64's resize needs whole maps anyway); per-cell diffs (030); fewer steps for maps (the owner chose 030's 100); switching the shown layer on undo (030 keeps the selection still, and the Layer keys would jump); plain step names without the layer (silent about which layer an undo changed).
 Later: amended by decision 068 (a layer resize is one map undo step, "<layer> resize").
+Later: amended by decision 080 (the Sound view has its own history; the three views share the key handling).
