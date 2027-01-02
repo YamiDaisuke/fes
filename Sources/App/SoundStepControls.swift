@@ -16,13 +16,13 @@ nonisolated(unsafe) private let setButton = document.getElementById("sound-step-
 
 nonisolated(unsafe) private(set) var isStepCursorShown = false
 
-private var isDrawingWave: Bool {
+private var isWaveToolChosen: Bool {
     soundSelection.tool(for: cart.soundEffects[soundSelection.soundEffect]) == .drawWave
 }
 
 nonisolated(unsafe) private let stepChanged = JSClosure { _ in
     if let column = faderValue(of: stepSlider, in: 0..<SoundEffect.stepCount) {
-        if isDrawingWave {
+        if isWaveToolChosen {
             soundSelection.waveBar = column
         } else {
             soundSelection.step = column
@@ -43,7 +43,7 @@ nonisolated(unsafe) private let noteChanged = JSClosure { _ in
 }
 
 nonisolated(unsafe) private let volumeChanged = JSClosure { _ in
-    if isDrawingWave {
+    if isWaveToolChosen {
         if let height = faderValue(of: volumeSlider, in: 0..<(highestWaveLevel + 1)) {
             soundSelection.waveBarHeight = height
         }
@@ -108,7 +108,7 @@ func leaveStepControls() {
 }
 
 func redrawStepControls(of soundEffect: SoundEffect) {
-    if isDrawingWave {
+    if isWaveToolChosen {
         let bar = soundSelection.waveBar
         redrawColumnFader(name: "Bar", column: bar, contents: "height \(cart.waveShapes[shownWave].heights[bar])")
         redrawHeightFader(name: "Height", lowest: 0, height: soundSelection.waveBarHeight)
