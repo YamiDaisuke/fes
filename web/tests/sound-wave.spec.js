@@ -150,8 +150,13 @@ test("Bar, Height and Set bar change one bar from the keyboard and play the shap
   await expect(fader(page, "Bar")).toHaveAttribute("aria-valuetext", "5, height 14");
   await fader(page, "Height").focus();
   await page.keyboard.press("Home");
+  const keyPixelAboveLowestLevel = () =>
+    key(page, "Wave 3").locator("canvas").evaluate((picture) =>
+      picture.getContext("2d").getImageData(5, 14, 1, 1).data.join());
+  const pixelOfHighBar = await keyPixelAboveLowestLevel();
   await key(page, "Set bar").focus();
   await page.keyboard.press("Enter");
+  expect(await keyPixelAboveLowestLevel()).not.toBe(pixelOfHighBar);
 
   const sineWithBar5At0 = "8abcd0ffffedcba87543210000123457";
   const heard = await waveFrames(page, 20);
