@@ -287,6 +287,7 @@ body[data-crt="on"] #game-view[data-scanlines] #screen-crt {
 .icon-key[data-icon="palettes"]::before { mask-image: url("ui/palettes.png"); }
 .icon-key[data-icon="note"]::before { mask-image: url("ui/note.png"); }
 .icon-key[data-icon="volume"]::before { mask-image: url("ui/volume.png"); }
+.icon-key[data-icon="wave"]::before { mask-image: url("ui/wave.png"); }
 .icon-key[data-icon="no-effect"]::before { mask-image: url("ui/no-effect.png"); }
 .icon-key[data-icon="slide"]::before { mask-image: url("ui/slide.png"); }
 .icon-key[data-icon="vibrato"]::before { mask-image: url("ui/vibrato.png"); }
@@ -352,7 +353,7 @@ body[data-crt="on"] #game-view[data-scanlines] #screen-crt {
   #sound-view { grid-template-rows: minmax(calc(110 * var(--u)), 1fr) auto minmax(calc(60 * var(--u)), auto); overflow: auto; }
 }
 #sound-graph-area, #sound-music-area { grid-area: graph; min-width: 0; min-height: 0; overflow: hidden; }
-#sound-tools { grid-area: tools; display: flex; flex-wrap: wrap; align-items: end; gap: calc(4 * var(--u)); min-width: 0; }
+#sound-tools { grid-area: tools; display: flex; flex-wrap: wrap; align-items: end; gap: calc(4 * var(--u)) calc(2 * var(--u)); min-width: 0; }
 #sound-brush-tone, #sound-brush-parameter { display: grid; justify-items: start; }
 #sound-brush-tone > *, #sound-brush-parameter > * { grid-area: 1 / 1; }
 #sound-brush-tone[data-kind="pulse"] > :not([data-tones="pulse"]),
@@ -360,6 +361,7 @@ body[data-crt="on"] #game-view[data-scanlines] #screen-crt {
 #sound-brush-tone[data-kind="noise"] > :not([data-tones="noise"]),
 #sound-brush-parameter:not([data-faders="length"]) > #sound-brush-length-control,
 #sound-brush-parameter:not([data-faders="digits"]) > #sound-brush-digits { visibility: hidden; }
+#sound-view[data-chosen-tool="draw-wave"] :is(#sound-brush-effect, #sound-brush-parameter > *, #sound-shown-notes-control, #sound-step-group) { visibility: hidden; }
 #sound-brush-parameter .half-fader { width: calc(78 * var(--u)); }
 #sound-brush-digits { display: flex; gap: calc(5 * var(--u)); }
 .tone-key { position: relative; padding: 0 calc(2 * var(--u)) calc(4 * var(--u)); }

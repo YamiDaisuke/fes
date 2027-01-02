@@ -12,11 +12,13 @@ private let effectRowHeight = 1 + effectMarkMargin + effectMarkSide * effectMark
 public struct SoundGraphLayout: Sendable {
     let columnWidth: Int
     let noteHeight: Int
+    let waveLevelHeight: Int
 
     public init(fittingWidth width: Int, height: Int) {
         columnWidth = max(2, (width - 1) / SoundEffect.stepCount)
         let heightInHalfNotes = shownNoteCount * 2 + loudestVolume
         noteHeight = max(2, (height - effectRowHeight - volumeStripLines) * 2 / heightInHalfNotes)
+        waveLevelHeight = max(2, (height - 1) / (highestWaveLevel + 1))
     }
 
     var volumeLevelHeight: Int { noteHeight / 2 }

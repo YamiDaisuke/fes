@@ -86,6 +86,8 @@ const waysToEndAStroke = {
   "choosing other notes to show": (page) => page.locator("#sound-shown-notes").fill("30"),
   "switching to Music": (page) => page.locator("#sound-editor [data-editor='music']").evaluate((key) => key.click()),
   "moving the Note fader": (page) => page.locator("#sound-note").fill("60"),
+  "choosing another tool": (page) => key(page, "Erase").evaluate((tool) => tool.click()),
+  "choosing another tone": (page) => key(page, "Duty 75 %").evaluate((tone) => tone.click()),
   "pressing Set note": (page) => page.locator("#sound-step-set").evaluate((key) => key.click()),
 };
 
