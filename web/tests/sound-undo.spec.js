@@ -6,6 +6,7 @@ import { press, dragTo } from "./sound-graph.js";
 import { SILENT, fader, heardChannels, key, openRecordingSound, openSoundView, saveCutOffAfterSoundEffects, showSound, unsavedFields, unsavedSteps } from "./sound-view.js";
 
 const EIGHT_WAVES = 4;
+const SILENT_HEADER = ["p", "08", "00", "00"];
 const SILENT_STEP = "0000000";
 const C4_AT_VOLUME_12 = "240c000";
 const C4_ROW = 23;
@@ -96,6 +97,55 @@ test("Undo during a stroke takes back that stroke, and the finger draws no more"
 
   await expect(status(page)).toHaveText("Undid sfx 12 notes.");
   expect(await recoveryCopy(page)).toBeNull();
+});
+
+const changesDuringAStroke = {
+  speed: (page) => fader(page, SPEED).fill("20"),
+  kind: (page) => key(page, "Noise").dispatchEvent("click"),
+};
+
+for (const [edit, change] of Object.entries(changesDuringAStroke)) {
+  test(`changing the ${edit} during a stroke is a step of its own, and undoing it keeps the notes`, async ({ page }) => {
+    await openSoundView(page);
+    await press(page, 0, C4_ROW);
+    await dragTo(page, 3, C4_ROW);
+    await change(page);
+    await dragTo(page, 6, C4_ROW);
+    await page.mouse.up();
+    expect((await unsavedFields(page)).slice(0, 4)).not.toEqual(SILENT_HEADER);
+
+    await key(page, `Undo sfx 12 ${edit}`).click();
+    expect((await unsavedFields(page)).slice(0, 4)).toEqual(SILENT_HEADER);
+    expect((await unsavedSteps(page)).slice(0, 5)).toEqual([...Array(4).fill(C4_AT_VOLUME_12), SILENT_STEP]);
+    await key(page, "Undo sfx 12 notes").click();
+    expect(await recoveryCopy(page)).toBeNull();
+  });
+}
+
+test("undoing or redoing a kind change that hides the focused control moves focus to the Undo or Redo key", async ({ page }) => {
+  await openSoundView(page);
+  await key(page, "Wave").click();
+  await key(page, "Wave 3").focus();
+  await page.keyboard.press("Meta+z");
+  await expect(page.locator("#sound-undo")).toBeFocused();
+  await expect(page.locator("#sound-undo")).toHaveAttribute("aria-disabled", "true");
+
+  await key(page, "Duty 75 %").focus();
+  await page.keyboard.press("Meta+Shift+z");
+  await expect(page.locator("#sound-redo")).toBeFocused();
+
+  await fader(page, SPEED).focus();
+  await page.keyboard.press("Meta+z");
+  await expect(fader(page, SPEED)).toBeFocused();
+});
+
+test("undoing a kind change that brings Draw wave back moves focus from the hidden Notes shown to Undo", async ({ page }) => {
+  await openSoundView(page, EIGHT_WAVES);
+  await key(page, "Draw wave").click();
+  await key(page, "Pulse").click();
+  await fader(page, "Notes shown").focus();
+  await page.keyboard.press("Meta+z");
+  await expect(page.locator("#sound-undo")).toBeFocused();
 });
 
 test("Undo in Sound takes back a stroke drawn before a Map edit and leaves the map", async ({ page }) => {

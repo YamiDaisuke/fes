@@ -44,6 +44,7 @@ func dropSoundStroke() {
             soundSelection.step = drawnPoint.x
         case .drawWave:
             soundSelection.waveBar = drawnPoint.x
+            soundSelection.waveBarHeight = drawnPoint.y
         }
     }
     stroke = nil

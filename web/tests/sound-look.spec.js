@@ -33,11 +33,14 @@ test("the graph draws its eight tones, background and lines in the look's token 
 });
 
 test("each tone key carries the colour its notes have on the graph", async ({ page }) => {
-  const barColors = await page.locator("#sound-brush-tone [data-tones='wave'] [data-tone]").evaluateAll((keys) =>
-    keys.map((key) => getComputedStyle(key, "::before").backgroundColor));
   const graphColors = await Promise.all(TONE_TOKENS.map((token) => tokenColor(page, token)));
+  const pulseBarColors = await page.locator("[data-tones='pulse'] [data-tone]").evaluateAll((keys) =>
+    keys.map((key) => getComputedStyle(key, "::before").backgroundColor));
+  const lowestLevelColors = await page.locator("[data-tones='wave'] [data-tone] canvas").evaluateAll((pictures) =>
+    pictures.map((picture) => [...picture.getContext("2d").getImageData(0, 15, 1, 1).data.slice(0, 3)].join()));
 
-  expect(barColors.map((color) => rgb(color).join())).toEqual(graphColors);
+  expect(pulseBarColors.map((color) => rgb(color).join())).toEqual(graphColors.slice(0, 4));
+  expect(lowestLevelColors).toEqual(graphColors);
 });
 
 test("the graph draws its effect marks and its loop in the look's token colours", async ({ page }) => {

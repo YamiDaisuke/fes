@@ -272,14 +272,14 @@
           <button type="button" class="key tone-key" data-tone="3" aria-label="Duty 75 %">75</button>
         </div>
         <div class="switches" data-tones="wave">
-          <button type="button" class="key tone-key" data-tone="0" aria-label="Wave 0">0</button>
-          <button type="button" class="key tone-key" data-tone="1" aria-label="Wave 1">1</button>
-          <button type="button" class="key tone-key" data-tone="2" aria-label="Wave 2">2</button>
-          <button type="button" class="key tone-key" data-tone="3" aria-label="Wave 3">3</button>
-          <button type="button" class="key tone-key" data-tone="4" aria-label="Wave 4">4</button>
-          <button type="button" class="key tone-key" data-tone="5" aria-label="Wave 5">5</button>
-          <button type="button" class="key tone-key" data-tone="6" aria-label="Wave 6">6</button>
-          <button type="button" class="key tone-key" data-tone="7" aria-label="Wave 7">7</button>
+          <button type="button" class="key tone-key" data-tone="0" aria-label="Wave 0">0<canvas aria-hidden="true"></canvas></button>
+          <button type="button" class="key tone-key" data-tone="1" aria-label="Wave 1">1<canvas aria-hidden="true"></canvas></button>
+          <button type="button" class="key tone-key" data-tone="2" aria-label="Wave 2">2<canvas aria-hidden="true"></canvas></button>
+          <button type="button" class="key tone-key" data-tone="3" aria-label="Wave 3">3<canvas aria-hidden="true"></canvas></button>
+          <button type="button" class="key tone-key" data-tone="4" aria-label="Wave 4">4<canvas aria-hidden="true"></canvas></button>
+          <button type="button" class="key tone-key" data-tone="5" aria-label="Wave 5">5<canvas aria-hidden="true"></canvas></button>
+          <button type="button" class="key tone-key" data-tone="6" aria-label="Wave 6">6<canvas aria-hidden="true"></canvas></button>
+          <button type="button" class="key tone-key" data-tone="7" aria-label="Wave 7">7<canvas aria-hidden="true"></canvas></button>
         </div>
         <div class="switches" data-tones="noise">
           <button type="button" class="key tone-key" data-tone="0" aria-label="Long noise">Long</button>
@@ -344,7 +344,7 @@
       </div>
       <div id="sound-step-group" role="group" aria-label="Step">
         <div class="half-fader">
-          <label for="sound-step">Step <span id="sound-step-number" aria-hidden="true">0</span></label>
+          <label for="sound-step"><span id="sound-step-name">Step</span> <span id="sound-step-number" aria-hidden="true">0</span></label>
           <input type="range" class="fader" id="sound-step" min="0" max="31" step="1" value="0">
         </div>
         <div class="half-fader">
@@ -352,7 +352,7 @@
           <input type="range" class="fader" id="sound-note" min="0" max="95" step="1" value="36">
         </div>
         <div class="half-fader">
-          <label for="sound-volume">Volume <span id="sound-volume-number" aria-hidden="true">12</span></label>
+          <label for="sound-volume"><span id="sound-volume-name">Volume</span> <span id="sound-volume-number" aria-hidden="true">12</span></label>
           <input type="range" class="fader" id="sound-volume" min="1" max="15" step="1" value="12">
         </div>
         <button type="button" class="key" id="sound-step-set">Set note</button>

@@ -361,7 +361,7 @@ body[data-crt="on"] #game-view[data-scanlines] #screen-crt {
 #sound-brush-tone[data-kind="noise"] > :not([data-tones="noise"]),
 #sound-brush-parameter:not([data-faders="length"]) > #sound-brush-length-control,
 #sound-brush-parameter:not([data-faders="digits"]) > #sound-brush-digits { visibility: hidden; }
-#sound-view[data-chosen-tool="draw-wave"] :is(#sound-brush-effect, #sound-brush-parameter > *, #sound-shown-notes-control, #sound-step-group) { visibility: hidden; }
+#sound-view[data-chosen-tool="draw-wave"] :is(#sound-brush-effect, #sound-brush-parameter > *, #sound-shown-notes-control) { visibility: hidden; }
 #sound-brush-parameter .half-fader { width: calc(78 * var(--u)); }
 #sound-brush-digits { display: flex; gap: calc(5 * var(--u)); }
 .tone-key { position: relative; padding: 0 calc(2 * var(--u)) calc(4 * var(--u)); }
@@ -369,14 +369,13 @@ body[data-crt="on"] #game-view[data-scanlines] #screen-crt {
   content: ""; position: absolute; left: calc(3 * var(--u)); right: calc(3 * var(--u)); bottom: calc(3 * var(--u));
   box-sizing: border-box; height: calc(3 * var(--u)); border: var(--u) solid var(--ink); background: var(--tone);
 }
+[data-tones="wave"] .tone-key { padding: 0; line-height: calc(8 * var(--u)); }
+[data-tones="wave"] .tone-key::before { content: none; }
+[data-tones="wave"] canvas { display: block; width: calc(16 * var(--u)); height: calc(8 * var(--u)); margin: 0 auto; border: var(--u) solid var(--ink); image-rendering: pixelated; }
 .tone-key[data-tone="0"] { --tone: var(--mint); }
 .tone-key[data-tone="1"] { --tone: var(--sky); }
 .tone-key[data-tone="2"] { --tone: var(--pink); }
 .tone-key[data-tone="3"] { --tone: var(--coral); }
-.tone-key[data-tone="4"] { --tone: var(--butter); }
-.tone-key[data-tone="5"] { --tone: var(--shell); }
-.tone-key[data-tone="6"] { --tone: var(--mint-dark); }
-.tone-key[data-tone="7"] { --tone: var(--sky-dark); }
 #sound-controls { grid-area: controls; display: flex; flex-wrap: wrap; align-content: start; align-items: end; gap: calc(4 * var(--u)); min-width: 0; min-height: 0; overflow: auto; }
 @media (orientation: landscape) and (min-width: 744px) {
   /* Without this, WebKit lays out and paints the whole view again when the readout's text changes. */

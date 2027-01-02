@@ -40,6 +40,7 @@ private func undoSoundEdit() {
     cart.sounds = step.snapshot
     showStatus("Undid \(step.edit).")
     soundsChanged()
+    moveHiddenFocus(to: undoKey)
 }
 
 private func redoSoundEdit() {
@@ -51,6 +52,13 @@ private func redoSoundEdit() {
     cart.sounds = step.snapshot
     showStatus("Redid \(step.edit).")
     soundsChanged()
+    moveHiddenFocus(to: redoKey)
+}
+
+private func moveHiddenFocus(to key: JSValue) {
+    if document.activeElement.checkVisibility(["visibilityProperty": true].jsValue).boolean == false {
+        _ = key.focus()
+    }
 }
 
 func redrawSoundUndoKeys() {

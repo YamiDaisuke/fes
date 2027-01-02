@@ -75,6 +75,7 @@ extension WaveShape {
 }
 
 extension CartSounds {
+    @discardableResult
     public mutating func draw(
         _ tool: SoundTool, onSoundEffect number: Int, with brush: SoundEffect.Step, from start: ArtPoint, to end: ArtPoint
     ) -> ArtPoint? {

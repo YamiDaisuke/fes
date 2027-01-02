@@ -20,6 +20,7 @@ public struct SoundSelection: Equatable {
     public var tool = SoundTool.drawNotes
     public var step = 0
     public var waveBar = 0
+    public var waveBarHeight = 8
     public var brush = SoundEffect.Step(note: UInt8(c4), volume: 12)
 
     public init() {}

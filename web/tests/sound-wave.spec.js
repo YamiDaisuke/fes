@@ -126,7 +126,43 @@ test("on a pulse sound effect Draw wave gives way to Draw notes, and undoing the
   await key(page, "Draw wave").click({ force: true });
   await expect(page.locator("#cart-status")).toHaveText("Draw wave: only for wave sounds.");
 
+  const shapesBefore = await unsavedShapes(page);
+  await pressNote(page, 0, C4_ROW);
+  await page.mouse.up();
+  expect(await unsavedShapes(page)).toEqual(shapesBefore);
+  await key(page, "Undo sfx 4 notes").click();
+
   await key(page, "Undo sfx 4 kind").click();
   await expect(key(page, "Draw wave")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#sound-effect-summary")).toContainText("Wave 3, used by 1 sfx");
+});
+
+test("Bar, Height and Set bar change one bar from the keyboard and play the shape briefly, apart from Step and Volume", async ({ page }) => {
+  await openRecordingSound(page);
+  await showSound(page, EIGHT_WAVES);
+  await fader(page, "Step").fill("6");
+  await fader(page, "Volume").fill("9");
+  await key(page, "Wave 3").click();
+  await key(page, "Draw wave").click();
+
+  await fader(page, "Bar").focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
+  await expect(fader(page, "Bar")).toHaveAttribute("aria-valuetext", "5, height 14");
+  await fader(page, "Height").focus();
+  await page.keyboard.press("Home");
+  await key(page, "Set bar").focus();
+  await page.keyboard.press("Enter");
+
+  const sineWithBar5At0 = "8abcd0ffffedcba87543210000123457";
+  const heard = await waveFrames(page, 20);
+  expect(heard.slice(0, 2)).toEqual(Array(2).fill({ volume: 12, shape: sineWithBar5At0 }));
+  expect(heard.slice(FRAMES_OF_LAST_STEP).every((frame) => frame.volume === 0)).toBe(true);
+  expect((await unsavedShapes(page))[3]).toBe(sineWithBar5At0);
+  await expect(fader(page, "Bar")).toHaveAttribute("aria-valuetext", "5, height 0");
+
+  await key(page, "Draw notes").click();
+  await expect(fader(page, "Step")).toHaveValue("6");
+  await expect(fader(page, "Volume")).toHaveValue("9");
+  await page.keyboard.press("Meta+z");
+  expect(await recoveryCopy(page)).toBeNull();
 });
