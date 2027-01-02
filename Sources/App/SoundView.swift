@@ -100,10 +100,9 @@ func redrawSoundView() {
 
     let soundEffect = cart.soundEffects[soundSelection.soundEffect]
     let number = String(soundSelection.soundEffect)
-    let kindAndSpeed = "\(soundEffect.kind), speed \(soundEffect.ticksPerStep)"
     let isSilent = soundEffect.steps.allSatisfy { $0.volume == 0 }
     soundEffectSlider.value = .string(number)
-    _ = soundEffectSlider.setAttribute("aria-valuetext", "\(number), \(kindAndSpeed)\(isSilent ? ", silent" : "")")
+    _ = soundEffectSlider.setAttribute("aria-valuetext", "\(number), \(soundEffect.kind), speed \(soundEffect.ticksPerStep)\(isSilent ? ", silent" : "")")
     soundEffectNumber.textContent = .string(number)
     soundEffectSummary.textContent = .string(isSilent ? "Silent: it has no notes" : stepSummary(of: soundEffect))
 
