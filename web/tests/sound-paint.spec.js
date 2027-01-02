@@ -1,45 +1,24 @@
 import { test, expect } from "@playwright/test";
 import { test as persistentTest } from "./persistent-context.js";
-import { openPaused, runFrames } from "./frames.js";
 import { canvasPixel, tokenColor } from "./pixels.js";
 import { loadCartFromShelf } from "./shelf.js";
 import { answerQuestion } from "./ask.js";
 import { expectSaveStatus } from "./save-status.js";
 import { graphMeasures, press, dragTo } from "./sound-graph.js";
+import { SILENT, fader, heardChannels, key, openRecordingSound, openSoundView, pulseFrames, saveCutOffAfterSoundEffects, showSound, unsavedFields, unsavedSteps } from "./sound-view.js";
 
 const COIN = 1;
 const DRUM = 2;
 const EIGHT_WAVES = 4;
 const BASS_IN_MUSIC = 10;
-const SILENT = 12;
 const SILENT_STEP = "0000000";
 const C4_AT_VOLUME_12 = "240c000";
 const C4_ROW = 23;
-
-async function showSound(page, number = SILENT) {
-  await page.locator("#show-sound").click();
-  await page.getByRole("slider", { name: "Sound effect" }).fill(String(number));
-}
-
-async function openSoundView(page, number) {
-  await page.addInitScript(() => localStorage.setItem("fes-install-hint-dismissed", String(Date.now())));
-  await page.setViewportSize({ width: 1133, height: 744 });
-  await page.goto("/");
-  await expect(page.locator("#cart-name")).toHaveValue("Demo");
-  await showSound(page, number);
-}
 
 async function tapVolumeBar(page, step) {
   const { left, bottom, columnWidth } = await graphMeasures(page);
   await page.mouse.click(left + (step + 0.5) * columnWidth, bottom - 3);
 }
-
-async function unsavedFields(page, number = SILENT) {
-  const copy = JSON.parse(await page.evaluate(() => fesStorage.readRecoveryCopy()));
-  return copy.files["sounds.sfx"].split("\n")[number].split(" ");
-}
-
-const unsavedSteps = async (page, number) => (await unsavedFields(page, number)).slice(4);
 
 persistentTest("a fast drag draws every step between; Save keeps it, and Restore brings back a later unsaved Erase", async ({ page }) => {
   await openSoundView(page);
@@ -123,9 +102,6 @@ for (const [way, end] of Object.entries(waysToEndAStroke)) {
     expect(await unsavedSteps(page, SILENT + 1)).toEqual(Array(32).fill(SILENT_STEP));
   });
 }
-
-const fader = (page, name) => page.getByRole("slider", { name, exact: true });
-const key = (page, name) => page.getByRole("button", { name, exact: true });
 
 async function pressKey(page, name, times = 1) {
   for (let i = 0; i < times; i++) await page.keyboard.press(name);
@@ -267,17 +243,7 @@ persistentTest("a Save cut off right after the sound effects, with a changed kin
   for (const [kind, answer, status] of [["Noise", "Discard", "Loaded Cut."], ["Pulse", "Restore", "Restored unsaved changes to Cut."]]) {
     await showSound(page, EIGHT_WAVES);
     await key(page, kind).click();
-    await page.evaluate(() => {
-      const createWritable = FileSystemFileHandle.prototype.createWritable;
-      let isCutOff = false;
-      FileSystemFileHandle.prototype.createWritable = async function (...options) {
-        if (isCutOff) throw new Error("cut off");
-        isCutOff = this.name === "sounds.sfx";
-        return createWritable.apply(this, options);
-      };
-    });
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expectSaveStatus(page, "Can't save: Error: cut off");
+    await saveCutOffAfterSoundEffects(page);
     await page.reload();
     expect(await answerQuestion(page, answer)).toBe("Restore unsaved changes to Cut?");
     if (answer === "Discard") await loadCartFromShelf(page, "Cut");
@@ -308,36 +274,6 @@ test("the step's column is ringed while the step's controls have focus, until a 
   await page.mouse.up();
   await expect.poll(topOfStep5).not.toBe(butter);
 });
-
-async function openRecordingSound(page) {
-  await page.addInitScript(() => {
-    window.testCartMainLua = "function _init() sfx(12) end";
-    window.soundFrames = [];
-    let recordingAudio;
-    Object.defineProperty(window, "fesAudio", {
-      get: () => recordingAudio,
-      set: (audio) => {
-        recordingAudio = { ...audio, post: (frame, bytes) => window.soundFrames.push(Array.from(bytes)) };
-      },
-    });
-  });
-  await openPaused(page);
-  await showSound(page);
-}
-
-async function pulseFrames(page, count) {
-  await page.evaluate(() => window.soundFrames.splice(0));
-  await runFrames(page, count);
-  return page.evaluate(() => window.soundFrames.map((frame) => ({ pitch: frame.slice(0, 4).join(), volume: frame[4] })));
-}
-
-async function heardChannels(page) {
-  await pulseFrames(page, 4);
-  return page.evaluate(() => {
-    const volumeOf = (frame, channel) => frame[channel * 6 + 4];
-    return ["pulse 0", "pulse 1", "wave", "noise"].filter((_, channel) => window.soundFrames.some((frame) => volumeOf(frame, channel) > 0));
-  });
-}
 
 const volumes = (frames) => frames.map((frame) => frame.volume);
 
