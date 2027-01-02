@@ -10,6 +10,7 @@ import { graphMeasures, press, dragTo } from "./sound-graph.js";
 const COIN = 1;
 const DRUM = 2;
 const EIGHT_WAVES = 4;
+const BASS_IN_MUSIC = 10;
 const SILENT = 12;
 const SILENT_STEP = "0000000";
 const C4_AT_VOLUME_12 = "240c000";
@@ -33,10 +34,12 @@ async function tapVolumeBar(page, step) {
   await page.mouse.click(left + (step + 0.5) * columnWidth, bottom - 3);
 }
 
-async function unsavedSteps(page, number = SILENT) {
+async function unsavedFields(page, number = SILENT) {
   const copy = JSON.parse(await page.evaluate(() => fesStorage.readRecoveryCopy()));
-  return copy.files["sounds.sfx"].split("\n")[number].split(" ").slice(4);
+  return copy.files["sounds.sfx"].split("\n")[number].split(" ");
 }
+
+const unsavedSteps = async (page, number) => (await unsavedFields(page, number)).slice(4);
 
 persistentTest("a fast drag draws every step between; Save keeps it, and Restore brings back a later unsaved Erase", async ({ page }) => {
   await openSoundView(page);
@@ -219,6 +222,65 @@ test("an arpeggio starts as a major chord, and each fader changes only its own n
   expect((await unsavedSteps(page))[0]).toBe("240c33c");
 });
 
+test("Speed, Loop start and Loop end reach the cart, and the readout says that speed 1 mutes fades", async ({ page }) => {
+  await openSoundView(page);
+  await fader(page, "Loop start").fill("4");
+  await fader(page, "Loop end").fill("8");
+  await expect(page.locator("#sound-loop")).toContainText("to step 7");
+  await fader(page, "Speed (low is fast)").fill("63");
+  expect((await unsavedFields(page)).slice(0, 4)).toEqual(["p", "ff", "04", "08"]);
+
+  await key(page, "Fade in").click();
+  await key(page, "Set note").click();
+  await expect(page.locator("#sound-effect-summary")).toContainText("Duty 12.5 %, fade in");
+  await fader(page, "Speed (low is fast)").fill("0");
+  await expect(page.locator("#sound-effect-summary")).toContainText("Speed 1 mutes fades");
+});
+
+test("a sound effect that music plays keeps its kind and names the pattern; another one changes it", async ({ page }) => {
+  await openSoundView(page, BASS_IN_MUSIC);
+  // Playwright won't click an aria-disabled key without force.
+  await key(page, "Pulse").click({ force: true });
+  await expect(page.locator("#cart-status")).toHaveText("Stays wave for music pattern 0.");
+  await expect(key(page, "Wave")).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => fesStorage.readRecoveryCopy())).toBeNull();
+
+  await showSound(page, EIGHT_WAVES);
+  await key(page, "Noise").click();
+  await expect(key(page, "Noise")).toHaveAttribute("aria-pressed", "true");
+  expect((await unsavedFields(page, EIGHT_WAVES))[0]).toBe("n");
+});
+
+persistentTest("a Save cut off right after the sound effects, with a changed kind, leaves a cart that loads and a recovery copy", async ({ page }) => {
+  await openSoundView(page, EIGHT_WAVES);
+  await page.locator("#show-code").click();
+  await page.locator("#cart-name").fill("Cut");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expectSaveStatus(page, "Saved Cut.");
+
+  for (const [kind, answer, status] of [["Noise", "Discard", "Loaded Cut."], ["Pulse", "Restore", "Restored unsaved changes to Cut."]]) {
+    await showSound(page, EIGHT_WAVES);
+    await key(page, kind).click();
+    await page.evaluate(() => {
+      const createWritable = FileSystemFileHandle.prototype.createWritable;
+      let isCutOff = false;
+      FileSystemFileHandle.prototype.createWritable = async function (...options) {
+        if (isCutOff) throw new Error("cut off");
+        isCutOff = this.name === "sounds.sfx";
+        return createWritable.apply(this, options);
+      };
+    });
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expectSaveStatus(page, "Can't save: Error: cut off");
+    await page.reload();
+    expect(await answerQuestion(page, answer)).toBe("Restore unsaved changes to Cut?");
+    if (answer === "Discard") await loadCartFromShelf(page, "Cut");
+    await expect(page.locator("#cart-status")).toHaveText(status);
+    await showSound(page, EIGHT_WAVES);
+    await expect(key(page, kind)).toHaveAttribute("aria-pressed", "true");
+  }
+});
+
 test("the notes shown follow the Note fader to the highest note", async ({ page }) => {
   await openSoundView(page);
   await fader(page, "Note").focus();
@@ -261,6 +323,14 @@ async function pulseFrames(page, count) {
   await page.evaluate(() => window.soundFrames.splice(0));
   await runFrames(page, count);
   return page.evaluate(() => window.soundFrames.map((frame) => ({ pitch: frame.slice(0, 4).join(), volume: frame[4] })));
+}
+
+async function heardChannels(page) {
+  await pulseFrames(page, 4);
+  return page.evaluate(() => {
+    const volumeOf = (frame, channel) => frame[channel * 6 + 4];
+    return ["pulse 0", "pulse 1", "wave", "noise"].filter((_, channel) => window.soundFrames.some((frame) => volumeOf(frame, channel) > 0));
+  });
 }
 
 const volumes = (frames) => frames.map((frame) => frame.volume);
@@ -315,4 +385,18 @@ test("Play pressed during a stroke plays the whole sound effect, with what is dr
   await dragTo(page, 4, C4_ROW);
 
   expect(volumes(await pulseFrames(page, 42))).toEqual([...Array(40).fill(12), 0, 0]);
+});
+
+test("changing the kind stops the playing sound effect, and Play then plays it on the new kind's channel", async ({ page }) => {
+  await openRecordingSound(page);
+  await press(page, 0, C4_ROW);
+  await dragTo(page, 3, C4_ROW);
+  await page.mouse.up();
+  await key(page, "Play").click();
+  expect(volumes(await pulseFrames(page, 4))).toEqual(Array(4).fill(12));
+
+  await key(page, "Wave").click();
+  expect(await heardChannels(page)).toEqual([]);
+  await key(page, "Play").click();
+  expect(await heardChannels(page)).toEqual(["wave"]);
 });

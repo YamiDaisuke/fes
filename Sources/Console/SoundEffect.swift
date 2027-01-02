@@ -1,4 +1,4 @@
-public enum ChannelKind: Sendable {
+public enum ChannelKind: String, CaseIterable, Sendable {
     case pulse, wave, noise
 
     public var highestTone: UInt8 {

@@ -43,6 +43,13 @@ func notesOutsideTheWindowMarkItsNearestEdge(window: Range<Int>, golden: String)
     try expectGraph(of: pulse, showing: 24..<60, ringedStep: 5, matchesGolden: "sound-playing-step-5")
 }
 
+@Test func aLoopIsBracketedFromItsFirstStepToItsLast() throws {
+    var pulse = sound(.pulse, notes: Array(24..<48), toneCount: 4)
+    pulse.loopStart = 4
+    pulse.loopEnd = 12
+    try expectGraph(of: pulse, showing: 24..<60, matchesGolden: "sound-loop-steps-4-to-11")
+}
+
 @Test(arguments: [(705, 445), (705, 457), (736, 445), (798, 486), (860, 750), (826, 886)])
 func theGraphFitsItsAreaAndLeavesNoRoomForWiderStepsOrTallerNotes(width: Int, height: Int) {
     let layout = SoundGraphLayout(fittingWidth: width, height: height)

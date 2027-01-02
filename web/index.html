@@ -245,6 +245,11 @@
     <!-- Without a step attribute, a VoiceOver swipe in Safari moves a fader by 5 % of its range and skips numbers. -->
     <div id="sound-graph-area"><canvas id="sound-graph" aria-hidden="true"></canvas></div>
     <section id="sound-tools" class="plate" aria-label="Sound tools">
+      <div id="sound-kind" class="switches" role="group" aria-label="Kind">
+        <button type="button" class="key" data-kind="pulse">Pulse</button>
+        <button type="button" class="key" data-kind="wave">Wave</button>
+        <button type="button" class="key" data-kind="noise">Noise</button>
+      </div>
       <div id="sound-tool" class="switches" role="group" aria-label="Tool">
         <button type="button" class="key icon-key" data-tool="draw-notes" data-icon="note" aria-label="Draw notes"></button>
         <button type="button" class="key icon-key" data-tool="draw-volume" data-icon="volume" aria-label="Draw volume"></button>
@@ -317,6 +322,20 @@
       <div id="sound-shown-notes-control">
         <label for="sound-shown-notes">Notes shown <span id="sound-shown-notes-range" aria-hidden="true"></span></label>
         <input type="range" class="fader" id="sound-shown-notes" min="0" max="60" step="1" value="24">
+      </div>
+      <div id="sound-speed-control">
+        <label for="sound-speed">Speed <span id="sound-speed-number" aria-hidden="true">8</span> (low is fast)</label>
+        <input type="range" class="fader" id="sound-speed" min="0" max="63" step="1" value="7">
+      </div>
+      <div id="sound-loop" role="group" aria-label="Loop">
+        <div class="half-fader">
+          <label for="sound-loop-start">Loop <span id="sound-loop-start-number">0</span></label>
+          <input type="range" class="fader" id="sound-loop-start" aria-label="Loop start" min="0" max="31" step="1" value="0">
+        </div>
+        <div class="half-fader">
+          <label for="sound-loop-end" id="sound-loop-end-text">Loop is off</label>
+          <input type="range" class="fader" id="sound-loop-end" aria-label="Loop end" min="0" max="32" step="1" value="0">
+        </div>
       </div>
       <div id="sound-step-group" role="group" aria-label="Step">
         <div class="half-fader">
