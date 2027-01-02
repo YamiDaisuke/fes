@@ -206,6 +206,30 @@ private func refusal(cartJSON: String) -> String? {
     #expect(refusal(cart.files) == "cart.json: the name is longer than 64 characters")
 }
 
+private let longestEmoji = "\u{1F469}\u{1F3FB}\u{200D}\u{2764}\u{FE0F}\u{200D}\u{1F48B}\u{200D}\u{1F468}\u{1F3FF}"
+
+@Test func nameOfSixtyFourOfTheLongestEmojiIsAccepted() throws {
+    var cart = sampleCart()
+    cart.name = String(repeating: longestEmoji, count: 64)
+    #expect(try Cart(files: cart.files).name == cart.name)
+}
+
+@Test func nameOfOneLetterWithHundredsOfAccentsIsRefused() {
+    var cart = sampleCart()
+    cart.name = "a" + String(repeating: "\u{301}", count: 640)
+    #expect(refusal(cart.files) == "cart.json: the name has more than 640 Unicode code points")
+}
+
+@Test func copyOfALegalNameHasALegalName() {
+    let accents = String(repeating: "\u{301}", count: 10)
+    for name in [String(repeating: longestEmoji, count: 64), String(repeating: "a" + accents, count: 58)] {
+        #expect(nameProblem(name) == nil)
+        let copy = copyName(of: name)
+        #expect(copy.hasSuffix(" copy"))
+        #expect(nameProblem(copy) == nil)
+    }
+}
+
 @Test func copyNameAppendsCopyToAShortName() {
     #expect(copyName(of: "Space Cats") == "Space Cats copy")
 }

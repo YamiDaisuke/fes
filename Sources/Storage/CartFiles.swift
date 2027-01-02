@@ -3,6 +3,8 @@ private let firstFormatWithMainPalette = 2
 private let firstFormatWithLayers = 5
 private let firstFormatWithSounds = 6
 private let longestName = 64
+// WebKit's layout time grows with the square of a run of combining marks: docs/decisions/082-how-much-text-a-cart-name-holds.md.
+private let mostNameCodePoints = 640
 
 extension Cart {
     public static let fixedFileNames = ["cart.json", "main.lua", "background.tiles", "sprites.tiles", "main-palette.hex", "palettes.pal", "back.map", "front.map", "window.map", "sounds.sfx", "waves.hex", "music.song", "label.hex"]
@@ -134,6 +136,9 @@ public func nameProblem(_ name: String) -> String? {
     if name.unicodeScalars.allSatisfy({ $0.properties.isWhitespace || $0.properties.generalCategory == .format }) {
         return "the name is empty"
     }
+    if name.unicodeScalars.count > mostNameCodePoints {
+        return "the name has more than \(mostNameCodePoints) Unicode code points"
+    }
     if name.count > longestName {
         return "the name is longer than \(longestName) characters"
     }
@@ -144,5 +149,9 @@ public func nameProblem(_ name: String) -> String? {
 }
 
 public func copyName(of name: String) -> String {
-    String(name.prefix(longestName - " copy".count)) + " copy"
+    var start = name.prefix(longestName - " copy".count)
+    while start.unicodeScalars.count > mostNameCodePoints - " copy".count {
+        start.removeLast()
+    }
+    return start + " copy"
 }
