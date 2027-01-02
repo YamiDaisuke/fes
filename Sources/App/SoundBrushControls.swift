@@ -66,13 +66,13 @@ func startBrushControls() {
 func redrawBrushControls(for soundEffect: SoundEffect) {
     let brush = soundSelection.brush(for: soundEffect)
     for effect in SoundEffect.Effect.allCases {
-        setPressed(effectGroup.querySelector("[data-effect='\(effect.rawValue)']"), effect == brush.effect)
+        setPressed(effectKey(effect), effect == brush.effect)
     }
 
     let kind = soundEffect.kind
     toneGroup.dataset.kind = .string("\(kind)")
     for tone in 0...kind.highestTone {
-        setPressed(toneGroup.querySelector("[data-tones='\(kind)'] [data-tone='\(tone)']"), tone == brush.tone)
+        setPressed(toneKey(tone, kind: kind), tone == brush.tone)
     }
 
     switch brush.effect {
@@ -90,6 +90,20 @@ func redrawBrushControls(for soundEffect: SoundEffect) {
         redrawDigit(firstDigitSlider, name: "2nd note", digit: brush.firstDigit, text: "+\(brush.firstDigit)")
         redrawDigit(secondDigitSlider, name: "3rd note", digit: brush.secondDigit, text: "+\(brush.secondDigit)")
     }
+}
+
+func toneAndEffectName(of step: SoundEffect.Step, kind: ChannelKind) -> String {
+    let tone = string(from: toneKey(step.tone, kind: kind).getAttribute("aria-label"))!
+    let effect = string(from: effectKey(step.effect).getAttribute("aria-label"))!
+    return "\(tone), \(effect.lowercased())"
+}
+
+private func toneKey(_ tone: UInt8, kind: ChannelKind) -> JSValue {
+    toneGroup.querySelector("[data-tones='\(kind)'] [data-tone='\(tone)']")
+}
+
+private func effectKey(_ effect: SoundEffect.Effect) -> JSValue {
+    effectGroup.querySelector("[data-effect='\(effect.rawValue)']")
 }
 
 private func redrawLength(of brush: SoundEffect.Step, in soundEffect: SoundEffect) {

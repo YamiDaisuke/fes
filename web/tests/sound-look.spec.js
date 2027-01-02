@@ -40,11 +40,12 @@ test("each tone key carries the colour its notes have on the graph", async ({ pa
   expect(barColors.map((color) => rgb(color).join())).toEqual(graphColors);
 });
 
-test("the graph draws its effect marks in the look's token colour", async ({ page }) => {
-  await page.getByRole("slider", { name: "Sound effect" }).fill("6");
-  await expect(page.locator("#sound-effect-summary")).toContainText("Pulse, speed 15");
+test("the graph draws its effect marks and its loop in the look's token colours", async ({ page }) => {
+  await page.getByRole("slider", { name: "Sound effect" }).fill("11");
+  await expect(page.locator("#sound-effect-summary")).toContainText("Long noise, fade out");
 
   const colors = new Set(await pixelColors(page, await page.locator("#sound-graph").screenshot()));
 
   expect([...colors]).toContain(await tokenColor(page, "--shell-light"));
+  expect([...colors]).toContain(await tokenColor(page, "--mint-dark"));
 });

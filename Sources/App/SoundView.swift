@@ -41,6 +41,9 @@ nonisolated(unsafe) private let soundEffectChanged = JSClosure { _ in
     if let number = faderValue(of: soundEffectSlider, in: cart.soundEffects.indices) {
         dropSoundStroke()
         stopSoundEffect()
+        if let refusal = kindRefusal(for: soundSelection.soundEffect) {
+            clearStatus(refusal)
+        }
         soundSelection.select(number, in: cart.soundEffects)
         redrawSoundView()
     }
@@ -79,6 +82,7 @@ func startSoundView() {
     startSoundPlayback()
     startStepControls()
     startBrushControls()
+    startSettingsControls()
     _ = soundEffectSlider.addEventListener("input", soundEffectChanged)
     _ = shownNotesSlider.addEventListener("input", shownNotesChanged)
     let resizeObserver = JSObject.global.ResizeObserver.function!.new(soundResized)
@@ -99,13 +103,11 @@ func redrawSoundView() {
 
     let soundEffect = cart.soundEffects[soundSelection.soundEffect]
     let number = String(soundSelection.soundEffect)
-    let kindAndSpeed = "\(name(of: soundEffect.kind)), speed \(soundEffect.ticksPerStep)"
     let isSilent = soundEffect.steps.allSatisfy { $0.volume == 0 }
-    let lastStep = "Step \(soundSelection.step): \(description(of: soundEffect.steps[soundSelection.step]))"
     soundEffectSlider.value = .string(number)
-    _ = soundEffectSlider.setAttribute("aria-valuetext", "\(number), \(kindAndSpeed.lowercased())\(isSilent ? ", silent" : "")")
+    _ = soundEffectSlider.setAttribute("aria-valuetext", "\(number), \(soundEffect.kind), speed \(soundEffect.ticksPerStep)\(isSilent ? ", silent" : "")")
     soundEffectNumber.textContent = .string(number)
-    soundEffectSummary.textContent = .string("\(kindAndSpeed)\n\(isSilent ? "Silent: it has no notes" : lastStep)")
+    soundEffectSummary.textContent = .string(isSilent ? "Silent: it has no notes" : stepSummary(of: soundEffect))
 
     let notes = soundSelection.shownNotes
     let shownNotes = "\(noteName(notes.lowerBound)) to \(noteName(notes.upperBound - 1))"
@@ -115,6 +117,7 @@ func redrawSoundView() {
 
     redrawStepControls(of: soundEffect)
     redrawBrushControls(for: soundEffect)
+    redrawSettingsControls(of: soundEffect)
 }
 
 func redrawSoundGraph() {
@@ -136,14 +139,12 @@ func hint(for tool: SoundTool) -> String {
     }
 }
 
-private func description(of step: SoundEffect.Step) -> String {
-    step.volume == 0 ? "silent" : "\(noteName(Int(step.note))), vol. \(step.volume)"
-}
-
-private func name(of kind: ChannelKind) -> String {
-    switch kind {
-    case .pulse: "Pulse"
-    case .wave: "Wave"
-    case .noise: "Noise"
-    }
+private func stepSummary(of soundEffect: SoundEffect) -> String {
+    let step = soundEffect.steps[soundSelection.step]
+    guard step.volume > 0 else { return "Step \(soundSelection.step): silent" }
+    let isFade = step.effect == .fadeIn || step.effect == .fadeOut
+    let sound = isFade && soundEffect.ticksPerStep == 1
+        ? "Speed 1 mutes fades"
+        : toneAndEffectName(of: step, kind: soundEffect.kind)
+    return "Step \(soundSelection.step): \(noteName(Int(step.note))), vol. \(step.volume)\n\(sound)"
 }

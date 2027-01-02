@@ -12,6 +12,7 @@ const C_SHARP_4_ROW = 22;
 const COIN = 1;
 const DRUM = 2;
 const EIGHT_WAVES = 4;
+const SILENT = 12;
 
 async function openSoundView(page, size) {
   await page.setViewportSize(size);
@@ -63,7 +64,7 @@ const layoutBoxes = (page) =>
     elements.map((element) => ({ id: element.id, ...element.getBoundingClientRect().toJSON() })));
 
 for (const size of [...SIZES, SPLIT_VIEW]) {
-  test(`at ${size.width}×${size.height} choosing a tool, a kind of sound or an effect moves and resizes neither the graph nor the controls`, async ({ page }) => {
+  test(`at ${size.width}×${size.height} choosing a tool, a kind, an effect, a speed or a loop moves and resizes neither the graph nor the controls`, async ({ page }) => {
     await openSoundView(page, SIZES[0]);
     await page.setViewportSize(size);
     const boxes = await layoutBoxes(page);
@@ -72,6 +73,17 @@ for (const size of [...SIZES, SPLIT_VIEW]) {
       await page.getByRole("button", { name: tool, exact: true }).click();
       await expect(page.locator("#sound-step-set")).toHaveText(setLabel);
       expect(await layoutBoxes(page)).toEqual(boxes);
+    }
+
+    await page.getByRole("slider", { name: "Sound effect" }).fill(String(SILENT));
+    for (const kind of ["Wave", "Noise", "Pulse"]) {
+      await page.getByRole("button", { name: kind, exact: true }).click();
+      await expect(page.getByRole("button", { name: kind, exact: true })).toHaveAttribute("aria-pressed", "true");
+      expect(await layoutBoxes(page), kind).toEqual(boxes);
+    }
+    for (const [fader, value] of [["Speed (low is fast)", "63"], ["Loop start", "31"], ["Loop end", "32"]]) {
+      await page.getByRole("slider", { name: fader, exact: true }).fill(value);
+      expect(await layoutBoxes(page), fader).toEqual(boxes);
     }
 
     for (const [soundEffect, tone] of [[COIN, "Duty 75 %"], [EIGHT_WAVES, "Wave 7"], [DRUM, "Short noise"]]) {
@@ -107,9 +119,11 @@ test("the readout shows both of its lines in full, for a silent sound effect and
   await expect(readout).toContainText("Silent");
   expect(await hiddenHeight()).toBe(0);
 
+  await page.getByRole("button", { name: "Duty 12.5 %", exact: true }).click();
+  await page.getByRole("button", { name: "Arpeggio", exact: true }).click();
   await press(page, 20, C_SHARP_4_ROW);
   await page.mouse.up();
-  await expect(readout).toContainText("Step 20: C#4, ");
+  await expect(readout).toHaveText("Step 20: C#4, vol. 12\nDuty 12.5 %, arpeggio");
   expect(await hiddenHeight()).toBe(0);
 });
 

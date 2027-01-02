@@ -228,3 +228,9 @@ func showStatus(_ message: String) {
     cartStatus.textContent = .string(message)
     cartStatus.title = .string(message)
 }
+
+func clearStatus(_ message: String) {
+    if string(from: cartStatus.textContent) == message {
+        showStatus("")
+    }
+}
