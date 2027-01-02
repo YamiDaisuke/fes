@@ -7,7 +7,7 @@ import Storage
 nonisolated(unsafe) private var framebuffer = Framebuffer()
 nonisolated(unsafe) private var input = Input()
 nonisolated(unsafe) var cart = demoCart()
-nonisolated(unsafe) var lastSavedCart = cart
+nonisolated(unsafe) var lastSavedCart: Cart? = cart
 nonisolated(unsafe) var cartFolder: String?
 nonisolated(unsafe) var runningCart = RunningCart(mainLua: "")
 nonisolated(unsafe) var runningCartIsOpenedCart = false

@@ -157,6 +157,32 @@ test("undoing back to the saved code removes the copy", async ({ page }) => {
   expect(await page.evaluate(() => fesStorage.readRecoveryCopy())).toBeNull();
 });
 
+test("after a Save that was cut off, typing the saved code back keeps the copy, and Restore gives it back", async ({ page }) => {
+  await openBooted(page);
+  await saveAs(page, "Mine");
+  await typeCode(page, "-- half saved");
+  await page.evaluate(() => {
+    const createWritable = FileSystemFileHandle.prototype.createWritable;
+    FileSystemFileHandle.prototype.createWritable = async function (...options) {
+      if (this.name === "cart.json") throw new Error("cut off");
+      return createWritable.apply(this, options);
+    };
+  });
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expectSaveStatus(page, "Can't save: Error: cut off");
+
+  await typeCode(page, "-- original");
+  await page.reload();
+  expect(await answerQuestion(page, "Restore")).toBe("Restore unsaved changes to Mine?");
+  await expect(page.locator("#cart-status")).toHaveText("Restored unsaved changes to Mine.");
+  await expect(page.locator(".cm-content")).toHaveText("-- original");
+  await saveAs(page, "Mine");
+  expect(await page.evaluate(async () => {
+    const folders = await fesStorage.listCartFolders();
+    return Promise.all(folders.map((folder) => fesStorage.readCartFile(folder, "main.lua")));
+  })).toEqual(["-- original"]);
+});
+
 test("a copy from an older FES restores its code over the saved cart's art", async ({ page }) => {
   await openBooted(page);
   await saveAs(page, "Mine");

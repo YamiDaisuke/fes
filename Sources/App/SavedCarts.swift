@@ -57,6 +57,7 @@ private func saveCart() async {
     cart.name = name
     let folder = cartFolder ?? newFolderName()
     cartFolder = folder
+    lastSavedCart = nil
     if let problem = await removeCodeFiles(notIn: saving, folder: folder) {
         showStatus("Can't save: \(problem)")
         return
