@@ -1,5 +1,13 @@
 public enum ChannelKind: Sendable {
     case pulse, wave, noise
+
+    public var highestTone: UInt8 {
+        switch self {
+        case .pulse: 3
+        case .wave: UInt8(WaveShape.defaults.count - 1)
+        case .noise: 1
+        }
+    }
 }
 
 public struct SoundEffect: Equatable, Sendable {

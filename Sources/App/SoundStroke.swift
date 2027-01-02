@@ -75,9 +75,10 @@ private func continueStroke(to positions: [(x: Int, y: Int)]) {
     guard var current = stroke, let layout = shownSoundLayout else { return }
     let drawnPointBefore = current.lastDrawnPoint
     var soundEffect = cart.soundEffects[current.number]
+    let brush = soundSelection.brush(for: soundEffect)
     for position in positions {
         let point = layout.point(atX: position.x, y: position.y, for: current.tool, showing: soundSelection.shownNotes)
-        if let drawnPoint = soundEffect.draw(current.tool, with: soundSelection.brush, from: current.lastPoint, to: point) {
+        if let drawnPoint = soundEffect.draw(current.tool, with: brush, from: current.lastPoint, to: point) {
             current.lastDrawnPoint = drawnPoint
         }
         current.lastPoint = point

@@ -39,9 +39,11 @@ extension SoundEffect {
         for point in points {
             switch tool {
             case .drawNotes:
+                let volumeBefore = steps[point.x].volume
+                steps[point.x] = brush
                 steps[point.x].note = UInt8(point.y)
-                if steps[point.x].volume == 0 {
-                    steps[point.x].volume = brush.volume
+                if volumeBefore > 0 {
+                    steps[point.x].volume = volumeBefore
                 }
             case .drawVolume:
                 steps[point.x].volume = UInt8(point.y)

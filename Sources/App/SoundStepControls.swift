@@ -44,7 +44,7 @@ nonisolated(unsafe) private let setClicked = JSClosure { _ in
     dropSoundStroke()
     let tool = soundSelection.tool
     let number = soundSelection.soundEffect
-    let brush = soundSelection.brush
+    let brush = soundSelection.brush(for: cart.soundEffects[number])
     let height = tool == .drawVolume ? brush.volume : brush.note
     let point = ArtPoint(x: soundSelection.step, y: Int(height))
     cart.soundEffects[number].draw(tool, with: brush, from: point, to: point)

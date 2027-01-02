@@ -91,21 +91,13 @@ private func parseStep(
     guard note <= highestNote else {
         throw refusal("note \(text.prefix(2)); notes are 00–5f")
     }
-    guard tone <= highestTone(of: kind) else {
+    guard tone <= kind.highestTone else {
         throw refusal(
-            "tone \(lowercaseHex(tone, digits: 1)) on a \(kind) sound; \(kind) tones are 0–\(highestTone(of: kind))")
+            "tone \(lowercaseHex(tone, digits: 1)) on a \(kind) sound; \(kind) tones are 0–\(kind.highestTone)")
     }
     guard let effect = SoundEffect.Effect(rawValue: UInt8(effectNumber)) else {
         throw refusal("effect \(lowercaseHex(effectNumber, digits: 1)); effects are 0–5")
     }
     return SoundEffect.Step(
         note: UInt8(note), tone: UInt8(tone), volume: UInt8(volume), effect: effect, parameter: UInt8(parameter))
-}
-
-private func highestTone(of kind: ChannelKind) -> Int {
-    switch kind {
-    case .pulse: 3
-    case .wave: WaveShape.defaults.count - 1
-    case .noise: 1
-    }
 }

@@ -242,6 +242,7 @@
     </section>
   </div>
   <div id="sound-view">
+    <!-- Without a step attribute, a VoiceOver swipe in Safari moves a fader by 5 % of its range and skips numbers. -->
     <div id="sound-graph-area"><canvas id="sound-graph" aria-hidden="true"></canvas></div>
     <section id="sound-tools" class="plate" aria-label="Sound tools">
       <div id="sound-tool" class="switches" role="group" aria-label="Tool">
@@ -249,12 +250,57 @@
         <button type="button" class="key icon-key" data-tool="draw-volume" data-icon="volume" aria-label="Draw volume"></button>
         <button type="button" class="key icon-key" data-tool="erase" data-icon="eraser" aria-label="Erase"></button>
       </div>
+      <div id="sound-brush-effect" class="switches" role="group" aria-label="Effect">
+        <button type="button" class="key icon-key" data-effect="0" data-icon="no-effect" aria-label="No effect"></button>
+        <button type="button" class="key icon-key" data-effect="1" data-icon="slide" aria-label="Slide"></button>
+        <button type="button" class="key icon-key" data-effect="2" data-icon="vibrato" aria-label="Vibrato"></button>
+        <button type="button" class="key icon-key" data-effect="3" data-icon="arpeggio" aria-label="Arpeggio"></button>
+        <button type="button" class="key icon-key" data-effect="4" data-icon="fade-in" aria-label="Fade in"></button>
+        <button type="button" class="key icon-key" data-effect="5" data-icon="fade-out" aria-label="Fade out"></button>
+      </div>
+      <div id="sound-brush-tone" role="group" aria-label="Tone">
+        <div class="switches" data-tones="pulse">
+          <button type="button" class="key tone-key" data-tone="0" aria-label="Duty 12.5 %">12</button>
+          <button type="button" class="key tone-key" data-tone="1" aria-label="Duty 25 %">25</button>
+          <button type="button" class="key tone-key" data-tone="2" aria-label="Duty 50 %">50</button>
+          <button type="button" class="key tone-key" data-tone="3" aria-label="Duty 75 %">75</button>
+        </div>
+        <div class="switches" data-tones="wave">
+          <button type="button" class="key tone-key" data-tone="0" aria-label="Wave 0">0</button>
+          <button type="button" class="key tone-key" data-tone="1" aria-label="Wave 1">1</button>
+          <button type="button" class="key tone-key" data-tone="2" aria-label="Wave 2">2</button>
+          <button type="button" class="key tone-key" data-tone="3" aria-label="Wave 3">3</button>
+          <button type="button" class="key tone-key" data-tone="4" aria-label="Wave 4">4</button>
+          <button type="button" class="key tone-key" data-tone="5" aria-label="Wave 5">5</button>
+          <button type="button" class="key tone-key" data-tone="6" aria-label="Wave 6">6</button>
+          <button type="button" class="key tone-key" data-tone="7" aria-label="Wave 7">7</button>
+        </div>
+        <div class="switches" data-tones="noise">
+          <button type="button" class="key tone-key" data-tone="0" aria-label="Long noise">Long</button>
+          <button type="button" class="key tone-key" data-tone="1" aria-label="Short noise">Short</button>
+        </div>
+      </div>
+      <div id="sound-brush-parameter" role="group" aria-label="Effect settings">
+        <div class="half-fader" id="sound-brush-length-control">
+          <label for="sound-brush-length">Length <span id="sound-brush-length-text" aria-hidden="true">all</span></label>
+          <input type="range" class="fader" id="sound-brush-length" step="1">
+        </div>
+        <div id="sound-brush-digits">
+          <div class="half-fader">
+            <label for="sound-brush-digit-1"><span id="sound-brush-digit-1-name">Rate</span> <span id="sound-brush-digit-1-text" aria-hidden="true">4</span></label>
+            <input type="range" class="fader" id="sound-brush-digit-1" min="0" max="15" step="1">
+          </div>
+          <div class="half-fader">
+            <label for="sound-brush-digit-2"><span id="sound-brush-digit-2-name">Depth</span> <span id="sound-brush-digit-2-text" aria-hidden="true">4</span></label>
+            <input type="range" class="fader" id="sound-brush-digit-2" min="0" max="15" step="1">
+          </div>
+        </div>
+      </div>
     </section>
     <section id="sound-music-area" class="plate" aria-label="Music">
       <p>There is no music editor yet. A cart can already play the music it has with music(n).</p>
     </section>
     <section id="sound-controls" class="plate" aria-label="Sound controls">
-      <!-- Without a step attribute, a VoiceOver swipe in Safari moves a fader by 5 % of its range and skips numbers. -->
       <div id="sound-editor" class="switches" role="group" aria-label="Sound editor">
         <button type="button" class="key" data-editor="sound-effects">Sound effects</button>
         <button type="button" class="key" data-editor="music">Music</button>

@@ -4,7 +4,7 @@ import Testing
 
 private let layout = SoundGraphLayout(fittingWidth: 705, height: 445)
 private let shownNotes = 24..<60
-private let brush = SoundEffect.Step(volume: 12)
+private let brush = SoundEffect.Step(tone: 1, volume: 12, effect: .vibrato, parameter: 0x44)
 
 private func soundEffect(_ steps: [Int: SoundEffect.Step]) -> SoundEffect {
     var soundEffect = SoundEffect()
@@ -19,7 +19,7 @@ private func soundEffect(_ steps: [Int: SoundEffect.Step]) -> SoundEffect {
     let end = layout.point(atX: 9 * layout.columnWidth, y: 0, for: .drawNotes, showing: shownNotes)
     var drawn = SoundEffect()
     drawn.draw(.drawNotes, with: brush, from: start, to: end)
-    let expected = Dictionary(uniqueKeysWithValues: (0...9).map { ($0, SoundEffect.Step(note: 59, volume: 12)) })
+    let expected = Dictionary(uniqueKeysWithValues: (0...9).map { ($0, SoundEffect.Step(note: 59, tone: 1, volume: 12, effect: .vibrato, parameter: 0x44)) })
     #expect(drawn == soundEffect(expected))
 }
 
@@ -38,15 +38,15 @@ private func soundEffect(_ steps: [Int: SoundEffect.Step]) -> SoundEffect {
     #expect(outside == nil)
 }
 
-@Test func drawingANoteKeepsAHeardStepsSoundAndGivesASilentOneTheBrushsVolume() {
+@Test func drawingANoteGivesTheStepTheBrushsToneAndEffectButAHeardStepKeepsItsVolume() {
     var drawn = soundEffect([
         3: SoundEffect.Step(note: 30, tone: 2, volume: 5, effect: .slide, parameter: 9),
         4: SoundEffect.Step(note: 30, tone: 2, volume: 0, effect: .slide, parameter: 9),
     ])
     drawn.draw(.drawNotes, with: brush, from: ArtPoint(x: 3, y: 50), to: ArtPoint(x: 4, y: 50))
     #expect(drawn == soundEffect([
-        3: SoundEffect.Step(note: 50, tone: 2, volume: 5, effect: .slide, parameter: 9),
-        4: SoundEffect.Step(note: 50, tone: 2, volume: 12, effect: .slide, parameter: 9),
+        3: SoundEffect.Step(note: 50, tone: 1, volume: 5, effect: .vibrato, parameter: 0x44),
+        4: SoundEffect.Step(note: 50, tone: 1, volume: 12, effect: .vibrato, parameter: 0x44),
     ]))
 }
 

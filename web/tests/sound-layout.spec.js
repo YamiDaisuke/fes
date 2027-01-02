@@ -9,6 +9,9 @@ const SIZES = [
 ];
 const SPLIT_VIEW = { width: 639, height: 1024 };
 const C_SHARP_4_ROW = 22;
+const COIN = 1;
+const DRUM = 2;
+const EIGHT_WAVES = 4;
 
 async function openSoundView(page, size) {
   await page.setViewportSize(size);
@@ -55,23 +58,45 @@ for (const size of SIZES) {
   });
 }
 
-const boxesBesideTheTools = (page) =>
-  page.locator("#sound-graph-area, #sound-controls, #sound-controls :is(button, input)").evaluateAll((elements) =>
+const layoutBoxes = (page) =>
+  page.locator("#sound-graph-area, #sound-tools, #sound-tools > *, #sound-controls, #sound-controls :is(button, input)").evaluateAll((elements) =>
     elements.map((element) => ({ id: element.id, ...element.getBoundingClientRect().toJSON() })));
 
 for (const size of [...SIZES, SPLIT_VIEW]) {
-  test(`at ${size.width}×${size.height} choosing a tool moves and resizes neither the graph nor the controls`, async ({ page }) => {
+  test(`at ${size.width}×${size.height} choosing a tool, a kind of sound or an effect moves and resizes neither the graph nor the controls`, async ({ page }) => {
     await openSoundView(page, SIZES[0]);
     await page.setViewportSize(size);
-    const boxes = await boxesBesideTheTools(page);
+    const boxes = await layoutBoxes(page);
 
     for (const [tool, setLabel] of [["Draw volume", "Set volume"], ["Erase", "Erase step"]]) {
       await page.getByRole("button", { name: tool, exact: true }).click();
       await expect(page.locator("#sound-step-set")).toHaveText(setLabel);
-      expect(await boxesBesideTheTools(page)).toEqual(boxes);
+      expect(await layoutBoxes(page)).toEqual(boxes);
     }
+
+    for (const [soundEffect, tone] of [[COIN, "Duty 75 %"], [EIGHT_WAVES, "Wave 7"], [DRUM, "Short noise"]]) {
+      await page.getByRole("slider", { name: "Sound effect" }).fill(String(soundEffect));
+      await page.getByRole("button", { name: tone, exact: true }).click();
+      expect(await layoutBoxes(page), tone).toEqual(boxes);
+    }
+    await page.getByRole("button", { name: "Fade out", exact: true }).click();
+    expect(await layoutBoxes(page)).toEqual(boxes);
+    await page.getByRole("button", { name: "Arpeggio", exact: true }).click();
+    await page.getByRole("slider", { name: "2nd note", exact: true }).fill("15");
+    await page.getByRole("slider", { name: "3rd note", exact: true }).fill("15");
+    expect(await layoutBoxes(page)).toEqual(boxes);
   });
 }
+
+test("at 600×834 the whole graph still shows, and the controls scroll instead", async ({ page }) => {
+  await openSoundView(page, SIZES[0]);
+  await page.setViewportSize({ width: 600, height: 834 });
+  await expect.poll(async () => (await measureLayout(page)).graph.width).toBeLessThan(600);
+
+  const { graph, area, scrolling } = await measureLayout(page);
+  expect(graph.bottom).toBeLessThanOrEqual(area.bottom);
+  expect(scrolling).toEqual(["sound-controls"]);
+});
 
 test("the readout shows both of its lines in full, for a silent sound effect and for the longest step", async ({ page }) => {
   await openSoundView(page, SIZES[0]);

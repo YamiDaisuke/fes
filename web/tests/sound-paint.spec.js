@@ -8,6 +8,8 @@ import { expectSaveStatus } from "./save-status.js";
 import { graphMeasures, press, dragTo } from "./sound-graph.js";
 
 const COIN = 1;
+const DRUM = 2;
+const EIGHT_WAVES = 4;
 const SILENT = 12;
 const SILENT_STEP = "0000000";
 const C4_AT_VOLUME_12 = "240c000";
@@ -167,6 +169,43 @@ test("a note drawn a semitone off is corrected with the Note fader and Set note"
   await key(page, "Set note").click();
 
   expect((await unsavedSteps(page))[5]).toBe(C4_AT_VOLUME_12);
+});
+
+test("Draw notes and Set note write the brush's tone and effect, held to what the sound effect allows", async ({ page }) => {
+  await openSoundView(page, EIGHT_WAVES);
+  await key(page, "Wave 6").click();
+  await key(page, "Fade out").click();
+  await fader(page, "Length").fill("9");
+  await fader(page, "Step").fill("3");
+  await key(page, "Set note").click();
+  expect((await unsavedSteps(page, EIGHT_WAVES))[3]).toBe("246c509");
+
+  const drumSpeed = 4;
+  await showSound(page, DRUM);
+  await expect(key(page, "Short noise")).toHaveAttribute("aria-pressed", "true");
+  await expect(fader(page, "Length")).toHaveAttribute("max", String(drumSpeed));
+  await press(page, 5, C4_ROW);
+  await page.mouse.up();
+  expect((await unsavedSteps(page, DRUM))[5]).toBe("241c500");
+  await fader(page, "Step").fill("6");
+  await key(page, "Set note").click();
+  expect((await unsavedSteps(page, DRUM))[6]).toBe("241c500");
+
+  await showSound(page, EIGHT_WAVES);
+  await expect(key(page, "Wave 6")).toHaveAttribute("aria-pressed", "true");
+  await expect(fader(page, "Length")).toHaveValue("9");
+});
+
+test("an arpeggio starts as a major chord, and each fader changes only its own note", async ({ page }) => {
+  await openSoundView(page);
+  await key(page, "Arpeggio").click();
+  await key(page, "Set note").click();
+  expect((await unsavedSteps(page))[0]).toBe("240c347");
+
+  await fader(page, "2nd note").fill("3");
+  await fader(page, "3rd note").fill("12");
+  await key(page, "Set note").click();
+  expect((await unsavedSteps(page))[0]).toBe("240c33c");
 });
 
 test("the notes shown follow the Note fader to the highest note", async ({ page }) => {

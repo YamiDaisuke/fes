@@ -37,6 +37,21 @@ public struct SoundSelection: Equatable {
         lowestShownNote = min(max(centered, range.lowerBound), range.upperBound)
     }
 
+    public func brush(for soundEffect: SoundEffect) -> SoundEffect.Step {
+        var brush = brush
+        brush.tone = min(brush.tone, soundEffect.kind.highestTone)
+        if brush.effect.hasLength, brush.parameter >= soundEffect.ticksPerStep {
+            brush.parameter = 0
+        }
+        return brush
+    }
+
+    public mutating func selectEffect(_ effect: SoundEffect.Effect) {
+        guard effect != brush.effect else { return }
+        brush.effect = effect
+        brush.parameter = effect.firstParameter
+    }
+
     public mutating func scrollToBrushNote() {
         let note = Int(brush.note)
         lowestShownNote = min(max(lowestShownNote, note - shownNoteCount + 1), note)
