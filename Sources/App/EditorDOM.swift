@@ -23,6 +23,17 @@ func flooredSize(of element: JSValue) -> (width: Int, height: Int) {
     return (Int(box.width.number!.rounded(.down)), Int(box.height.number!.rounded(.down)))
 }
 
+func strokePositions(_ positions: JSValue) -> [(x: Int, y: Int)]? {
+    guard let array = positions.object.flatMap(JSArray.init) else { return nil }
+    let numbers = array.map { $0.number.flatMap { Int(exactly: $0) } }
+    guard numbers.count % 2 == 0, !numbers.contains(nil) else { return nil }
+    return stride(from: 0, to: numbers.count, by: 2).map { i in (numbers[i]!, numbers[i + 1]!) }
+}
+
+func faderValue(of fader: JSValue, in range: Range<Int>) -> Int? {
+    string(from: fader.value).flatMap { Int($0) }.flatMap { range.contains($0) ? $0 : nil }
+}
+
 func setPressed(_ button: JSValue, _ isPressed: Bool) {
     _ = button.setAttribute("aria-pressed", isPressed ? "true" : "false")
 }

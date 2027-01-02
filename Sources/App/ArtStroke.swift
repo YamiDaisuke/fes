@@ -48,12 +48,8 @@ func dropArtStroke() {
 }
 
 private func editAreaPixels(_ positions: JSValue) -> [ArtPoint]? {
-    guard let layout = shownEditLayout, let array = positions.object.flatMap(JSArray.init) else { return nil }
-    let numbers = array.map { $0.number.flatMap { Int(exactly: $0) } }
-    guard numbers.count % 2 == 0, !numbers.contains(nil) else { return nil }
-    return stride(from: 0, to: numbers.count, by: 2).map { i in
-        editAreaPixel(atX: numbers[i]!, y: numbers[i + 1]!, in: layout)
-    }
+    guard let layout = shownEditLayout else { return nil }
+    return strokePositions(positions)?.map { editAreaPixel(atX: $0.x, y: $0.y, in: layout) }
 }
 
 private func continueStroke(to pixels: [ArtPoint]) {

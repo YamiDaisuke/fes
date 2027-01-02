@@ -116,7 +116,7 @@ end</code></pre>
       <h2>The code editor</h2>
       <p>The keys along the top of FES are the same in every view.</p>
       <ul>
-        <li><kbd data-control>Carts</kbd>, <kbd data-control>Code</kbd>, <kbd data-control>Art</kbd>, <kbd data-control>Map</kbd>, <kbd data-control>Sound</kbd>, <kbd data-control>Game</kbd> and <kbd data-control>Help</kbd> switch between FES's views. Sound shows the cart's sound effects and plays them. Help shows this manual.</li>
+        <li><kbd data-control>Carts</kbd>, <kbd data-control>Code</kbd>, <kbd data-control>Art</kbd>, <kbd data-control>Map</kbd>, <kbd data-control>Sound</kbd>, <kbd data-control>Game</kbd> and <kbd data-control>Help</kbd> switch between FES's views. Sound shows the cart's sound effects, plays them and lets you draw them. Help shows this manual.</li>
         <li><kbd data-control>Run</kbd> starts the open cart from the beginning and shows Game.</li>
         <li><kbd data-control>Game</kbd> goes back to the running game without restarting it. If the open cart isn't the one running, because you just opened or restored it, Game runs it.</li>
         <li><kbd data-control>Save</kbd> keeps the open cart on the shelf. It is hidden while the shelf shows. <kbd data-control>Set label</kbd> shows only in Game.</li>
@@ -873,7 +873,7 @@ function _update()
   y = math.min(y + speed, 68)
 end
 function _draw() cls() spr(0, 92, y, 7) end</code></pre>
-        <p>Press A: the player jumps, with sound effect 0. FES can't make sound effects yet. <kbd>Open in FES</kbd> gives the example the built-in demo's sound effects: 0 is a jump and 1 a coin (both pulse), and 2 is a drum (noise). A new cart's sound effects are all silent. <a href="#example-sound-test">Sound test</a> plays all the demo's sounds.</p>
+        <p>Press A: the player jumps, with sound effect 0. You can draw your own sound effects in the <kbd data-control>Sound</kbd> view. <kbd>Open in FES</kbd> gives the example the built-in demo's sound effects: 0 is a jump and 1 a coin (both pulse), and 2 is a drum (noise). A new cart's sound effects are all silent. <a href="#example-sound-test">Sound test</a> plays all the demo's sounds.</p>
         <h4>Common mistakes</h4>
         <ul>
           <li>Playing on <a href="#api-btn"><code>btn</code></a>. It stays true every frame the button is held, so the sound effect starts over 60 times a second and you hear only its first moment. Use <a href="#api-btnp"><code>btnp</code></a>.</li>
@@ -1348,7 +1348,7 @@ end</code></pre>
 
     <section id="coming">
       <h2>What's coming</h2>
-      <p>FES is still growing. A Sound view will let you make your own sound effects and music. History will keep snapshots of a cart, so you can go back to an earlier one and compare what changed.</p>
+      <p>FES is still growing. The Sound view will let you choose a sound effect's kind, tones, effects and speed, and make music. History will keep snapshots of a cart, so you can go back to an earlier one and compare what changed.</p>
     </section>
   </main>
 </body>

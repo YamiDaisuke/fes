@@ -16,6 +16,9 @@ public struct SoundSelection: Equatable {
     public var editor = SoundEditor.soundEffects
     public private(set) var soundEffect = 0
     public var lowestShownNote = c3
+    public var tool = SoundTool.drawNotes
+    public var step = 0
+    public var brush = SoundEffect.Step(volume: 12)
 
     public init() {}
 

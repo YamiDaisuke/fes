@@ -7,6 +7,7 @@ nonisolated(unsafe) private let soundView = document.getElementById("sound-view"
 nonisolated(unsafe) private let editorGroup = document.getElementById("sound-editor")
 nonisolated(unsafe) private let graphArea = document.getElementById("sound-graph-area")
 nonisolated(unsafe) private let graphCanvas = document.getElementById("sound-graph")
+nonisolated(unsafe) private let toolGroup = document.getElementById("sound-tool")
 nonisolated(unsafe) private let soundEffectSlider = document.getElementById("sound-effect")
 nonisolated(unsafe) private let soundEffectNumber = document.getElementById("sound-effect-number")
 nonisolated(unsafe) private let soundEffectSummary = document.getElementById("sound-effect-summary")
@@ -14,8 +15,10 @@ nonisolated(unsafe) private let shownNotesSlider = document.getElementById("soun
 nonisolated(unsafe) private let shownNotesRange = document.getElementById("sound-shown-notes-range")
 
 nonisolated(unsafe) var soundSelection = SoundSelection()
+nonisolated(unsafe) private(set) var shownSoundLayout: SoundGraphLayout?
 
 nonisolated(unsafe) private let soundClicked = JSClosure { _ in
+    dropSoundStroke()
     soundSelection.select(soundSelection.soundEffect, in: cart.soundEffects)
     show(.sound)
     redrawSoundView()
@@ -26,6 +29,7 @@ nonisolated(unsafe) private let soundClicked = JSClosure { _ in
 nonisolated(unsafe) private let editorClicked = JSClosure { arguments in
     if let button = arguments[0].target.closest("[data-editor]").object,
        let editor = string(from: button.dataset.editor).flatMap(SoundEditor.init(rawValue:)) {
+        dropSoundStroke()
         stopSoundEffect()
         soundSelection.editor = editor
         redrawSoundView()
@@ -34,7 +38,8 @@ nonisolated(unsafe) private let editorClicked = JSClosure { arguments in
 }
 
 nonisolated(unsafe) private let soundEffectChanged = JSClosure { _ in
-    if let number = string(from: soundEffectSlider.value).flatMap({ Int($0) }), cart.soundEffects.indices.contains(number) {
+    if let number = faderValue(of: soundEffectSlider, in: cart.soundEffects.indices) {
+        dropSoundStroke()
         stopSoundEffect()
         soundSelection.select(number, in: cart.soundEffects)
         redrawSoundView()
@@ -43,8 +48,19 @@ nonisolated(unsafe) private let soundEffectChanged = JSClosure { _ in
 }
 
 nonisolated(unsafe) private let shownNotesChanged = JSClosure { _ in
-    if let note = string(from: shownNotesSlider.value).flatMap({ Int($0) }), SoundSelection.lowestShownNoteRange.contains(note) {
+    if let note = faderValue(of: shownNotesSlider, in: Range(SoundSelection.lowestShownNoteRange)) {
+        dropSoundStroke()
         soundSelection.lowestShownNote = note
+        redrawSoundView()
+    }
+    return .undefined
+}
+
+nonisolated(unsafe) private let toolClicked = JSClosure { arguments in
+    if let button = arguments[0].target.closest("[data-tool]").object,
+       let tool = string(from: button.dataset.tool).flatMap(SoundTool.init(rawValue:)) {
+        soundSelection.tool = tool
+        showStatus(hint(for: tool))
         redrawSoundView()
     }
     return .undefined
@@ -58,6 +74,8 @@ nonisolated(unsafe) private let soundResized = JSClosure { _ in
 func startSoundView() {
     _ = document.getElementById("show-sound").addEventListener("click", soundClicked)
     _ = editorGroup.addEventListener("click", editorClicked)
+    _ = toolGroup.addEventListener("click", toolClicked)
+    _ = JSObject.global.fesArtView.onStroke(graphCanvas, soundStroked)
     startSoundPlayback()
     _ = soundEffectSlider.addEventListener("input", soundEffectChanged)
     _ = shownNotesSlider.addEventListener("input", shownNotesChanged)
@@ -71,6 +89,9 @@ func redrawSoundView() {
     for editor in SoundEditor.allCases {
         setPressed(editorGroup.querySelector("[data-editor='\(editor.rawValue)']"), editor == soundSelection.editor)
     }
+    for tool in SoundTool.allCases {
+        setPressed(toolGroup.querySelector("[data-tool='\(tool.rawValue)']"), tool == soundSelection.tool)
+    }
 
     redrawSoundGraph()
 
@@ -78,10 +99,11 @@ func redrawSoundView() {
     let number = String(soundSelection.soundEffect)
     let kindAndSpeed = "\(name(of: soundEffect.kind)), speed \(soundEffect.ticksPerStep)"
     let isSilent = soundEffect.steps.allSatisfy { $0.volume == 0 }
+    let lastStep = "Step \(soundSelection.step): \(description(of: soundEffect.steps[soundSelection.step]))"
     soundEffectSlider.value = .string(number)
     _ = soundEffectSlider.setAttribute("aria-valuetext", "\(number), \(kindAndSpeed.lowercased())\(isSilent ? ", silent" : "")")
     soundEffectNumber.textContent = .string(number)
-    soundEffectSummary.textContent = .string("\(kindAndSpeed)\n\(isSilent ? "Silent: it has no notes" : "Lower speed is faster")")
+    soundEffectSummary.textContent = .string("\(kindAndSpeed)\n\(isSilent ? "Silent: it has no notes" : lastStep)")
 
     let notes = soundSelection.shownNotes
     let shownNotes = "\(noteName(notes.lowerBound)) to \(noteName(notes.upperBound - 1))"
@@ -95,8 +117,21 @@ func redrawSoundGraph() {
     let area = flooredSize(of: graphArea)
     let layout = SoundGraphLayout(fittingWidth: area.width, height: area.height)
     let soundEffect = cart.soundEffects[soundSelection.soundEffect]
-    let image = soundEffectGraphImage(of: soundEffect, showing: soundSelection.shownNotes, playingStep: playingStep, layout: layout)
+    let image = soundEffectGraphImage(of: soundEffect, showing: soundSelection.shownNotes, playingStep: ringedStep, layout: layout)
     blit(image, into: graphCanvas)
+    shownSoundLayout = layout
+}
+
+func hint(for tool: SoundTool) -> String {
+    switch tool {
+    case .drawNotes: "Draw notes: drag over the notes."
+    case .drawVolume: "Volume: drag the bars below."
+    case .erase: "Erase: drag over steps."
+    }
+}
+
+private func description(of step: SoundEffect.Step) -> String {
+    step.volume == 0 ? "silent" : "\(noteName(Int(step.note))), vol. \(step.volume)"
 }
 
 private func name(of kind: ChannelKind) -> String {

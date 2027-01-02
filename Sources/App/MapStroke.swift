@@ -65,13 +65,6 @@ private func finishStroke() {
     dropMapStroke()
 }
 
-private func strokePositions(_ positions: JSValue) -> [(x: Int, y: Int)]? {
-    guard let array = positions.object.flatMap(JSArray.init) else { return nil }
-    let numbers = array.map { $0.number.flatMap { Int(exactly: $0) } }
-    guard numbers.count % 2 == 0, !numbers.contains(nil) else { return nil }
-    return stride(from: 0, to: numbers.count, by: 2).map { i in (numbers[i]!, numbers[i + 1]!) }
-}
-
 private func continueStroke(to positions: [(x: Int, y: Int)]) {
     guard var current = stroke, let layout = shownMapLayout else { return }
     let selectionBefore = mapSelection
