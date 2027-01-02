@@ -83,6 +83,7 @@ func startSoundView() {
     startStepControls()
     startBrushControls()
     startSettingsControls()
+    startSoundUndo()
     _ = soundEffectSlider.addEventListener("input", soundEffectChanged)
     _ = shownNotesSlider.addEventListener("input", shownNotesChanged)
     let resizeObserver = JSObject.global.ResizeObserver.function!.new(soundResized)
@@ -118,6 +119,7 @@ func redrawSoundView() {
     redrawStepControls(of: soundEffect)
     redrawBrushControls(for: soundEffect)
     redrawSettingsControls(of: soundEffect)
+    redrawSoundUndoKeys()
 }
 
 func redrawSoundGraph() {
@@ -136,6 +138,14 @@ func hint(for tool: SoundTool) -> String {
     case .drawNotes: "Draw notes: drag over the notes."
     case .drawVolume: "Volume: drag the bars below."
     case .erase: "Erase: drag over steps."
+    }
+}
+
+func editName(_ tool: SoundTool, of number: Int) -> String {
+    switch tool {
+    case .drawNotes: "sfx \(number) notes"
+    case .drawVolume: "sfx \(number) volume"
+    case .erase: "sfx \(number) erase"
     }
 }
 

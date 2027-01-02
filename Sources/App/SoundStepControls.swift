@@ -47,12 +47,13 @@ nonisolated(unsafe) private let setClicked = JSClosure { _ in
     let brush = soundSelection.brush(for: cart.soundEffects[number])
     let height = tool == .drawVolume ? brush.volume : brush.note
     let point = ArtPoint(x: soundSelection.step, y: Int(height))
+    let soundsBefore = cart.sounds
     cart.soundEffects[number].draw(tool, with: brush, from: point, to: point)
     if tool == .drawNotes {
         soundSelection.scrollToBrushNote()
         previewStep(point.x, of: number)
     }
-    soundEffectEdited()
+    recordSoundEdit(editName(tool, of: number), before: soundsBefore)
     return .undefined
 }
 

@@ -49,7 +49,9 @@ func stopSoundEffect() {
 }
 
 func updatePlayingSoundEffect() {
-    if playingStep != nil {
+    if cart.soundEffects[soundSelection.soundEffect].kind != APU.channelKinds[playingChannel] {
+        stopSoundEffect()
+    } else if playingStep != nil {
         apu.soundEffects = cart.soundEffects
     }
 }
