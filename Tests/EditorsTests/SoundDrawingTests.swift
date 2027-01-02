@@ -59,6 +59,14 @@ private func soundEffect(_ steps: [Int: SoundEffect.Step]) -> SoundEffect {
     #expect(drawn == before)
 }
 
+@Test func drawingTheVolumeOfAStepThatNeverHadANoteStartsItAtC4ButAtVolumeZeroLeavesItAlone() {
+    var drawn = SoundEffect()
+    drawn.draw(.drawVolume, with: brush, from: ArtPoint(x: 6, y: 0), to: ArtPoint(x: 6, y: 0))
+    #expect(drawn == SoundEffect())
+    drawn.draw(.drawVolume, with: brush, from: ArtPoint(x: 7, y: 5), to: ArtPoint(x: 7, y: 5))
+    #expect(drawn == soundEffect([7: SoundEffect.Step(note: 36, volume: 5)]))
+}
+
 @Test func aDrawnBarReachesTheFingerAndStaysBetweenSilentAndLoudest() {
     let bottomLine = layout.height - 1
     let topOfLevelOne = bottomLine - layout.volumeLevelHeight

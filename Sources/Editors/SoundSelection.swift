@@ -3,7 +3,7 @@ import Console
 let shownNoteCount = 36
 let notesPerOctave = 12
 private let c3 = 2 * notesPerOctave
-private let c4 = 3 * notesPerOctave
+let c4 = 3 * notesPerOctave
 private let noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
 public enum SoundEditor: String, CaseIterable {

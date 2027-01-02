@@ -46,6 +46,10 @@ extension SoundEffect {
                     steps[point.x].volume = volumeBefore
                 }
             case .drawVolume:
+                let neverHadANote = steps[point.x] == Step()
+                if neverHadANote && point.y > 0 {
+                    steps[point.x].note = UInt8(c4)
+                }
                 steps[point.x].volume = UInt8(point.y)
             case .erase:
                 steps[point.x].volume = 0

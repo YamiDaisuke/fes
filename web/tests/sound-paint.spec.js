@@ -159,6 +159,17 @@ test("Set volume changes only the step's volume, and Erase step silences it", as
   await expect(fader(page, "Step")).toHaveAttribute("aria-valuetext", "5, silent");
 });
 
+test("Draw volume and Set volume start a step that never had a note at C4", async ({ page }) => {
+  await openSoundView(page);
+  await key(page, "Draw volume").click();
+  await tapVolumeBar(page, 5);
+  await fader(page, "Step").fill("6");
+  await fader(page, "Volume").fill("3");
+  await key(page, "Set volume").click();
+
+  expect((await unsavedSteps(page)).slice(4, 8)).toEqual([SILENT_STEP, "2401000", "2403000", SILENT_STEP]);
+});
+
 test("a note drawn a semitone off is corrected with the Note fader and Set note", async ({ page }) => {
   await openSoundView(page);
   await press(page, 5, C4_ROW - 1);
