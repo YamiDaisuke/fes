@@ -95,12 +95,10 @@ private func removeCodeFiles(notIn saving: Cart, folder: String) async -> String
 }
 
 func writeCart(_ writing: Cart, folder: String) async throws(JSException) {
-    var files = writing.files
-    let cartJSON = files.removeValue(forKey: "cart.json")!
-    for (file, text) in files {
+    let savedSoundEffects = await savedCartFileText(folder: folder, file: "sounds.sfx")
+    for (file, text) in writing.filesInSavingOrder(overSoundEffects: savedSoundEffects) {
         _ = try await awaitStorage(storage.writeCartFile(folder, file, text))
     }
-    _ = try await awaitStorage(storage.writeCartFile(folder, "cart.json", cartJSON))
 }
 
 func unsavedChangesMayBeDiscarded() async -> Bool {
