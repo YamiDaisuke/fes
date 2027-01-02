@@ -11,7 +11,7 @@ private let soundOffMessage = "Sound is off: turn it on in Game."
 
 nonisolated(unsafe) private var apu = APU()
 nonisolated(unsafe) private var playingChannel = 0
-nonisolated(unsafe) private(set) var ringedStep: Int?
+nonisolated(unsafe) private(set) var ringedPlayingStep: Int?
 nonisolated(unsafe) private var isPreviewing = false
 
 private var playingStep: Int? {
@@ -48,7 +48,7 @@ func startSoundPlayback() {
 
 func stopSoundEffect() {
     apu.stop(channel: playingChannel)
-    ringedStep = nil
+    ringedPlayingStep = nil
 }
 
 func updatePlayingSoundEffect() {
@@ -77,8 +77,8 @@ private func start(_ number: Int, on newAPU: APU) {
 }
 
 func tickSoundView() -> APURegisters {
-    if ringedStep != playingStep {
-        ringedStep = playingStep
+    if ringedPlayingStep != playingStep {
+        ringedPlayingStep = playingStep
         scheduleEditorRedraw()
     }
     return apu.tick()

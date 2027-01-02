@@ -101,6 +101,8 @@ const waysToEndAStroke = {
   "pressing Sound": (page) => page.locator("#show-sound").evaluate((key) => key.click()),
   "choosing other notes to show": (page) => page.locator("#sound-shown-notes").fill("30"),
   "switching to Music": (page) => page.locator("#sound-editor [data-editor='music']").evaluate((key) => key.click()),
+  "moving the Note fader": (page) => page.locator("#sound-note").fill("60"),
+  "pressing Set note": (page) => page.locator("#sound-step-set").evaluate((key) => key.click()),
 };
 
 for (const [way, end] of Object.entries(waysToEndAStroke)) {
@@ -116,6 +118,78 @@ for (const [way, end] of Object.entries(waysToEndAStroke)) {
     expect(await unsavedSteps(page, SILENT + 1)).toEqual(Array(32).fill(SILENT_STEP));
   });
 }
+
+const fader = (page, name) => page.getByRole("slider", { name, exact: true });
+const key = (page, name) => page.getByRole("button", { name, exact: true });
+
+async function pressKey(page, name, times = 1) {
+  for (let i = 0; i < times; i++) await page.keyboard.press(name);
+}
+
+test("Step, Note, Volume and Set note set a step from the keyboard alone", async ({ page }) => {
+  await openSoundView(page);
+  await fader(page, "Step").focus();
+  await pressKey(page, "ArrowRight", 2);
+  await pressKey(page, "Tab");
+  await pressKey(page, "ArrowRight", 3);
+  await pressKey(page, "Tab");
+  await pressKey(page, "ArrowLeft");
+  await pressKey(page, "Tab");
+  await expect(key(page, "Set note")).toBeFocused();
+  await pressKey(page, "Enter");
+
+  expect(await unsavedSteps(page)).toEqual([SILENT_STEP, SILENT_STEP, "270b000", ...Array(29).fill(SILENT_STEP)]);
+  await expect(fader(page, "Step")).toHaveAttribute("aria-valuetext", "2, D#4, volume 11");
+});
+
+test("Set volume changes only the step's volume, and Erase step silences it", async ({ page }) => {
+  await openSoundView(page);
+  await press(page, 5, C4_ROW);
+  await page.mouse.up();
+
+  await key(page, "Draw volume").click();
+  await fader(page, "Volume").fill("3");
+  await key(page, "Set volume").click();
+  expect((await unsavedSteps(page))[5]).toBe("2403000");
+
+  await key(page, "Erase").click();
+  await key(page, "Erase step").click();
+  await expect(fader(page, "Step")).toHaveAttribute("aria-valuetext", "5, silent");
+});
+
+test("a note drawn a semitone off is corrected with the Note fader and Set note", async ({ page }) => {
+  await openSoundView(page);
+  await press(page, 5, C4_ROW - 1);
+  await page.mouse.up();
+
+  await fader(page, "Note").focus();
+  await pressKey(page, "ArrowLeft");
+  await key(page, "Set note").click();
+
+  expect((await unsavedSteps(page))[5]).toBe(C4_AT_VOLUME_12);
+});
+
+test("the notes shown follow the Note fader to the highest note", async ({ page }) => {
+  await openSoundView(page);
+  await fader(page, "Note").focus();
+  await pressKey(page, "End");
+  await expect(fader(page, "Notes shown")).toHaveAttribute("aria-valuetext", "C6 to B8");
+});
+
+test("the step's column is ringed while the step's controls have focus, until a press on the graph", async ({ page }) => {
+  await openSoundView(page);
+  const { columnWidth } = await graphMeasures(page);
+  const topOfStep5 = () => canvasPixel(page, "sound-graph", 5 * columnWidth + 1, 1);
+  const butter = await tokenColor(page, "--butter");
+
+  await fader(page, "Step").fill("5");
+  await fader(page, "Step").focus();
+  await expect.poll(topOfStep5).toBe(butter);
+
+  await press(page, 5, C4_ROW);
+  await page.mouse.up();
+  await expect.poll(topOfStep5).not.toBe(butter);
+});
 
 async function openRecordingSound(page) {
   await page.addInitScript(() => {

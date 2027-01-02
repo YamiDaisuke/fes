@@ -38,6 +38,13 @@ func setPressed(_ button: JSValue, _ isPressed: Bool) {
     _ = button.setAttribute("aria-pressed", isPressed ? "true" : "false")
 }
 
+func setKeyText(_ key: JSValue, _ text: String) {
+    // WebKit sends no click if the pressed text is replaced before mouseup, and the focusin redraw runs in between.
+    if string(from: key.textContent) != text {
+        key.textContent = .string(text)
+    }
+}
+
 func redrawHistoryKeys<Snapshot>(of history: EditHistory<Snapshot>, undoKey: JSValue, redoKey: JSValue) {
     _ = undoKey.setAttribute("aria-disabled", history.nextUndo == nil ? "true" : "false")
     _ = undoKey.setAttribute("aria-label", history.nextUndo.map { "Undo \($0)" } ?? "Undo")

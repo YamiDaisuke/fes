@@ -15,10 +15,10 @@ private func sound(_ kind: ChannelKind, notes: [Int], toneCount: Int) -> SoundEf
 }
 
 private func expectGraph(
-    of sound: SoundEffect, showing notes: Range<Int>, playingStep: Int? = nil, matchesGolden name: String
+    of sound: SoundEffect, showing notes: Range<Int>, ringedStep: Int? = nil, matchesGolden name: String
 ) throws {
     let layout = SoundGraphLayout(fittingWidth: 705, height: 445)
-    let image = soundEffectGraphImage(of: sound, showing: notes, playingStep: playingStep, layout: layout)
+    let image = soundEffectGraphImage(of: sound, showing: notes, ringedStep: ringedStep, layout: layout)
     try expectImageMatchesGolden(rgba: image.rgba, width: image.width, height: image.height, named: name)
 }
 
@@ -38,9 +38,9 @@ func notesOutsideTheWindowMarkItsNearestEdge(window: Range<Int>, golden: String)
     try expectGraph(of: sound(.noise, notes: everyThirdNote, toneCount: 2), showing: window, matchesGolden: golden)
 }
 
-@Test func thePlayingStepsColumnIsRingedOverTheFullHeight() throws {
+@Test func aRingedStepsColumnIsRingedOverTheFullHeight() throws {
     let pulse = sound(.pulse, notes: Array(24..<48), toneCount: 4)
-    try expectGraph(of: pulse, showing: 24..<60, playingStep: 5, matchesGolden: "sound-playing-step-5")
+    try expectGraph(of: pulse, showing: 24..<60, ringedStep: 5, matchesGolden: "sound-playing-step-5")
 }
 
 @Test(arguments: [(705, 445), (705, 457), (736, 445), (798, 486), (860, 750), (826, 886)])
@@ -70,5 +70,13 @@ func selectingASoundEffectCentersItsHeardNotesWithinTheLowestAndHighestNote(hear
     var selection = SoundSelection()
     selection.lowestShownNote = 7
     selection.select(0, in: [sound])
+    #expect(selection.lowestShownNote == lowestShown)
+}
+
+@Test(arguments: [(note: 20, lowestShown: 20), (note: 24, lowestShown: 24), (note: 59, lowestShown: 24), (note: 63, lowestShown: 28)])
+func showingTheBrushNoteMovesTheShownNotesNoFurtherThanNeeded(note: UInt8, lowestShown: Int) {
+    var selection = SoundSelection()
+    selection.brush.note = note
+    selection.scrollToBrushNote()
     #expect(selection.lowestShownNote == lowestShown)
 }

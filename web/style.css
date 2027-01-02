@@ -345,7 +345,10 @@ body[data-crt="on"] #game-view[data-scanlines] #screen-crt {
 #sound-graph-area, #sound-music-area { grid-area: graph; min-width: 0; min-height: 0; overflow: hidden; }
 #sound-tools { grid-area: tools; display: flex; min-width: 0; }
 #sound-controls { grid-area: controls; display: flex; flex-wrap: wrap; align-content: start; align-items: end; gap: calc(4 * var(--u)); min-width: 0; min-height: 0; overflow: auto; }
-#sound-effect-control, #sound-shown-notes-control { display: flex; flex-direction: column; align-items: start; gap: var(--u); width: calc(149 * var(--u)); }
+#sound-effect-control, #sound-shown-notes-control, .half-fader { display: flex; flex-direction: column; align-items: start; gap: var(--u); width: calc(149 * var(--u)); }
+#sound-step-group { display: flex; flex-wrap: wrap; align-items: end; gap: calc(4 * var(--u)) calc(5 * var(--u)); }
+.half-fader, #sound-step-set { width: calc(72 * var(--u)); }
+#sound-step-set { padding: 0; }
 #sound-controls .fader { width: 100%; }
 #sound-effect-summary { box-sizing: border-box; width: calc(149 * var(--u)); height: calc(24 * var(--u)); margin: 0; white-space: pre-line; }
 #sound-playback { display: flex; gap: calc(2 * var(--u)); }

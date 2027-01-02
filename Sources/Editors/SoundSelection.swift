@@ -3,6 +3,7 @@ import Console
 let shownNoteCount = 36
 let notesPerOctave = 12
 private let c3 = 2 * notesPerOctave
+private let c4 = 3 * notesPerOctave
 private let noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
 public enum SoundEditor: String, CaseIterable {
@@ -18,7 +19,7 @@ public struct SoundSelection: Equatable {
     public var lowestShownNote = c3
     public var tool = SoundTool.drawNotes
     public var step = 0
-    public var brush = SoundEffect.Step(volume: 12)
+    public var brush = SoundEffect.Step(note: UInt8(c4), volume: 12)
 
     public init() {}
 
@@ -34,6 +35,11 @@ public struct SoundSelection: Equatable {
         let centered = (lowest + highest + 1 - shownNoteCount) / 2
         let range = Self.lowestShownNoteRange
         lowestShownNote = min(max(centered, range.lowerBound), range.upperBound)
+    }
+
+    public mutating func scrollToBrushNote() {
+        let note = Int(brush.note)
+        lowestShownNote = min(max(lowestShownNote, note - shownNoteCount + 1), note)
     }
 }
 

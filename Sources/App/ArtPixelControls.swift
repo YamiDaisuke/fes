@@ -84,10 +84,7 @@ func redrawPixelControls(tiles: TileBank) {
     case .picker: "Pick color"
     case .fill: "Fill region"
     }
-    // WebKit sends no click if the pressed text is replaced before mouseup, and the focusin redraw runs in between.
-    if string(from: applyButton.textContent) != applyLabel {
-        applyButton.textContent = .string(applyLabel)
-    }
+    setKeyText(applyButton, applyLabel)
 }
 
 private func pixelNumber(in slider: JSValue) -> Int? {
