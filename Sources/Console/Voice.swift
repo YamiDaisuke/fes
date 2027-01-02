@@ -5,7 +5,7 @@ private let vibratoPeak = vibratoCycle / 4
 
 struct Voice {
     let soundEffect: Int
-    private var stepIndex = 0
+    private(set) var stepIndex = 0
     private var tick = 0
     private var lastHeardNote: UInt8?
     private var vibratoPosition = 0

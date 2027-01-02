@@ -110,6 +110,20 @@ private let risingVolumes = (0..<32).map { SoundEffect.Step(note: c4, volume: UI
     #expect(apu.tick().channels.map(\.volume) == [2, 0, 2, 2])
 }
 
+@Test func thePlayingStepIsTheOneTheNextTickSoundsUntilStopped() {
+    var apu = APU()
+    apu.soundEffects[0] = sound(risingVolumes, ticksPerStep: 2)
+    apu.play(soundEffect: 0, on: 0)
+    let stepsBeforeEachTick = (0..<3).map { _ in
+        let step = apu.playingStep(on: 0)
+        _ = apu.tick()
+        return step
+    }
+    #expect(stepsBeforeEachTick == [0, 0, 1])
+    apu.stop(channel: 0)
+    #expect(apu.playingStep(on: 0) == nil)
+}
+
 @Test func playingOnABusyChannelStartsOverWithTheNewSoundEffect() {
     var apu = APU()
     apu.soundEffects[0] = sound(risingVolumes, ticksPerStep: 3)

@@ -25,11 +25,16 @@ public struct SoundGraphLayout: Sendable {
     var height: Int { volumesTop + volumeStripLines + loudestVolume * volumeLevelHeight }
 }
 
-public func soundEffectGraphImage(of sound: SoundEffect, showing notes: Range<Int>, layout: SoundGraphLayout) -> RGBAImage {
+public func soundEffectGraphImage(
+    of sound: SoundEffect, showing notes: Range<Int>, playingStep: Int?, layout: SoundGraphLayout
+) -> RGBAImage {
     var image = RGBAImage(width: layout.width, height: layout.height, color: graphBackgroundColor)
     image.drawGraphLines(notes: notes, layout: layout)
     for (index, step) in sound.steps.enumerated() where step.volume > 0 {
         image.drawStep(step, left: index * layout.columnWidth + 1, notes: notes, layout: layout)
+    }
+    if let playingStep {
+        image.ringSelection(left: playingStep * layout.columnWidth, top: 0, width: layout.columnWidth + 1, height: layout.height)
     }
     return image
 }

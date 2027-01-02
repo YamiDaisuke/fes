@@ -19,6 +19,9 @@ func show(_ view: ShownView) {
     if view != .map {
         dropMapStroke()
     }
+    if view != .sound {
+        stopSoundEffect()
+    }
     if previousView == .game && view != .game, let error = runningCart.error {
         showRuntimeErrorInCode(error)
     }

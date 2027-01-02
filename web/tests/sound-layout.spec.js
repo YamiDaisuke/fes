@@ -16,27 +16,39 @@ async function openSoundView(page, size) {
   await expect.poll(() => page.evaluate(() => document.getElementById("sound-graph").width)).toBeGreaterThan(640);
 }
 
+async function measureLayout(page) {
+  return page.evaluate(() => {
+    const box = (element) => element.getBoundingClientRect().toJSON();
+    const panels = [document.getElementById("sound-view"), document.getElementById("sound-controls"), document.scrollingElement];
+    return {
+      scrolling: panels.filter((panel) => panel.scrollHeight > panel.clientHeight || panel.scrollWidth > panel.clientWidth).map((panel) => panel.id || "page"),
+      controls: [...document.querySelectorAll("#sound-view :is(button, input)")]
+        .filter((control) => control.checkVisibility())
+        .map((control) => ({ name: control.id || control.textContent, ...box(control) })),
+      graph: box(document.getElementById("sound-graph")),
+      area: box(document.getElementById("sound-graph-area")),
+    };
+  });
+}
+
+const isTooSmallOrBlurry = ({ x, y, width, height }) => width < 44 || height < 44 || !Number.isInteger(x) || !Number.isInteger(y);
+
 for (const size of SIZES) {
   test(`at ${size.width}×${size.height} the Sound view fits without scrolling, with every control at least 44 px on whole pixels`, async ({ page }) => {
     await openSoundView(page, size);
 
-    const layout = await page.evaluate(() => {
-      const box = (element) => element.getBoundingClientRect().toJSON();
-      const panels = [document.getElementById("sound-view"), document.getElementById("sound-controls"), document.scrollingElement];
-      return {
-        scrolling: panels.filter((panel) => panel.scrollHeight > panel.clientHeight || panel.scrollWidth > panel.clientWidth).map((panel) => panel.id || "page"),
-        badControls: [...document.querySelectorAll("#sound-view input")]
-          .map((control) => ({ name: control.id, ...box(control) }))
-          .filter(({ x, y, width, height }) => width < 44 || height < 44 || !Number.isInteger(x) || !Number.isInteger(y)),
-        graph: box(document.getElementById("sound-graph")),
-        area: box(document.getElementById("sound-graph-area")),
-      };
-    });
+    const soundEffects = await measureLayout(page);
+    expect(soundEffects.scrolling).toEqual([]);
+    expect(soundEffects.controls.filter(isTooSmallOrBlurry)).toEqual([]);
+    expect(soundEffects.graph.right).toBeLessThanOrEqual(soundEffects.area.right);
+    expect(soundEffects.graph.bottom).toBeLessThanOrEqual(soundEffects.area.bottom);
 
-    expect(layout.scrolling).toEqual([]);
-    expect(layout.badControls).toEqual([]);
-    expect(layout.graph.right).toBeLessThanOrEqual(layout.area.right);
-    expect(layout.graph.bottom).toBeLessThanOrEqual(layout.area.bottom);
+    await page.getByRole("button", { name: "Music", exact: true }).click();
+    await expect(page.getByText("There is no music editor yet.")).toBeVisible();
+    const music = await measureLayout(page);
+    expect(music.scrolling).toEqual([]);
+    expect(music.controls.map((control) => control.name)).toEqual(["Sound effects", "Music"]);
+    expect(music.controls.filter(isTooSmallOrBlurry)).toEqual([]);
   });
 }
 

@@ -16,9 +16,9 @@ export async function pixelColors(page, png) {
     const context = canvas.getContext("2d");
     context.drawImage(bitmap, 0, 0);
     const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
-    const colors = [];
-    for (let i = 0; i < pixels.length; i += 4) colors.push(`${pixels[i]},${pixels[i + 1]},${pixels[i + 2]}`);
-    return colors;
+    const colors = new Set();
+    for (let i = 0; i < pixels.length; i += 4) colors.add(`${pixels[i]},${pixels[i + 1]},${pixels[i + 2]}`);
+    return [...colors];
   }, png.toString("base64"));
 }
 

@@ -5,9 +5,15 @@ let notesPerOctave = 12
 private let c3 = 2 * notesPerOctave
 private let noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
+public enum SoundEditor: String, CaseIterable {
+    case soundEffects = "sound-effects"
+    case music
+}
+
 public struct SoundSelection: Equatable {
     public static let lowestShownNoteRange = 0...(highestNote + 1 - shownNoteCount)
 
+    public var editor = SoundEditor.soundEffects
     public private(set) var soundEffect = 0
     public var lowestShownNote = c3
 

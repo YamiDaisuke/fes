@@ -29,6 +29,10 @@ public struct APU {
         voices[channel] = nil
     }
 
+    public func playingStep(on channel: Int) -> Int? {
+        voices[channel]?.stepIndex
+    }
+
     public mutating func startMusic(at pattern: Int) {
         song = Song(startedAt: pattern, playing: pattern, of: musicPatterns)
     }

@@ -243,7 +243,18 @@
   </div>
   <div id="sound-view">
     <div id="sound-graph-area"><canvas id="sound-graph" aria-hidden="true"></canvas></div>
+    <section id="sound-music-area" class="plate" aria-label="Music">
+      <p>There is no music editor yet. A cart can already play the music it has with music(n).</p>
+    </section>
     <section id="sound-controls" class="plate" aria-label="Sound controls">
+      <div id="sound-editor" class="switches" role="group" aria-label="Sound editor">
+        <button type="button" class="key" data-editor="sound-effects">Sound effects</button>
+        <button type="button" class="key" data-editor="music">Music</button>
+      </div>
+      <div id="sound-playback" role="group" aria-label="Playback">
+        <button type="button" class="key key-go" id="sound-play">Play</button>
+        <button type="button" class="key" id="sound-stop">Stop</button>
+      </div>
       <div id="sound-effect-control">
         <label for="sound-effect">Sound effect <span id="sound-effect-number" aria-hidden="true">0</span></label>
         <input type="range" class="fader" id="sound-effect" min="0" max="63" value="0">
