@@ -204,6 +204,8 @@ private func refusal(cartJSON: String) -> String? {
     #expect(try Cart(files: cart.files).name == cart.name)
     cart.name += accentedE
     #expect(refusal(cart.files) == "cart.json: the name is longer than 64 characters")
+    cart.name = String(repeating: "a", count: 700)
+    #expect(refusal(cart.files) == "cart.json: the name is longer than 64 characters")
 }
 
 private let longestEmoji = "\u{1F469}\u{1F3FB}\u{200D}\u{2764}\u{FE0F}\u{200D}\u{1F48B}\u{200D}\u{1F468}\u{1F3FF}"
@@ -217,7 +219,7 @@ private let longestEmoji = "\u{1F469}\u{1F3FB}\u{200D}\u{2764}\u{FE0F}\u{200D}\u
 @Test func nameOfOneLetterWithHundredsOfAccentsIsRefused() {
     var cart = sampleCart()
     cart.name = "a" + String(repeating: "\u{301}", count: 640)
-    #expect(refusal(cart.files) == "cart.json: the name has more than 640 Unicode code points")
+    #expect(refusal(cart.files) == "cart.json: name has too many accents or emoji")
 }
 
 @Test func copyOfALegalNameHasALegalName() {
