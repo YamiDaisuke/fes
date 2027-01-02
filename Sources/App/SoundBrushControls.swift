@@ -24,6 +24,7 @@ nonisolated(unsafe) private let effectClicked = JSClosure { arguments in
 nonisolated(unsafe) private let toneClicked = JSClosure { arguments in
     if let button = arguments[0].target.closest("[data-tone]").object,
        let tone = string(from: button.dataset.tone).flatMap({ UInt8($0) }) {
+        dropSoundStroke()
         soundSelection.brush.tone = tone
         redrawSoundView()
     }

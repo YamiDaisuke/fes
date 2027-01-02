@@ -62,6 +62,7 @@ nonisolated(unsafe) private let shownNotesChanged = JSClosure { _ in
 nonisolated(unsafe) private let toolClicked = JSClosure { arguments in
     if let button = arguments[0].target.closest("[data-tool]").object,
        let tool = string(from: button.dataset.tool).flatMap(SoundTool.init(rawValue:)) {
+        dropSoundStroke()
         soundSelection.tool = tool
         showStatus(hint(for: tool))
         redrawSoundView()
