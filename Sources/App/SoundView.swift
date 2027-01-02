@@ -146,7 +146,9 @@ func redrawSoundGraph() {
     let layout = SoundGraphLayout(fittingWidth: area.width, height: area.height)
     let soundEffect = cart.soundEffects[soundSelection.soundEffect]
     let image = if soundSelection.tool(for: soundEffect) == .drawWave {
-        waveShapeGraphImage(of: cart.waveShapes[shownWave], wave: shownWave, layout: layout)
+        waveShapeGraphImage(
+            of: cart.waveShapes[shownWave], wave: shownWave,
+            ringedBar: isStepCursorShown ? soundSelection.waveBar : nil, layout: layout)
     } else {
         soundEffectGraphImage(
             of: soundEffect, showing: soundSelection.shownNotes,

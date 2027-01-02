@@ -42,7 +42,18 @@ private func point(atX x: Int, y: Int) -> ArtPoint {
     #expect(cart.soundEffectCount(hearingWave: 3) == 2)
 }
 
-@Test func theWaveGraphDrawsEveryHeightWithALighterLineInTheMiddleAndEvery8Bars() throws {
-    let image = waveShapeGraphImage(of: WaveShape.defaults[3], wave: 3, layout: layout)
+@Test func theWaveGraphDrawsEveryHeightWithLighterLinesAndARingAroundTheChosenBar() throws {
+    let image = waveShapeGraphImage(of: WaveShape.defaults[3], wave: 3, ringedBar: 9, layout: layout)
     try expectImageMatchesGolden(rgba: image.rgba, width: image.width, height: image.height, named: "wave-sine")
+}
+
+@Test func aWaveKeyShowsTheWholeShapeWithOnePixelPerBarAndLevel() throws {
+    let image = waveShapeKeyImage(of: WaveShape.defaults[3], wave: 3)
+    try expectImageMatchesGolden(rgba: image.rgba, width: image.width, height: image.height, named: "wave-key-sine")
+}
+
+@Test func aRingedBarCanBeDrawnWhileTheGraphAreaIsHiddenAndHasNoSize() {
+    let hidden = SoundGraphLayout(fittingWidth: 0, height: 0)
+    let image = waveShapeGraphImage(of: WaveShape.defaults[3], wave: 3, ringedBar: 31, layout: hidden)
+    #expect(image.width == 65)
 }
