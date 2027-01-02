@@ -45,13 +45,6 @@ func setKeyText(_ key: JSValue, _ text: String) {
     }
 }
 
-func redrawHistoryKeys<Snapshot>(of history: EditHistory<Snapshot>, undoKey: JSValue, redoKey: JSValue) {
-    _ = undoKey.setAttribute("aria-disabled", history.nextUndo == nil ? "true" : "false")
-    _ = undoKey.setAttribute("aria-label", history.nextUndo.map { "Undo \($0)" } ?? "Undo")
-    _ = redoKey.setAttribute("aria-disabled", history.nextRedo == nil ? "true" : "false")
-    _ = redoKey.setAttribute("aria-label", history.nextRedo.map { "Redo \($0)" } ?? "Redo")
-}
-
 func blit(_ image: RGBAImage, into canvas: JSValue) {
     canvas.width = .number(Double(image.width))
     canvas.height = .number(Double(image.height))

@@ -49,34 +49,6 @@ func redrawArtUndoButtons() {
     redrawHistoryKeys(of: artHistory, undoKey: undoButton, redoKey: redoButton)
 }
 
-nonisolated(unsafe) private let undoClicked = JSClosure { _ in
-    undoArtEdit()
-    return .undefined
-}
-
-nonisolated(unsafe) private let redoClicked = JSClosure { _ in
-    redoArtEdit()
-    return .undefined
-}
-
-nonisolated(unsafe) private let keyPressed = JSClosure { arguments in
-    let event = arguments[0]
-    guard shownView == .art, event.metaKey.boolean == true, string(from: event.key)?.lowercased() == "z",
-        document.querySelector("dialog:modal").isNull
-    else {
-        return .undefined
-    }
-    _ = event.preventDefault()
-    if event.shiftKey.boolean == true {
-        redoArtEdit()
-    } else {
-        undoArtEdit()
-    }
-    return .undefined
-}
-
 func startArtUndo() {
-    _ = undoButton.addEventListener("click", undoClicked)
-    _ = redoButton.addEventListener("click", redoClicked)
-    _ = document.addEventListener("keydown", keyPressed)
+    startHistoryKeys(in: .art, undoKey: undoButton, redoKey: redoButton, undo: undoArtEdit, redo: redoArtEdit)
 }
