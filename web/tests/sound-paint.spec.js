@@ -237,7 +237,7 @@ test("Speed, Loop start and Loop end reach the cart, and the readout says that s
   await expect(page.locator("#sound-effect-summary")).toContainText("Speed 1 mutes fades");
 });
 
-test("a sound effect that music plays keeps its kind and names the pattern; another one changes it", async ({ page }) => {
+test("a sound effect that music plays keeps its kind and names the pattern; choosing another one clears only that message", async ({ page }) => {
   await openSoundView(page, BASS_IN_MUSIC);
   // Playwright won't click an aria-disabled key without force.
   await key(page, "Pulse").click({ force: true });
@@ -246,9 +246,15 @@ test("a sound effect that music plays keeps its kind and names the pattern; anot
   expect(await page.evaluate(() => fesStorage.readRecoveryCopy())).toBeNull();
 
   await showSound(page, EIGHT_WAVES);
+  await expect(page.locator("#cart-status")).toHaveText("");
   await key(page, "Noise").click();
   await expect(key(page, "Noise")).toHaveAttribute("aria-pressed", "true");
   expect((await unsavedFields(page, EIGHT_WAVES))[0]).toBe("n");
+
+  await showSound(page, BASS_IN_MUSIC);
+  await key(page, "Erase").click();
+  await showSound(page, EIGHT_WAVES);
+  await expect(page.locator("#cart-status")).toHaveText("Erase: drag over steps.");
 });
 
 persistentTest("a Save cut off right after the sound effects, with a changed kind, leaves a cart that loads and a recovery copy", async ({ page }) => {

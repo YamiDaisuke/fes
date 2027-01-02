@@ -55,10 +55,9 @@ func startSettingsControls() {
 
 private func changeKind(to kind: ChannelKind) {
     let number = soundSelection.soundEffect
-    let kindBefore = cart.soundEffects[number].kind
-    guard kind != kindBefore else { return }
-    if let pattern = cart.firstPattern(playing: number) {
-        showStatus("Stays \(kindBefore) for music pattern \(pattern).")
+    guard kind != cart.soundEffects[number].kind else { return }
+    if let refusal = kindRefusal(for: number) {
+        showStatus(refusal)
         return
     }
     showStatus("")
@@ -66,6 +65,10 @@ private func changeKind(to kind: ChannelKind) {
     stopSoundEffect()
     cart.soundEffects[number].changeKind(to: kind)
     soundEffectEdited()
+}
+
+func kindRefusal(for number: Int) -> String? {
+    cart.firstPattern(playing: number).map { "Stays \(cart.soundEffects[number].kind) for music pattern \($0)." }
 }
 
 func redrawSettingsControls(of soundEffect: SoundEffect) {

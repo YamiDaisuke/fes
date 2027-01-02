@@ -5,7 +5,6 @@ import Synth
 
 nonisolated(unsafe) private let document = JSObject.global.document
 nonisolated(unsafe) private let soundToggle = document.getElementById("sound-toggle")
-nonisolated(unsafe) private let cartStatus = document.getElementById("cart-status")
 private let previewTicks: UInt8 = 8
 private let soundOffMessage = "Sound is off: turn it on in Game."
 
@@ -34,9 +33,7 @@ nonisolated(unsafe) private let stopClicked = JSClosure { _ in
 }
 
 nonisolated(unsafe) private let soundToggleClicked = JSClosure { _ in
-    if string(from: cartStatus.textContent) == soundOffMessage {
-        showStatus("")
-    }
+    clearStatus(soundOffMessage)
     return .undefined
 }
 

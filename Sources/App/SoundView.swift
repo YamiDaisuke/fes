@@ -41,6 +41,9 @@ nonisolated(unsafe) private let soundEffectChanged = JSClosure { _ in
     if let number = faderValue(of: soundEffectSlider, in: cart.soundEffects.indices) {
         dropSoundStroke()
         stopSoundEffect()
+        if let refusal = kindRefusal(for: soundSelection.soundEffect) {
+            clearStatus(refusal)
+        }
         soundSelection.select(number, in: cart.soundEffects)
         redrawSoundView()
     }
