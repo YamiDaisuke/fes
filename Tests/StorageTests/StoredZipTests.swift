@@ -202,3 +202,8 @@ private func refusal(changing changes: [Int: UInt8]) -> String? {
     let hostile = (name: "\u{7}\n" + String(repeating: "é", count: 100), bytes: [UInt8]())
     #expect(refusal(storedZip([hostile, hostile])) == "??" + String(repeating: "é", count: 61) + "… appears twice")
 }
+
+@Test func entryNameOfOneLetterWithHundredsOfAccentsIsCutInARefusal() {
+    let hostile = (name: "a" + String(repeating: "\u{301}", count: 640), bytes: [UInt8]())
+    #expect(refusal(storedZip([hostile, hostile])) == "a" + String(repeating: "\u{301}", count: 62) + "… appears twice")
+}

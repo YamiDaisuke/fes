@@ -145,8 +145,8 @@ func readStoredZip(_ archive: [UInt8]) throws(ArchiveError) -> [String: [UInt8]]
 }
 
 func shownEntryName(_ name: String) -> String {
-    let printable = String(String.UnicodeScalarView(name.unicodeScalars.map { $0.properties.generalCategory == .control ? "?" : $0 }))
-    return printable.count > 64 ? printable.prefix(63) + "…" : printable
+    let printable = name.unicodeScalars.map { $0.properties.generalCategory == .control ? "?" : $0 }
+    return String(String.UnicodeScalarView(printable.count > 64 ? printable.prefix(63) + ["…"] : printable))
 }
 
 private func endRecordOffset(_ archive: [UInt8]) throws(ArchiveError) -> Int {

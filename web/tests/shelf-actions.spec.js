@@ -213,6 +213,26 @@ test("a folder without cart.json is listed as damaged, offers only Delete, and c
   expect(await page.evaluate(() => fesStorage.listCartFolders())).toEqual([]);
 });
 
+test("a stored cart named with one letter and thousands of accents is listed as damaged and can be deleted, leaving the other carts", async ({ page }) => {
+  await openBooted(page);
+  await saveAs(page, "Mine");
+  const [mineFolder] = await page.evaluate(() => fesStorage.listCartFolders());
+  await page.evaluate(() => {
+    const name = "a" + "\u0301".repeat(5000);
+    return fesStorage.writeCartFile("0123456789abcdef", "cart.json", JSON.stringify({ format: 6, name }));
+  });
+  await page.reload();
+
+  await openShelf(page);
+  await expect(savedCartTitles(page)).toHaveText(["Damaged cart", "Mine"]);
+  await selectOnShelf(page, "Damaged cart");
+  await button(page, "Delete").click();
+  await answerQuestion(page, "Delete");
+  await expect(page.locator("#cart-status")).toHaveText("Deleted the damaged cart.");
+  await expect(savedCartTitles(page)).toHaveText(["Mine"]);
+  expect(await page.evaluate(() => fesStorage.listCartFolders())).toEqual([mineFolder]);
+});
+
 test("deleting the open cart's damaged folder warns about its unsaved changes", async ({ page }) => {
   await openBooted(page);
   await saveAs(page, "Mine");
