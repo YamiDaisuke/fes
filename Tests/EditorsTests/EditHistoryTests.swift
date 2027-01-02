@@ -154,3 +154,20 @@ private func art(_ step: Int) -> CartArt {
     #expect(history.undo(current: cart.maps)?.snapshot == before)
     #expect(history.nextUndo == nil)
 }
+
+@Test func undoingAKindChangeBringsBackTheTonesItMergedWithTheWaveShapesAndMusic() {
+    var cart = Cart(name: "", mainLua: "")
+    cart.soundEffects[4].kind = .wave
+    for tone in 0...7 { cart.soundEffects[4].steps[tone].tone = UInt8(tone) }
+    cart.waveShapes[3] = WaveShape.defaults[0]
+    cart.musicPatterns[9].soundEffectNumbers[0] = 0
+    let before = cart.sounds
+    cart.soundEffects[4].changeKind(to: .pulse)
+    var history = EditHistory<CartSounds>()
+    history.record("sfx 4 kind", before: before, after: cart.sounds)
+
+    var restored = Cart(name: "", mainLua: "")
+    restored.sounds = history.undo(current: cart.sounds)!.snapshot
+    #expect(restored.soundEffects[4].steps.prefix(8).map(\.tone) == Array(0...7))
+    #expect(restored.sounds == before)
+}

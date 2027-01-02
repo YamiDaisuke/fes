@@ -314,6 +314,10 @@
         <button type="button" class="key key-go" id="sound-play">Play</button>
         <button type="button" class="key" id="sound-stop">Stop</button>
       </div>
+      <div id="sound-history" role="group" aria-label="History">
+        <button type="button" class="key icon-key" id="sound-undo" data-icon="undo" aria-label="Undo" aria-disabled="true"></button>
+        <button type="button" class="key icon-key" id="sound-redo" data-icon="redo" aria-label="Redo" aria-disabled="true"></button>
+      </div>
       <div id="sound-effect-control">
         <label for="sound-effect">Sound effect <span id="sound-effect-number" aria-hidden="true">0</span></label>
         <input type="range" class="fader" id="sound-effect" min="0" max="63" step="1" value="0">

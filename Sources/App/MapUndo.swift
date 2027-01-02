@@ -45,34 +45,6 @@ func redrawMapUndoButtons() {
     redrawHistoryKeys(of: mapHistory, undoKey: undoKey, redoKey: redoKey)
 }
 
-nonisolated(unsafe) private let undoClicked = JSClosure { _ in
-    undoMapEdit()
-    return .undefined
-}
-
-nonisolated(unsafe) private let redoClicked = JSClosure { _ in
-    redoMapEdit()
-    return .undefined
-}
-
-nonisolated(unsafe) private let keyPressed = JSClosure { arguments in
-    let event = arguments[0]
-    guard shownView == .map, event.metaKey.boolean == true, string(from: event.key)?.lowercased() == "z",
-        document.querySelector("dialog:modal").isNull
-    else {
-        return .undefined
-    }
-    _ = event.preventDefault()
-    if event.shiftKey.boolean == true {
-        redoMapEdit()
-    } else {
-        undoMapEdit()
-    }
-    return .undefined
-}
-
 func startMapUndo() {
-    _ = undoKey.addEventListener("click", undoClicked)
-    _ = redoKey.addEventListener("click", redoClicked)
-    _ = document.addEventListener("keydown", keyPressed)
+    startHistoryKeys(in: .map, undoKey: undoKey, redoKey: redoKey, undo: undoMapEdit, redo: redoMapEdit)
 }

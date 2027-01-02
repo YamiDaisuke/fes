@@ -21,27 +21,21 @@ nonisolated(unsafe) private let kindClicked = JSClosure { arguments in
 
 nonisolated(unsafe) private let speedChanged = JSClosure { _ in
     if let stop = faderValue(of: speedSlider, in: speedStops.indices) {
-        dropSoundStroke()
-        cart.soundEffects[soundSelection.soundEffect].ticksPerStep = speedStops[stop]
-        soundEffectEdited()
+        changeSetting("speed") { $0.ticksPerStep = speedStops[stop] }
     }
     return .undefined
 }
 
 nonisolated(unsafe) private let loopStartChanged = JSClosure { _ in
     if let start = faderValue(of: loopStartSlider, in: 0..<SoundEffect.stepCount) {
-        dropSoundStroke()
-        cart.soundEffects[soundSelection.soundEffect].loopStart = UInt8(start)
-        soundEffectEdited()
+        changeSetting("loop start") { $0.loopStart = UInt8(start) }
     }
     return .undefined
 }
 
 nonisolated(unsafe) private let loopEndChanged = JSClosure { _ in
     if let end = faderValue(of: loopEndSlider, in: 0..<(SoundEffect.stepCount + 1)) {
-        dropSoundStroke()
-        cart.soundEffects[soundSelection.soundEffect].loopEnd = UInt8(end)
-        soundEffectEdited()
+        changeSetting("loop end") { $0.loopEnd = UInt8(end) }
     }
     return .undefined
 }
@@ -53,6 +47,14 @@ func startSettingsControls() {
     _ = loopEndSlider.addEventListener("input", loopEndChanged)
 }
 
+private func changeSetting(_ name: String, _ change: (inout SoundEffect) -> Void) {
+    dropSoundStroke()
+    let number = soundSelection.soundEffect
+    let soundsBefore = cart.sounds
+    change(&cart.soundEffects[number])
+    recordSoundEdit("sfx \(number) \(name)", before: soundsBefore, merging: true)
+}
+
 private func changeKind(to kind: ChannelKind) {
     let number = soundSelection.soundEffect
     guard kind != cart.soundEffects[number].kind else { return }
@@ -62,9 +64,9 @@ private func changeKind(to kind: ChannelKind) {
     }
     showStatus("")
     dropSoundStroke()
-    stopSoundEffect()
+    let soundsBefore = cart.sounds
     cart.soundEffects[number].changeKind(to: kind)
-    soundEffectEdited()
+    recordSoundEdit("sfx \(number) kind", before: soundsBefore)
 }
 
 func kindRefusal(for number: Int) -> String? {

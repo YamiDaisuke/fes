@@ -159,6 +159,7 @@ func openCart(_ opened: Cart, folder: String?) {
     runningCartIsOpenedCart = false
     clearArtHistory()
     clearMapHistory()
+    clearSoundHistory()
     lastSavedCart = opened
     cartFolder = folder
     showOpenedCartCode()

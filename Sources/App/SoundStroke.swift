@@ -5,7 +5,7 @@ import JavaScriptKit
 private struct SoundStroke {
     let tool: SoundTool
     let number: Int
-    let soundEffectBefore: SoundEffect
+    let soundsBefore: CartSounds
     var lastPoint: ArtPoint
     var lastDrawnPoint: ArtPoint?
 }
@@ -42,20 +42,14 @@ func dropSoundStroke() {
         }
     }
     stroke = nil
-    soundEffectEdited()
+    recordSoundEdit(editName(ended.tool, of: ended.number), before: ended.soundsBefore)
 }
 
 private func cancelStroke() {
     guard let canceled = stroke else { return }
-    cart.soundEffects[canceled.number] = canceled.soundEffectBefore
+    cart.sounds = canceled.soundsBefore
     stroke = nil
-    soundEffectEdited()
-}
-
-func soundEffectEdited() {
-    keepRecoveryCopy()
-    updatePlayingSoundEffect()
-    redrawSoundView()
+    soundsChanged()
 }
 
 private func startStroke(at position: (x: Int, y: Int), in layout: SoundGraphLayout) {
@@ -66,7 +60,7 @@ private func startStroke(at position: (x: Int, y: Int), in layout: SoundGraphLay
     }
     let number = soundSelection.soundEffect
     stroke = SoundStroke(
-        tool: tool, number: number, soundEffectBefore: cart.soundEffects[number],
+        tool: tool, number: number, soundsBefore: cart.sounds,
         lastPoint: layout.point(atX: position.x, y: position.y, for: tool, showing: soundSelection.shownNotes))
     continueStroke(to: [position])
 }
