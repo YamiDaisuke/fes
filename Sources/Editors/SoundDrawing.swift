@@ -4,6 +4,7 @@ public enum SoundTool: String, CaseIterable {
     case drawNotes = "draw-notes"
     case drawVolume = "draw-volume"
     case erase
+    case drawWave = "draw-wave"
 }
 
 extension SoundGraphLayout {
@@ -13,7 +14,7 @@ extension SoundGraphLayout {
         switch tool {
         case .drawNotes: y < effectsTop
         case .drawVolume: y >= volumesTop
-        case .erase: true
+        case .erase, .drawWave: true
         }
     }
 
@@ -28,6 +29,8 @@ extension SoundGraphLayout {
             return ArtPoint(x: step, y: min(volume, loudestVolume))
         case .erase:
             return ArtPoint(x: step, y: 0)
+        case .drawWave:
+            return ArtPoint(x: step, y: min(max(highestWaveLevel - y / waveLevelHeight, 0), highestWaveLevel))
         }
     }
 }
@@ -53,8 +56,31 @@ extension SoundEffect {
                 steps[point.x].volume = UInt8(point.y)
             case .erase:
                 steps[point.x].volume = 0
+            case .drawWave:
+                break
             }
         }
         return points.last
+    }
+}
+
+extension WaveShape {
+    mutating func draw(from start: ArtPoint, to end: ArtPoint) -> ArtPoint? {
+        let points = linePoints(from: start, to: end).filter { heights.indices.contains($0.x) }
+        for point in points {
+            heights[point.x] = UInt8(point.y)
+        }
+        return points.last
+    }
+}
+
+extension CartSounds {
+    public mutating func draw(
+        _ tool: SoundTool, onSoundEffect number: Int, with brush: SoundEffect.Step, from start: ArtPoint, to end: ArtPoint
+    ) -> ArtPoint? {
+        if tool == .drawWave {
+            return waveShapes[Int(brush.tone)].draw(from: start, to: end)
+        }
+        return soundEffects[number].draw(tool, with: brush, from: start, to: end)
     }
 }

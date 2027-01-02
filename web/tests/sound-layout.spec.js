@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { press } from "./sound-graph.js";
+import { dragTo, press } from "./sound-graph.js";
 
 const SIZES = [
   { width: 1194, height: 834 },
@@ -91,6 +91,11 @@ for (const size of [...SIZES, SPLIT_VIEW]) {
       await page.getByRole("button", { name: tone, exact: true }).click();
       expect(await layoutBoxes(page), tone).toEqual(boxes);
     }
+    await page.getByRole("slider", { name: "Sound effect" }).fill(String(EIGHT_WAVES));
+    await page.getByRole("button", { name: "Draw wave", exact: true }).click();
+    await expect(page.getByRole("slider", { name: "Notes shown" })).toBeHidden();
+    expect(await layoutBoxes(page), "Draw wave").toEqual(boxes);
+    await page.getByRole("button", { name: "Draw notes", exact: true }).click();
     await page.getByRole("button", { name: "Fade out", exact: true }).click();
     expect(await layoutBoxes(page)).toEqual(boxes);
     await page.getByRole("button", { name: "Arpeggio", exact: true }).click();
@@ -110,7 +115,7 @@ test("at 600×834 the whole graph still shows, and the controls scroll instead",
   expect(scrolling).toEqual(["sound-controls"]);
 });
 
-test("the readout shows both of its lines in full, for a silent sound effect and for the longest step", async ({ page }) => {
+test("the readout shows both of its lines in full, for a silent sound effect, the longest step and a flat wave shape", async ({ page }) => {
   await openSoundView(page, SIZES[0]);
   const readout = page.locator("#sound-effect-summary");
   const hiddenHeight = () => readout.evaluate((summary) => summary.scrollHeight - summary.clientHeight);
@@ -124,6 +129,14 @@ test("the readout shows both of its lines in full, for a silent sound effect and
   await press(page, 20, C_SHARP_4_ROW);
   await page.mouse.up();
   await expect(readout).toHaveText("Step 20: C#4, vol. 12\nDuty 12.5 %, arpeggio");
+  expect(await hiddenHeight()).toBe(0);
+
+  await page.getByRole("slider", { name: "Sound effect" }).fill(String(EIGHT_WAVES));
+  await page.getByRole("button", { name: "Draw wave", exact: true }).click();
+  await press(page, 0, C_SHARP_4_ROW);
+  await dragTo(page, 31, C_SHARP_4_ROW);
+  await page.mouse.up();
+  await expect(readout).toContainText("Wave 0 makes no sound");
   expect(await hiddenHeight()).toBe(0);
 });
 

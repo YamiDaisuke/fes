@@ -42,8 +42,8 @@ nonisolated(unsafe) private let volumeChanged = JSClosure { _ in
 
 nonisolated(unsafe) private let setClicked = JSClosure { _ in
     dropSoundStroke()
-    let tool = soundSelection.tool
     let number = soundSelection.soundEffect
+    let tool = soundSelection.tool(for: cart.soundEffects[number])
     let brush = soundSelection.brush(for: cart.soundEffects[number])
     let height = tool == .drawVolume ? brush.volume : brush.note
     let point = ArtPoint(x: soundSelection.step, y: Int(height))
@@ -102,10 +102,11 @@ func redrawStepControls(of soundEffect: SoundEffect) {
     volumeSlider.value = .string(String(brush.volume))
     volumeNumber.textContent = .string(String(brush.volume))
 
-    let setLabel = switch soundSelection.tool {
+    let setLabel = switch soundSelection.tool(for: soundEffect) {
     case .drawNotes: "Set note"
     case .drawVolume: "Set volume"
     case .erase: "Erase step"
+    case .drawWave: "Set bar"
     }
     setKeyText(setButton, setLabel)
 }

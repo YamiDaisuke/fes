@@ -26,4 +26,10 @@ extension Cart {
     public func firstPattern(playing soundEffect: Int) -> Int? {
         musicPatterns.firstIndex { $0.soundEffectNumbers.contains(soundEffect) }
     }
+
+    public func soundEffectCount(hearingWave wave: Int) -> Int {
+        soundEffects.count { soundEffect in
+            soundEffect.kind == .wave && soundEffect.steps.contains { $0.volume > 0 && $0.tone == wave }
+        }
+    }
 }

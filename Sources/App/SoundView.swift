@@ -14,6 +14,8 @@ nonisolated(unsafe) private let soundEffectSummary = document.getElementById("so
 nonisolated(unsafe) private let shownNotesSlider = document.getElementById("sound-shown-notes")
 nonisolated(unsafe) private let shownNotesRange = document.getElementById("sound-shown-notes-range")
 
+private let drawWaveRefusal = "Draw wave: only for wave sounds."
+
 nonisolated(unsafe) var soundSelection = SoundSelection()
 nonisolated(unsafe) private(set) var shownSoundLayout: SoundGraphLayout?
 
@@ -44,6 +46,8 @@ nonisolated(unsafe) private let soundEffectChanged = JSClosure { _ in
         if let refusal = kindRefusal(for: soundSelection.soundEffect) {
             clearStatus(refusal)
         }
+        clearStatus(drawWaveRefusal)
+        clearStatus(hint(for: .drawWave))
         soundSelection.select(number, in: cart.soundEffects)
         redrawSoundView()
     }
@@ -62,6 +66,10 @@ nonisolated(unsafe) private let shownNotesChanged = JSClosure { _ in
 nonisolated(unsafe) private let toolClicked = JSClosure { arguments in
     if let button = arguments[0].target.closest("[data-tool]").object,
        let tool = string(from: button.dataset.tool).flatMap(SoundTool.init(rawValue:)) {
+        if tool == .drawWave && cart.soundEffects[soundSelection.soundEffect].kind != .wave {
+            showStatus(drawWaveRefusal)
+            return .undefined
+        }
         dropSoundStroke()
         soundSelection.tool = tool
         showStatus(hint(for: tool))
@@ -97,19 +105,28 @@ func redrawSoundView() {
     for editor in SoundEditor.allCases {
         setPressed(editorGroup.querySelector("[data-editor='\(editor.rawValue)']"), editor == soundSelection.editor)
     }
+    let soundEffect = cart.soundEffects[soundSelection.soundEffect]
+    let chosenTool = soundSelection.tool(for: soundEffect)
+    soundView.dataset.chosenTool = .string(chosenTool.rawValue)
     for tool in SoundTool.allCases {
-        setPressed(toolGroup.querySelector("[data-tool='\(tool.rawValue)']"), tool == soundSelection.tool)
+        setPressed(toolGroup.querySelector("[data-tool='\(tool.rawValue)']"), tool == chosenTool)
     }
+    let drawWaveKey = toolGroup.querySelector("[data-tool='\(SoundTool.drawWave.rawValue)']")
+    _ = drawWaveKey.setAttribute("aria-disabled", soundEffect.kind == .wave ? "false" : "true")
 
     redrawSoundGraph()
 
-    let soundEffect = cart.soundEffects[soundSelection.soundEffect]
     let number = String(soundSelection.soundEffect)
     let isSilent = soundEffect.steps.allSatisfy { $0.volume == 0 }
+    let summary = if chosenTool == .drawWave {
+        waveSummary(of: shownWave)
+    } else {
+        isSilent ? "Silent: it has no notes" : stepSummary(of: soundEffect)
+    }
     soundEffectSlider.value = .string(number)
     _ = soundEffectSlider.setAttribute("aria-valuetext", "\(number), \(soundEffect.kind), speed \(soundEffect.ticksPerStep)\(isSilent ? ", silent" : "")")
     soundEffectNumber.textContent = .string(number)
-    soundEffectSummary.textContent = .string(isSilent ? "Silent: it has no notes" : stepSummary(of: soundEffect))
+    soundEffectSummary.textContent = .string(summary)
 
     let notes = soundSelection.shownNotes
     let shownNotes = "\(noteName(notes.lowerBound)) to \(noteName(notes.upperBound - 1))"
@@ -128,8 +145,13 @@ func redrawSoundGraph() {
     let area = flooredSize(of: graphArea)
     let layout = SoundGraphLayout(fittingWidth: area.width, height: area.height)
     let soundEffect = cart.soundEffects[soundSelection.soundEffect]
-    let ringedStep = ringedPlayingStep ?? (isStepCursorShown ? soundSelection.step : nil)
-    let image = soundEffectGraphImage(of: soundEffect, showing: soundSelection.shownNotes, ringedStep: ringedStep, layout: layout)
+    let image = if soundSelection.tool(for: soundEffect) == .drawWave {
+        waveShapeGraphImage(of: cart.waveShapes[shownWave], wave: shownWave, layout: layout)
+    } else {
+        soundEffectGraphImage(
+            of: soundEffect, showing: soundSelection.shownNotes,
+            ringedStep: ringedPlayingStep ?? (isStepCursorShown ? soundSelection.step : nil), layout: layout)
+    }
     blit(image, into: graphCanvas)
     shownSoundLayout = layout
 }
@@ -139,6 +161,7 @@ func hint(for tool: SoundTool) -> String {
     case .drawNotes: "Draw notes: drag over the notes."
     case .drawVolume: "Volume: drag the bars below."
     case .erase: "Erase: drag over steps."
+    case .drawWave: "Draw wave: drag the bars."
     }
 }
 
@@ -147,6 +170,7 @@ func editName(_ tool: SoundTool, of number: Int) -> String {
     case .drawNotes: "sfx \(number) notes"
     case .drawVolume: "sfx \(number) volume"
     case .erase: "sfx \(number) erase"
+    case .drawWave: "wave \(shownWave)"
     }
 }
 

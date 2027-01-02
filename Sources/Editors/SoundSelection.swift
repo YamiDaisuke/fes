@@ -19,6 +19,7 @@ public struct SoundSelection: Equatable {
     public var lowestShownNote = c3
     public var tool = SoundTool.drawNotes
     public var step = 0
+    public var waveBar = 0
     public var brush = SoundEffect.Step(note: UInt8(c4), volume: 12)
 
     public init() {}
@@ -35,6 +36,10 @@ public struct SoundSelection: Equatable {
         let centered = (lowest + highest + 1 - shownNoteCount) / 2
         let range = Self.lowestShownNoteRange
         lowestShownNote = min(max(centered, range.lowerBound), range.upperBound)
+    }
+
+    public func tool(for soundEffect: SoundEffect) -> SoundTool {
+        tool == .drawWave && soundEffect.kind != .wave ? .drawNotes : tool
     }
 
     public func brush(for soundEffect: SoundEffect) -> SoundEffect.Step {

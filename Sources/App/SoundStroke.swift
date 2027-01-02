@@ -36,12 +36,18 @@ nonisolated(unsafe) let soundStroked = JSClosure { arguments in
 func dropSoundStroke() {
     guard let ended = stroke else { return }
     if let drawnPoint = ended.lastDrawnPoint {
-        soundSelection.step = drawnPoint.x
-        if ended.tool == .drawNotes {
+        switch ended.tool {
+        case .drawNotes:
+            soundSelection.step = drawnPoint.x
             soundSelection.brush.note = UInt8(drawnPoint.y)
+        case .drawVolume, .erase:
+            soundSelection.step = drawnPoint.x
+        case .drawWave:
+            soundSelection.waveBar = drawnPoint.x
         }
     }
     stroke = nil
+    releaseWave(of: ended.number)
     recordSoundEdit(editName(ended.tool, of: ended.number), before: ended.soundsBefore)
 }
 
@@ -49,37 +55,41 @@ private func cancelStroke() {
     guard let canceled = stroke else { return }
     cart.sounds = canceled.soundsBefore
     stroke = nil
+    releaseWave(of: canceled.number)
     soundsChanged()
 }
 
 private func startStroke(at position: (x: Int, y: Int), in layout: SoundGraphLayout) {
-    let tool = soundSelection.tool
+    let number = soundSelection.soundEffect
+    let tool = soundSelection.tool(for: cart.soundEffects[number])
     guard layout.canStart(tool, atY: position.y) else {
         showStatus(hint(for: tool))
         return
     }
-    let number = soundSelection.soundEffect
     stroke = SoundStroke(
         tool: tool, number: number, soundsBefore: cart.sounds,
         lastPoint: layout.point(atX: position.x, y: position.y, for: tool, showing: soundSelection.shownNotes))
+    if tool == .drawWave {
+        holdWave(shownWave, of: number)
+    }
     continueStroke(to: [position])
 }
 
 private func continueStroke(to positions: [(x: Int, y: Int)]) {
     guard var current = stroke, let layout = shownSoundLayout else { return }
     let drawnPointBefore = current.lastDrawnPoint
-    var soundEffect = cart.soundEffects[current.number]
-    let brush = soundSelection.brush(for: soundEffect)
+    var sounds = cart.sounds
+    let brush = soundSelection.brush(for: sounds.soundEffects[current.number])
     for position in positions {
         let point = layout.point(atX: position.x, y: position.y, for: current.tool, showing: soundSelection.shownNotes)
-        if let drawnPoint = soundEffect.draw(current.tool, with: brush, from: current.lastPoint, to: point) {
+        if let drawnPoint = sounds.draw(current.tool, onSoundEffect: current.number, with: brush, from: current.lastPoint, to: point) {
             current.lastDrawnPoint = drawnPoint
         }
         current.lastPoint = point
     }
     stroke = current
-    if soundEffect != cart.soundEffects[current.number] {
-        cart.soundEffects[current.number] = soundEffect
+    if sounds != cart.sounds {
+        cart.sounds = sounds
         updatePlayingSoundEffect()
         scheduleEditorRedraw()
     }
