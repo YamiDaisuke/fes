@@ -126,6 +126,12 @@ test("on a pulse sound effect Draw wave gives way to Draw notes, and undoing the
   await key(page, "Draw wave").click({ force: true });
   await expect(page.locator("#cart-status")).toHaveText("Draw wave: only for wave sounds.");
 
+  const shapesBefore = await unsavedShapes(page);
+  await pressNote(page, 0, C4_ROW);
+  await page.mouse.up();
+  expect(await unsavedShapes(page)).toEqual(shapesBefore);
+  await key(page, "Undo sfx 4 notes").click();
+
   await key(page, "Undo sfx 4 kind").click();
   await expect(key(page, "Draw wave")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#sound-effect-summary")).toContainText("Wave 3, used by 1 sfx");
