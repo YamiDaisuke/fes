@@ -75,6 +75,7 @@ func redrawBrushControls(for soundEffect: SoundEffect) {
     for tone in 0...kind.highestTone {
         setPressed(toneKey(tone, kind: kind), tone == brush.tone)
     }
+    redrawWaveKeys()
 
     switch brush.effect {
     case .none:
